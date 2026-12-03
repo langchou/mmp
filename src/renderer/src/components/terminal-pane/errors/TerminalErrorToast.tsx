@@ -166,20 +166,6 @@ export function TerminalErrorToast({
               'Restart the terminal daemon from here to clear stale daemon state.'
             )}
           </p>
-        ) : showIssueLink ? (
-          <p className="mt-3 text-xs text-muted-foreground">
-            {t(
-              'auto.components.terminal.pane.TerminalErrorToast.5c8ce20be6',
-              'If this persists, please'
-            )}{' '}
-            <a
-              href="https://github.com/stablyai/orca/issues"
-              className="underline underline-offset-2"
-            >
-              {t('auto.components.terminal.pane.TerminalErrorToast.a7e2fd2699', 'file an issue')}
-            </a>
-            .
-          </p>
         ) : null}
         {footer ? (
           <div className="mt-3 whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground">

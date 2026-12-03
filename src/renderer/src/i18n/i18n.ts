@@ -120,11 +120,31 @@ export function subscribeTranslationScope(listener: () => void): () => void {
   }
 }
 
-export function translate(key: string, fallback: string, options?: TOptions): string {
-  if (options !== undefined) {
-    return orcaI18n.translate(key, fallback, options)
+function normalizeBrandCopy(text: string): string {
+  if (!text.includes('Orca') && !text.includes('ORCA') && !text.includes('orca.dev')) {
+    return text
   }
-  const scope = `${i18n.isInitialized}\0${i18n.language}\0${getTranslationResourceVersion()}`
+  return text
+    .replaceAll('https://app.orca.dev/', 'https://mmp.local/')
+    .replaceAll('github.com/stablyai/orca', 'MMP')
+    .replaceAll('orca.dev', 'MMP')
+    .replaceAll('Orca server', 'MMP Server')
+    .replaceAll('Orca Server', 'MMP Server')
+    .replaceAll('Orca Mobile', 'MMP')
+    .replaceAll('Orca IDE', 'MMP')
+    .replaceAll('ORCA', 'MMP')
+    .replace(/(?<![A-Za-z0-9_.-])Orca(?![A-Za-z0-9_.-])/g, 'MMP')
+}
+
+export function translate(key: string, fallback: string, options?: TOptions): string {
+  const shouldNormalize =
+    typeof globalThis !== 'undefined' &&
+    Boolean((globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__)
+  if (options !== undefined) {
+    const raw = orcaI18n.translate(key, fallback, options)
+    return shouldNormalize ? normalizeBrandCopy(raw) : raw
+  }
+  const scope = `${i18n.isInitialized}\0${i18n.language}\0${getTranslationResourceVersion()}\0${shouldNormalize ? '1' : '0'}`
   if (
     scope !== plainTranslationCacheScope ||
     plainTranslationCache.size >= PLAIN_TRANSLATION_CACHE_LIMIT
@@ -137,7 +157,8 @@ export function translate(key: string, fallback: string, options?: TOptions): st
   if (cached !== undefined) {
     return cached
   }
-  const value = orcaI18n.translate(key, fallback)
+  const raw = orcaI18n.translate(key, fallback)
+  const value = shouldNormalize ? normalizeBrandCopy(raw) : raw
   plainTranslationCache.set(cacheKey, value)
   return value
 }

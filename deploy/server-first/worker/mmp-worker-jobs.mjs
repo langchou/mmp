@@ -16,7 +16,7 @@ import {
   unlinkSync,
   writeFileSync
 } from 'node:fs'
-import { statfs } from 'node:fs/promises'
+import { readFile, statfs } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
@@ -209,48 +209,132 @@ async function scanCachedRepos(dataDir) {
   return result
 }
 
-function countWorktrees(dataDir) {
+function scanWorktrees(dataDir) {
   const root = path.join(dataDir, 'cluster-worktrees')
   if (!existsSync(root)) {
-    return 0
+    return []
   }
-  let count = 0
+  const items = []
   try {
     for (const repo of readdirSync(root, { withFileTypes: true })) {
-      if (repo.isDirectory()) {
-        count += readdirSync(path.join(root, repo.name), { withFileTypes: true }).filter((wt) =>
-          wt.isDirectory()
-        ).length
+      if (!repo.isDirectory()) {
+        continue
+      }
+      const subPath = path.join(root, repo.name)
+      for (const wt of readdirSync(subPath, { withFileTypes: true })) {
+        if (!wt.isDirectory()) {
+          continue
+        }
+        const wtPath = path.join(subPath, wt.name)
+        items.push({
+          repoSlug: repo.name,
+          name: wt.name,
+          path: wtPath,
+          updatedAt: Math.floor(statSync(wtPath).mtimeMs)
+        })
       }
     }
   } catch {}
-  return count
+  return items.sort((a, b) => b.updatedAt - a.updatedAt)
+}
+
+function readCpuTotals() {
+  let idle = 0
+  let total = 0
+  for (const cpu of os.cpus()) {
+    idle += cpu.times.idle
+    total += cpu.times.user + cpu.times.nice + cpu.times.sys + cpu.times.idle + cpu.times.irq
+  }
+  return { idle, total }
+}
+
+async function sampleCpuUsedPct() {
+  const start = readCpuTotals()
+  if (start.total <= 0) {
+    return null
+  }
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  const end = readCpuTotals()
+  const totalDelta = end.total - start.total
+  if (totalDelta <= 0) {
+    return null
+  }
+  const used = ((totalDelta - (end.idle - start.idle)) / totalDelta) * 100
+  return Math.round(Math.min(100, Math.max(0, used)) * 10) / 10
+}
+
+async function readMemoryStats() {
+  const totalBytes = os.totalmem()
+  let availableBytes = os.freemem()
+  if (process.platform === 'darwin') {
+    try {
+      const { stdout } = await execFileAsync('vm_stat', [], { timeout: 2_000 })
+      const pageSize = Number(stdout.match(/page size of (\d+) bytes/i)?.[1] || 4096)
+      const pages = ['Pages free', 'Pages inactive', 'Pages speculative'].reduce(
+        (sum, key) => sum + Number(stdout.match(new RegExp(`${key}:\\s+(\\d+)`, 'i'))?.[1] || 0),
+        0
+      )
+      if (pages > 0 && pageSize > 0) {
+        availableBytes = Math.min(totalBytes, Math.max(availableBytes, pages * pageSize))
+      }
+    } catch {}
+  } else if (process.platform === 'linux') {
+    try {
+      const text = await readFile('/proc/meminfo', 'utf8')
+      const kb = Number(text.match(/^MemAvailable:\s+(\d+)\s+kB/m)?.[1] || 0)
+      if (kb > 0) {
+        availableBytes = Math.min(totalBytes, kb * 1024)
+      }
+    } catch {}
+  }
+  availableBytes = Math.min(totalBytes, Math.max(0, availableBytes))
+  return { totalBytes, availableBytes, usedBytes: Math.max(0, totalBytes - availableBytes) }
 }
 
 export async function collectTelemetry(dataDir) {
+  const diskMountPath = existsSync(dataDir) ? dataDir : os.homedir()
   let diskTotalBytes = null
   let diskFreeBytes = null
   try {
-    const stats = await statfs(existsSync(dataDir) ? dataDir : os.homedir())
+    const stats = await statfs(diskMountPath)
     diskTotalBytes = Number(stats.blocks) * Number(stats.bsize)
     diskFreeBytes = Number(stats.bavail) * Number(stats.bsize)
   } catch {}
-  const [installedClis, cachedRepos] = await Promise.all([probeClis(), scanCachedRepos(dataDir)])
+  const [cpuUsedPct, memory, installedClis, cachedRepos] = await Promise.all([
+    sampleCpuUsedPct(),
+    readMemoryStats(),
+    probeClis(),
+    scanCachedRepos(dataDir)
+  ])
+  const worktrees = scanWorktrees(dataDir)
   const load = os.loadavg()
+  const roundLoad = (v) =>
+    process.platform === 'win32' || !Number.isFinite(v) ? null : Math.round(v * 100) / 100
   return {
     hostname: os.hostname(),
     platform: process.platform,
     arch: process.arch,
     cpuCores: Math.max(1, os.cpus().length),
-    loadAvg1m: process.platform === 'win32' ? null : Math.round((load[0] || 0) * 100) / 100,
-    memTotalBytes: os.totalmem(),
-    memFreeBytes: os.freemem(),
+    cpuUsedPct,
+    loadAvg1m: roundLoad(load[0]),
+    loadAvg5m: roundLoad(load[1]),
+    loadAvg15m: roundLoad(load[2]),
+    memTotalBytes: memory.totalBytes,
+    memFreeBytes: memory.availableBytes,
+    memAvailableBytes: memory.availableBytes,
+    memUsedBytes: memory.usedBytes,
     diskTotalBytes,
     diskFreeBytes,
+    diskUsedBytes:
+      diskTotalBytes !== null && diskFreeBytes !== null
+        ? Math.max(0, diskTotalBytes - diskFreeBytes)
+        : null,
+    diskMountPath,
     uptimeSeconds: Math.floor(os.uptime()),
-    activeWorkspaces: countWorktrees(dataDir),
+    activeWorkspaces: worktrees.length,
     installedClis,
     cachedRepos,
+    worktrees,
     collectedAt: Date.now()
   }
 }

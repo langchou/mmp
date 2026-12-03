@@ -65,7 +65,7 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     posterPath: 'tile-01.poster.jpg',
     recordedAtPath: 'tile-01.recorded-at.json',
     owner: 'worktree-orchestration',
-    docsUrl: 'https://orca.dev/docs/model/worktrees'
+    docsUrl: ''
   },
   {
     id: 'tile-02',
@@ -77,7 +77,7 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     posterPath: 'tile-02.poster.jpg',
     recordedAtPath: 'tile-02.recorded-at.json',
     owner: 'terminal',
-    docsUrl: 'https://orca.dev/docs/terminal'
+    docsUrl: ''
   },
   {
     id: 'tile-03',
@@ -89,7 +89,7 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     posterPath: 'tile-03.poster.jpg',
     recordedAtPath: 'tile-03.recorded-at.json',
     owner: 'task-integrations',
-    docsUrl: 'https://orca.dev/docs/review/linear'
+    docsUrl: ''
   },
   {
     id: 'tile-04',
@@ -101,7 +101,7 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     posterPath: 'tile-04.poster.jpg',
     recordedAtPath: 'tile-04.recorded-at.json',
     owner: 'agent-integrations',
-    docsUrl: 'https://orca.dev/docs/agents/supported'
+    docsUrl: ''
   },
   {
     id: 'tile-05',
@@ -113,19 +113,19 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     posterPath: 'tile-05.poster.jpg',
     recordedAtPath: 'tile-05.recorded-at.json',
     owner: 'browser-experience',
-    docsUrl: 'https://orca.dev/docs/browser/design-mode'
+    docsUrl: ''
   },
   {
     id: 'tile-06',
     kind: 'media',
     title: 'Remote workspaces',
     caption:
-      'Run agents on a remote machine with the same Orca editing, git, and terminal workflow.',
+      'Run agents on a remote machine with the same MMP editing, git, and terminal workflow.',
     gifPath: 'tile-06.webp',
     posterPath: 'tile-06.poster.jpg',
     recordedAtPath: 'tile-06.recorded-at.json',
     owner: 'ssh-workspaces',
-    docsUrl: 'https://orca.dev/docs/ssh'
+    docsUrl: ''
   },
   {
     id: 'tile-07',
@@ -138,7 +138,7 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     posterPath: 'tile-07.poster.jpg',
     recordedAtPath: 'tile-07.recorded-at.json',
     owner: 'editor',
-    docsUrl: 'https://orca.dev/docs/editing/file-explorer'
+    docsUrl: ''
   },
   {
     id: 'tile-08',
@@ -150,18 +150,19 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     posterPath: 'tile-08.poster.jpg',
     recordedAtPath: 'tile-08.recorded-at.json',
     owner: 'diff-review',
-    docsUrl: 'https://orca.dev/docs/review/annotate-ai-diff'
+    docsUrl: ''
   },
   {
     id: 'tile-09',
     kind: 'media',
-    title: 'Orca CLI',
-    caption: 'Agents can drive Orca too: create workspaces, snapshot screens, click, and fill.',
+    title: 'Cluster & CLI',
+    caption:
+      'Agents can run across cluster nodes: create workspaces, inspect screens, and collaborate.',
     gifPath: 'tile-09.webp',
     posterPath: 'tile-09.poster.jpg',
     recordedAtPath: 'tile-09.recorded-at.json',
     owner: 'orca-cli',
-    docsUrl: 'https://orca.dev/docs/cli/overview'
+    docsUrl: ''
   },
   {
     id: 'tile-10',
@@ -173,7 +174,7 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     posterPath: 'tile-10.poster.jpg',
     recordedAtPath: 'tile-10.recorded-at.json',
     owner: 'keyboard-ux',
-    docsUrl: 'https://orca.dev/docs/model/quick-open'
+    docsUrl: ''
   },
   {
     id: 'tile-11',
@@ -185,7 +186,7 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     posterPath: 'tile-11.poster.jpg',
     recordedAtPath: 'tile-11.recorded-at.json',
     owner: 'usage-rate-limits',
-    docsUrl: 'https://orca.dev/docs/agents/usage-tracking'
+    docsUrl: ''
   },
   {
     id: 'tile-12',
@@ -197,6 +198,6 @@ export const FEATURE_WALL_TILES: readonly FeatureWallTile[] = [
     posterPath: 'tile-12.poster.jpg',
     recordedAtPath: 'tile-12.recorded-at.json',
     owner: 'file-preview',
-    docsUrl: 'https://orca.dev/docs/editing/viewers'
+    docsUrl: ''
   }
 ] as const

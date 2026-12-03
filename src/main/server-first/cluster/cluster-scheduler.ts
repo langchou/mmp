@@ -234,11 +234,14 @@ function scoreNode(
 
   const telemetry = node.telemetry
   if (telemetry && telemetry.memTotalBytes > 0) {
-    const freeRatio = Math.min(1, Math.max(0, telemetry.memFreeBytes / telemetry.memTotalBytes))
+    const availableMem = telemetry.memAvailableBytes ?? telemetry.memFreeBytes
+    const freeRatio = Math.min(1, Math.max(0, availableMem / telemetry.memTotalBytes))
     const cpuPenalty =
-      telemetry.loadAvg1m !== null && telemetry.cpuCores > 0
-        ? Math.min(1, telemetry.loadAvg1m / telemetry.cpuCores)
-        : 0.25
+      typeof telemetry.cpuUsedPct === 'number'
+        ? Math.min(1, Math.max(0, telemetry.cpuUsedPct / 100))
+        : telemetry.loadAvg1m !== null && telemetry.cpuCores > 0
+          ? Math.min(1, telemetry.loadAvg1m / telemetry.cpuCores)
+          : 0.25
     score += Math.round((freeRatio * 9 + (1 - cpuPenalty) * 6) * 10) / 10
     if (freeRatio >= 0.45 && cpuPenalty <= 0.6) {
       reasons.push('资源充裕')

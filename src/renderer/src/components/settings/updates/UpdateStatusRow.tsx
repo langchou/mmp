@@ -9,9 +9,7 @@ import {
   getUpdateCheckClickOptions,
   getUpdateCheckHint
 } from '@/app-shell/updates/update-check-click-options'
-import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { cn } from '@/lib/class-names'
-import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { formatUpdateDelayDate } from './update-delay-copy'
 import type { UpdateStatusLine, UpdateStatusRowModel } from './update-status-row-model'
@@ -104,11 +102,6 @@ function lineCopy(line: UpdateStatusLine, t: Translate, intlLocale: string): Lin
   }
 }
 
-function releaseNotesUrl(status: UpdateStatus, version: string): string {
-  const url = 'releaseUrl' in status ? status.releaseUrl : undefined
-  return url ?? getReleaseNotesUrlForVersion(version)
-}
-
 /** Dev builds carry a long build suffix; the semver must stay whole, so only the suffix truncates. */
 function splitVersion(version: string | null): { semver: string; suffix: string } {
   if (!version) {
@@ -159,7 +152,7 @@ export function UpdateStatusRow({
           )}
         >
           <span className="shrink-0">
-            {t('settings.general.about.version', 'Orca {{version}}', { version: version.semver })}
+            {t('settings.general.about.version', 'MMP {{version}}', { version: version.semver })}
           </span>
           {version.suffix ? <span className="min-w-0 truncate">{version.suffix}</span> : null}
         </div>
@@ -192,22 +185,6 @@ export function UpdateStatusRow({
             </span>
             {copy || details ? (
               <>
-                {model.notesVersion ? (
-                  <span className="shrink-0">
-                    <span aria-hidden className="px-1.5">
-                      ·
-                    </span>
-                    <a
-                      href={releaseNotesUrl(status, model.notesVersion)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={openAppHttpLinkFromAnchor}
-                      className="hover:text-foreground hover:underline"
-                    >
-                      {t('settings.about.status.notes', 'Notes')}
-                    </a>
-                  </span>
-                ) : null}
                 {details ? (
                   <>
                     {copy ? (
@@ -388,7 +365,7 @@ function UpdateStatusAction({
           size="sm"
           onClick={() => void window.api.app.quit().catch(console.error)}
         >
-          {t('updates.installOnQuit.quit', 'Quit Orca')}
+          {t('updates.installOnQuit.quit', 'Quit MMP')}
         </Button>
       )
   }

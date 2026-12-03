@@ -1,12 +1,13 @@
 import { execFile } from 'node:child_process'
 import { accessSync, constants as fsConstants, existsSync, readdirSync, statSync } from 'node:fs'
-import { statfs } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { listClusterAgentCatalog } from './cluster-agent-catalog'
+import { readDiskMetrics, readMemoryMetrics, sampleCpuUsedPct } from './cluster-host-metrics'
 import type {
   ClusterCachedRepo,
+  ClusterCachedWorktree,
   ClusterCliInventoryItem,
   ClusterNodeTelemetry
 } from './cluster-types'
@@ -22,15 +23,25 @@ export function clusterWorktreesRoot(dataDir: string): string {
   return path.join(dataDir, 'cluster-worktrees')
 }
 
+function roundLoad(value: number | undefined): number | null {
+  if (process.platform === 'win32' || typeof value !== 'number' || !Number.isFinite(value)) {
+    return null
+  }
+  return Math.round(value * 100) / 100
+}
+
 export async function collectHostTelemetry(options: {
   dataDir: string
   activeWorkspaces?: number
 }): Promise<ClusterNodeTelemetry> {
-  const [disk, installedClis, cachedRepos] = await Promise.all([
-    readDiskStats(options.dataDir),
+  const [cpuUsedPct, memory, disk, installedClis, cachedRepos] = await Promise.all([
+    sampleCpuUsedPct(),
+    readMemoryMetrics(),
+    readDiskMetrics(options.dataDir),
     probeInstalledAgentClis(),
     scanCachedClusterRepos(options.dataDir)
   ])
+  const worktrees = scanCachedWorktrees(options.dataDir)
 
   const load = os.loadavg()
   return {
@@ -38,20 +49,23 @@ export async function collectHostTelemetry(options: {
     platform: process.platform,
     arch: process.arch,
     cpuCores: Math.max(1, os.cpus().length),
-    loadAvg1m:
-      process.platform === 'win32'
-        ? null
-        : Number.isFinite(load[0])
-          ? Math.round(load[0] * 100) / 100
-          : null,
-    memTotalBytes: os.totalmem(),
-    memFreeBytes: os.freemem(),
+    cpuUsedPct,
+    loadAvg1m: roundLoad(load[0]),
+    loadAvg5m: roundLoad(load[1]),
+    loadAvg15m: roundLoad(load[2]),
+    memTotalBytes: memory.totalBytes,
+    memFreeBytes: memory.availableBytes,
+    memAvailableBytes: memory.availableBytes,
+    memUsedBytes: memory.usedBytes,
     diskTotalBytes: disk.totalBytes,
     diskFreeBytes: disk.freeBytes,
+    diskUsedBytes: disk.usedBytes,
+    diskMountPath: disk.mountPath,
     uptimeSeconds: Math.floor(os.uptime()),
-    activeWorkspaces: options.activeWorkspaces ?? countCachedWorktrees(options.dataDir),
+    activeWorkspaces: options.activeWorkspaces ?? worktrees.length,
     installedClis,
     cachedRepos,
+    worktrees,
     collectedAt: Date.now()
   }
 }
@@ -169,24 +183,6 @@ export function extractSemverLike(output: string): string | null {
   return firstLine ? firstLine.slice(0, 48) : null
 }
 
-async function readDiskStats(
-  targetDir: string
-): Promise<{ totalBytes: number | null; freeBytes: number | null }> {
-  const probePath = existsSync(targetDir) ? targetDir : os.homedir()
-  try {
-    const stats = await statfs(probePath)
-    const blockSize = Number(stats.bsize)
-    const total = Number(stats.blocks) * blockSize
-    const free = Number(stats.bavail) * blockSize
-    return {
-      totalBytes: Number.isFinite(total) ? total : null,
-      freeBytes: Number.isFinite(free) ? free : null
-    }
-  } catch {
-    return { totalBytes: null, freeBytes: null }
-  }
-}
-
 async function scanCachedClusterRepos(dataDir: string): Promise<ClusterCachedRepo[]> {
   const root = clusterReposRoot(dataDir)
   if (!existsSync(root)) {
@@ -223,26 +219,39 @@ async function scanCachedClusterRepos(dataDir: string): Promise<ClusterCachedRep
   return repos
 }
 
-function countCachedWorktrees(dataDir: string): number {
+function scanCachedWorktrees(dataDir: string): ClusterCachedWorktree[] {
   const root = clusterWorktreesRoot(dataDir)
   if (!existsSync(root)) {
-    return 0
+    return []
   }
+  const worktrees: ClusterCachedWorktree[] = []
   try {
-    let count = 0
     for (const repoDir of readdirSync(root, { withFileTypes: true })) {
       if (!repoDir.isDirectory()) {
         continue
       }
       const subPath = path.join(root, repoDir.name)
       for (const wtDir of readdirSync(subPath, { withFileTypes: true })) {
-        if (wtDir.isDirectory()) {
-          count += 1
+        if (!wtDir.isDirectory()) {
+          continue
         }
+        const wtPath = path.join(subPath, wtDir.name)
+        let updatedAt = Date.now()
+        try {
+          updatedAt = Math.floor(statSync(wtPath).mtimeMs)
+        } catch {
+          // Fallback to now.
+        }
+        worktrees.push({
+          repoSlug: repoDir.name,
+          name: wtDir.name,
+          path: wtPath,
+          updatedAt
+        })
       }
     }
-    return count
   } catch {
-    return 0
+    return []
   }
+  return worktrees.sort((a, b) => b.updatedAt - a.updatedAt)
 }

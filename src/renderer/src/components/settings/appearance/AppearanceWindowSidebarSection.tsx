@@ -252,53 +252,6 @@ export function AppearanceWindowSidebarSection({
               </SearchableSetting>
 
               <SearchableSetting
-                title={t(
-                  'auto.components.settings.AppearancePane.7be0027489',
-                  'Show automations button'
-                )}
-                description={sidebarEntries[1]?.description}
-                keywords={sidebarEntries[1]?.keywords ?? ['automations', 'automation', 'schedule']}
-              >
-                <SettingsSwitchRow
-                  label={t(
-                    'auto.components.settings.AppearancePane.7be0027489',
-                    'Show automations button'
-                  )}
-                  checked={settings.showAutomationsButton !== false}
-                  onChange={() =>
-                    updateSettings({
-                      showAutomationsButton: !(settings.showAutomationsButton !== false)
-                    })
-                  }
-                />
-              </SearchableSetting>
-
-              <SearchableSetting
-                title={t(
-                  'auto.components.settings.AppearancePane.d2b4ddbea0',
-                  'Show Orca Mobile button'
-                )}
-                description={sidebarEntries[2]?.description}
-                keywords={sidebarEntries[2]?.keywords ?? ['mobile', 'phone', 'sidebar']}
-              >
-                <SettingsSwitchRow
-                  label={t(
-                    'auto.components.settings.AppearancePane.d2b4ddbea0',
-                    'Show Orca Mobile button'
-                  )}
-                  // Explain the remaining Toolbox route so hiding the shortcut cannot imply feature removal.
-                  description={t(
-                    'auto.components.settings.AppearancePane.61d842eca0',
-                    'Show the Orca Mobile shortcut in the sidebar. It remains available from Toolbox.'
-                  )}
-                  checked={settings.showMobileButton === true}
-                  onChange={() =>
-                    updateSettings({ showMobileButton: settings.showMobileButton !== true })
-                  }
-                />
-              </SearchableSetting>
-
-              <SearchableSetting
                 title={getShowPinnedWorktreesInGroupsEntry().title}
                 description={getShowPinnedWorktreesInGroupsEntry().description}
                 keywords={getShowPinnedWorktreesInGroupsEntry().keywords}

@@ -232,9 +232,9 @@ export function AppRail({
     }
   }
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
-  // Every page but Workspaces, in rail order, shown or not.
+  // Every active page but Workspaces, in rail order, shown or not (automations & mobile removed in MMP).
   const customizeRows: AppRailCustomizeRow[] = APP_RAIL_DESTINATION_IDS.filter(
-    (id) => id !== 'plugins' || !isWebClientLocation()
+    (id) => id !== 'automations' && id !== 'mobile' && (id !== 'plugins' || !isWebClientLocation())
   ).map((id) => ({
     id,
     label: destinationLabel(id),

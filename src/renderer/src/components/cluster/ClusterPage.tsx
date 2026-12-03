@@ -1,24 +1,19 @@
 import React, { useMemo, useState } from 'react'
 import {
+  Activity,
   ArrowUpCircle,
-  CheckCircle2,
-  FolderGit2,
+  Cpu,
+  HardDrive,
   Loader2,
+  MemoryStick,
   Plus,
   RefreshCw,
-  Server,
-  TerminalSquare,
-  Trash2,
-  XCircle
+  Search,
+  Server
 } from 'lucide-react'
-import { toast } from 'sonner'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
-  deleteClusterProject,
-  refreshSharedClusterOverview,
-  upsertClusterProject,
   useClusterOverview,
   type ClusterAgentCatalogEntry,
   type ClusterJobRecord,
@@ -28,28 +23,31 @@ import {
 import { ClusterAgentProvisionDialog } from './ClusterAgentProvisionDialog'
 import { ClusterJoinNodeDialog } from './ClusterJoinNodeDialog'
 import { ClusterNodeCard } from './ClusterNodeCard'
+import { ClusterProjectsAndJobsSection } from './ClusterProjectsAndJobsSection'
+import {
+  ClusterSummaryKpiCard,
+  formatBytesGiB,
+  resolveCpuUsedPct,
+  resolveDiskStats,
+  resolveMemoryStats
+} from './ClusterResourceTiles'
 
 const EMPTY_NODES: ClusterNodeSummary[] = []
 const EMPTY_PROJECTS: ClusterProjectRecord[] = []
 const EMPTY_JOBS: ClusterJobRecord[] = []
 const EMPTY_CATALOG: ClusterAgentCatalogEntry[] = []
 
-function formatJobTitle(job: ClusterJobRecord): string {
-  const agentId = typeof job.payload.agentId === 'string' ? job.payload.agentId : ''
-  switch (job.kind) {
-    case 'cli-install':
-      return `下发安装 ${agentId}`
-    case 'cli-upgrade':
-      return `升级 ${agentId}`
-    case 'cli-upgrade-all':
-      return '升级全部已装 CLI'
-    case 'worker-self-update':
-      return '探针自更新'
-    case 'workspace-hydrate':
-      return `调度拉取工作区 ${typeof job.payload.projectName === 'string' ? job.payload.projectName : ''}`
-    default:
-      return job.kind
+type NodeFilterKey = 'all' | 'online' | 'offline' | 'cordoned'
+
+function formatClockTime(timestampMs: number | null): string {
+  if (!timestampMs) {
+    return '—'
   }
+  return new Date(timestampMs).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  })
 }
 
 export default function ClusterPage(): React.JSX.Element {
@@ -58,322 +56,306 @@ export default function ClusterPage(): React.JSX.Element {
   const [provisionOpen, setProvisionOpen] = useState(false)
   const [provisionNode, setProvisionNode] = useState<ClusterNodeSummary | null>(null)
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null)
-
-  const [gitUrl, setGitUrl] = useState('')
-  const [defaultBranch, setDefaultBranch] = useState('main')
-  const [requiredLabels, setRequiredLabels] = useState('')
-  const [savingProject, setSavingProject] = useState(false)
+  const [statusFilter, setStatusFilter] = useState<NodeFilterKey>('all')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const nodes = overview?.nodes ?? EMPTY_NODES
   const projects = overview?.projects ?? EMPTY_PROJECTS
   const jobs = overview?.jobs ?? EMPTY_JOBS
   const catalog = overview?.agentCatalog ?? EMPTY_CATALOG
 
-  const onlineNodes = useMemo(() => nodes.filter((node) => node.status === 'online'), [nodes])
-  const totalCores = useMemo(
-    () => onlineNodes.reduce((sum, node) => sum + (node.telemetry?.cpuCores ?? 0), 0),
-    [onlineNodes]
-  )
-  const activeJob = useMemo(
-    () => jobs.find((job) => job.id === selectedJobId) ?? jobs[0] ?? null,
-    [jobs, selectedJobId]
-  )
+  const summary = useMemo(() => {
+    const online = nodes.filter((n) => n.status === 'online')
+    const offline = nodes.filter((n) => n.status === 'offline')
+    const cordoned = nodes.filter((n) => n.cordoned)
+    const schedulable = online.filter((n) => !n.cordoned)
 
-  const handleAddProject = async (event: React.FormEvent) => {
-    event.preventDefault()
-    if (!gitUrl.trim()) {
-      return
-    }
-    setSavingProject(true)
-    try {
-      const labels = requiredLabels
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean)
-      const res = await upsertClusterProject({
-        gitUrl: gitUrl.trim(),
-        defaultBranch: defaultBranch.trim() || 'main',
-        requiredLabels: labels
-      })
-      toast.success(`集群项目 ${res.project.name} 已注册，全集群节点均可自动调度`)
-      setGitUrl('')
-      setRequiredLabels('')
-      void refreshSharedClusterOverview()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : '添加集群项目失败')
-    } finally {
-      setSavingProject(false)
-    }
-  }
+    let totalCores = 0
+    let weightedCpuSum = 0
+    let cpuWeight = 0
+    let memTotal = 0
+    let memUsed = 0
+    let memAvail = 0
+    let diskTotal = 0
+    let diskFree = 0
+    let diskUsed = 0
+    let activeWorkspaces = 0
+    let cachedRepos = 0
+    let lastCollectedAt = 0
 
-  const handleDeleteProject = async (projectId: string, name: string) => {
-    try {
-      await deleteClusterProject(projectId)
-      toast.success(`已从集群项目池移除 ${name}`)
-      void refreshSharedClusterOverview()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : '删除集群项目失败')
+    for (const node of online) {
+      const t = node.telemetry
+      if (!t) {
+        continue
+      }
+      totalCores += t.cpuCores
+      const cpuPct = resolveCpuUsedPct(t)
+      if (cpuPct !== null) {
+        weightedCpuSum += cpuPct * t.cpuCores
+        cpuWeight += t.cpuCores
+      }
+      const m = resolveMemoryStats(t)
+      memTotal += m.total
+      memUsed += m.used
+      memAvail += m.available
+      const d = resolveDiskStats(t)
+      if (d.total !== null && d.free !== null && d.used !== null) {
+        diskTotal += d.total
+        diskFree += d.free
+        diskUsed += d.used
+      }
+      activeWorkspaces += t.activeWorkspaces
+      cachedRepos += t.cachedRepos.length
+      if (t.collectedAt > lastCollectedAt) {
+        lastCollectedAt = t.collectedAt
+      }
     }
-  }
+
+    return {
+      onlineCount: online.length,
+      offlineCount: offline.length,
+      cordonedCount: cordoned.length,
+      schedulableCount: schedulable.length,
+      totalCores,
+      avgCpuPct: cpuWeight > 0 ? Math.round((weightedCpuSum / cpuWeight) * 10) / 10 : null,
+      memTotal,
+      memUsed,
+      memAvail,
+      memUsedPct: memTotal > 0 ? Math.round((memUsed / memTotal) * 100) : null,
+      diskTotal,
+      diskFree,
+      diskUsed,
+      diskUsedPct: diskTotal > 0 ? Math.round((diskUsed / diskTotal) * 100) : null,
+      activeWorkspaces,
+      cachedRepos,
+      lastCollectedAt: lastCollectedAt || null
+    }
+  }, [nodes])
+
+  const filteredNodes = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+    return nodes.filter((node) => {
+      if (statusFilter === 'online' && node.status !== 'online') {
+        return false
+      }
+      if (statusFilter === 'offline' && node.status !== 'offline') {
+        return false
+      }
+      if (statusFilter === 'cordoned' && !node.cordoned) {
+        return false
+      }
+      if (!query) {
+        return true
+      }
+      const clis = (node.telemetry?.installedClis ?? [])
+        .filter((cli) => cli.installed)
+        .map((cli) => `${cli.id} ${cli.binary}`)
+        .join(' ')
+      const haystack = [
+        node.name,
+        node.id,
+        node.telemetry?.hostname ?? '',
+        node.telemetry?.platform ?? '',
+        node.telemetry?.arch ?? '',
+        node.labels.join(' '),
+        clis
+      ]
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(query)
+    })
+  }, [nodes, searchQuery, statusFilter])
+
+  const filterTabs: { key: NodeFilterKey; label: string; count: number }[] = [
+    { key: 'all', label: '全部', count: nodes.length },
+    { key: 'online', label: '在线', count: summary.onlineCount },
+    { key: 'offline', label: '离线', count: summary.offlineCount },
+    { key: 'cordoned', label: '暂停调度', count: summary.cordonedCount }
+  ]
+  const totalNodes = Math.max(1, nodes.length)
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Server className="size-4 text-primary" />
-            <h1 className="text-base font-semibold text-foreground">集群节点与算力调度</h1>
-            <Badge variant="secondary">
-              {onlineNodes.length}/{nodes.length} 在线
-            </Badge>
-            {totalCores > 0 ? <Badge variant="outline">总计 {totalCores} vCPU</Badge> : null}
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            每台接入的主机都是集群 Worker，由 Master 统一调度项目 Worktree、下发安装与升级 Agent
-            CLI。
-          </p>
+      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Server className="size-4 shrink-0 text-primary" />
+          <h1 className="truncate text-sm font-semibold text-foreground">集群节点</h1>
+          <span className="hidden font-mono text-[11px] text-muted-foreground tabular-nums sm:inline">
+            更新于 {formatClockTime(summary.lastCollectedAt)}
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => void refresh()}>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Button type="button" variant="ghost-muted" size="toolbar" onClick={() => void refresh()}>
             <RefreshCw className="size-3.5" />
             刷新
           </Button>
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="toolbar"
             onClick={() => {
               setProvisionNode(null)
               setProvisionOpen(true)
             }}
           >
             <ArrowUpCircle className="size-3.5" />
-            全集群升级 / 下发 Agent
+            全集群 Agent 管理
           </Button>
-          <Button type="button" size="sm" onClick={() => setJoinDialogOpen(true)}>
+          <Button type="button" size="toolbar" onClick={() => setJoinDialogOpen(true)}>
             <Plus className="size-3.5" />
             接入节点
           </Button>
         </div>
-      </div>
+      </header>
 
-      <div className="scrollbar-sleek flex-1 space-y-6 overflow-y-auto px-6 py-5">
+      <div className="@container scrollbar-sleek flex-1 space-y-5 overflow-y-auto px-5 py-4">
         {error ? (
           <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
             无法加载集群状态：{error}
           </div>
         ) : null}
 
-        {loading && nodes.length === 0 ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
-            正在读取集群节点状态…
-          </div>
-        ) : null}
+        <section className="grid grid-cols-2 gap-2.5 @4xl:grid-cols-4">
+          <ClusterSummaryKpiCard
+            label="节点状态"
+            icon={<Activity className="size-3.5" />}
+            primary={`${summary.onlineCount} / ${nodes.length}`}
+            secondary="在线"
+            segments={[
+              {
+                key: 'schedulable',
+                pct: (summary.schedulableCount / totalNodes) * 100,
+                className: 'bg-status-success'
+              },
+              {
+                key: 'cordoned',
+                pct: (summary.cordonedCount / totalNodes) * 100,
+                className: 'bg-status-warning'
+              },
+              {
+                key: 'offline',
+                pct: (summary.offlineCount / totalNodes) * 100,
+                className: 'bg-muted-foreground/40'
+              }
+            ]}
+            footnote={`可调度 ${summary.schedulableCount} · 暂停 ${summary.cordonedCount} · 离线 ${summary.offlineCount}`}
+          />
 
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              节点列表 ({nodes.length})
-            </h2>
-            {nodes.length <= 1 ? (
-              <Button
-                type="button"
-                variant="link"
-                size="inlineText"
-                onClick={() => setJoinDialogOpen(true)}
-              >
-                + 通过一行命令或 Docker 接入更多远程主机
-              </Button>
-            ) : null}
-          </div>
-          <div className="grid gap-3 xl:grid-cols-2">
-            {nodes.map((node) => (
-              <ClusterNodeCard
-                key={node.id}
-                node={node}
-                latestWorkerVersion={overview?.latestWorkerVersion ?? null}
-                onManageAgents={(target) => {
-                  setProvisionNode(target)
-                  setProvisionOpen(true)
-                }}
-                onJobDispatched={(jobId) => setSelectedJobId(jobId)}
-              />
-            ))}
-          </div>
+          <ClusterSummaryKpiCard
+            label="集群 CPU 算力"
+            icon={<Cpu className="size-3.5" />}
+            primary={summary.avgCpuPct !== null ? `${summary.avgCpuPct.toFixed(1)}%` : '—'}
+            secondary={`${summary.totalCores} vCPU`}
+            percent={summary.avgCpuPct}
+            footnote={`${summary.onlineCount} 台在线节点加权负载`}
+          />
+
+          <ClusterSummaryKpiCard
+            label="集群内存池"
+            icon={<MemoryStick className="size-3.5" />}
+            primary={summary.memTotal > 0 ? formatBytesGiB(summary.memUsed) : '—'}
+            secondary={summary.memUsedPct !== null ? `${summary.memUsedPct}%` : undefined}
+            percent={summary.memUsedPct}
+            footnote={
+              summary.memTotal > 0
+                ? `可用 ${formatBytesGiB(summary.memAvail)} / 总计 ${formatBytesGiB(summary.memTotal)}`
+                : '等待节点上报内存画像'
+            }
+          />
+
+          <ClusterSummaryKpiCard
+            label="存储与工作区"
+            icon={<HardDrive className="size-3.5" />}
+            primary={summary.diskTotal > 0 ? formatBytesGiB(summary.diskFree) : '—'}
+            secondary={summary.diskUsedPct !== null ? `已用 ${summary.diskUsedPct}%` : undefined}
+            percent={summary.diskUsedPct}
+            footnote={`工作区 ${summary.activeWorkspaces} · 缓存仓库 ${summary.cachedRepos} · 项目 ${projects.length}`}
+          />
         </section>
 
         <section className="space-y-3">
-          <div>
-            <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              集群项目池 ({projects.length})
-            </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              添加一次 Git 仓库，创建工作区时 Master 会自动挑选最空闲或已有缓存的节点拉取并创建独立
-              Worktree。
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
+              {filterTabs.map((tab) => {
+                const active = statusFilter === tab.key
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setStatusFilter(tab.key)}
+                    className={
+                      active
+                        ? 'inline-flex items-center gap-1.5 rounded-md bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-xs'
+                        : 'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground'
+                    }
+                  >
+                    <span>{tab.label}</span>
+                    <span className="font-mono text-[10px] opacity-75 tabular-nums">
+                      {tab.count}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                density="compact"
+                inset="leadingIcon"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="搜索节点名、主机、标签或 CLI…"
+              />
+            </div>
           </div>
 
-          <form
-            onSubmit={(e) => void handleAddProject(e)}
-            className="grid gap-2 rounded-xl border border-border bg-card/60 p-3 sm:grid-cols-[1fr_110px_140px_auto]"
-          >
-            <Input
-              density="compact"
-              value={gitUrl}
-              onChange={(e) => setGitUrl(e.target.value)}
-              placeholder="粘贴 Git 仓库地址（https://github.com/org/repo.git 或 git@...）"
-            />
-            <Input
-              density="compact"
-              value={defaultBranch}
-              onChange={(e) => setDefaultBranch(e.target.value)}
-              placeholder="默认分支"
-            />
-            <Input
-              density="compact"
-              value={requiredLabels}
-              onChange={(e) => setRequiredLabels(e.target.value)}
-              placeholder="标签约束 (如 gpu)"
-            />
-            <Button type="submit" size="xs" disabled={savingProject || !gitUrl.trim()}>
-              {savingProject ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Plus className="size-3.5" />
-              )}
-              添加到集群
-            </Button>
-          </form>
-
-          {projects.length > 0 ? (
-            <div className="grid gap-2 sm:grid-cols-2">
-              {projects.map((project) => (
-                <div
-                  key={project.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <FolderGit2 className="size-3.5 shrink-0 text-muted-foreground" />
-                      <span className="truncate text-sm font-medium text-foreground">
-                        {project.name}
-                      </span>
-                      <Badge variant="outline">
-                        <span className="font-mono">{project.defaultBranch}</span>
-                      </Badge>
-                    </div>
-                    <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
-                      {project.gitUrl}
-                    </p>
-                    {project.requiredLabels.length > 0 ? (
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {project.requiredLabels.map((lbl) => (
-                          <Badge key={lbl} variant="secondary">
-                            {lbl}
-                          </Badge>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="ghost-muted-destructive"
-                    aria-label={`移除项目 ${project.name}`}
-                    onClick={() => void handleDeleteProject(project.id, project.name)}
-                  >
-                    <Trash2 className="size-3.5" />
-                  </Button>
-                </div>
+          {loading && nodes.length === 0 ? (
+            <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" />
+              正在读取集群节点资源状态…
+            </div>
+          ) : filteredNodes.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border bg-card/50 px-4 py-8 text-center text-xs text-muted-foreground">
+              没有匹配当前筛选条件的集群节点。
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredNodes.map((node) => (
+                <ClusterNodeCard
+                  key={node.id}
+                  node={node}
+                  latestWorkerVersion={overview?.latestWorkerVersion ?? null}
+                  onManageAgents={(target) => {
+                    setProvisionNode(target)
+                    setProvisionOpen(true)
+                  }}
+                  onJobDispatched={(jobId) => setSelectedJobId(jobId)}
+                />
               ))}
             </div>
-          ) : null}
+          )}
         </section>
 
-        {jobs.length > 0 ? (
-          <section className="space-y-3">
-            <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              下发与更新任务 ({jobs.length})
-            </h2>
-            <div className="grid gap-3 lg:grid-cols-[320px_1fr]">
-              <div className="scrollbar-sleek max-h-64 space-y-1.5 overflow-y-auto pr-1">
-                {jobs.slice(0, 15).map((job) => {
-                  const selected = activeJob?.id === job.id
-                  return (
-                    <button
-                      key={job.id}
-                      type="button"
-                      onClick={() => setSelectedJobId(job.id)}
-                      className={
-                        selected
-                          ? 'flex w-full items-center justify-between gap-2 rounded-lg border border-ring/50 bg-accent px-3 py-2 text-left text-xs'
-                          : 'flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-left text-xs hover:bg-muted/50'
-                      }
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate font-medium text-foreground">
-                          {formatJobTitle(job)}
-                        </div>
-                        <div className="truncate text-[11px] text-muted-foreground">
-                          {job.nodeName}
-                        </div>
-                      </div>
-                      {job.status === 'running' || job.status === 'queued' ? (
-                        <Loader2 className="size-3.5 shrink-0 animate-spin text-primary" />
-                      ) : job.status === 'succeeded' ? (
-                        <CheckCircle2 className="size-3.5 shrink-0 text-primary" />
-                      ) : (
-                        <XCircle className="size-3.5 shrink-0 text-destructive" />
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-
-              {activeJob ? (
-                <div className="flex min-h-48 flex-col rounded-xl border border-border bg-muted/40 p-3">
-                  <div className="mb-2 flex items-center justify-between gap-2 border-b border-border/60 pb-2 text-xs">
-                    <div className="flex items-center gap-1.5 font-medium text-foreground">
-                      <TerminalSquare className="size-3.5 text-muted-foreground" />
-                      {formatJobTitle(activeJob)} · {activeJob.nodeName}
-                    </div>
-                    <Badge
-                      variant={
-                        activeJob.status === 'failed'
-                          ? 'destructive'
-                          : activeJob.status === 'succeeded'
-                            ? 'default'
-                            : 'secondary'
-                      }
-                    >
-                      {activeJob.status}
-                    </Badge>
-                  </div>
-                  {activeJob.error ? (
-                    <p className="mb-2 text-xs text-destructive">{activeJob.error}</p>
-                  ) : null}
-                  <pre className="scrollbar-sleek max-h-52 flex-1 overflow-auto font-mono text-[11px] leading-relaxed text-foreground/90 whitespace-pre-wrap">
-                    {activeJob.logs.length > 0 ? activeJob.logs.join('\n') : '等待任务输出日志…'}
-                  </pre>
-                </div>
-              ) : null}
-            </div>
-          </section>
-        ) : null}
+        <ClusterProjectsAndJobsSection
+          projects={projects}
+          jobs={jobs}
+          selectedJobId={selectedJobId}
+          onSelectJobId={setSelectedJobId}
+        />
       </div>
 
       <ClusterJoinNodeDialog
         open={joinDialogOpen}
         onOpenChange={setJoinDialogOpen}
-        onlineNodeCount={onlineNodes.length}
+        onlineNodeCount={summary.onlineCount}
       />
       <ClusterAgentProvisionDialog
         open={provisionOpen}
         onOpenChange={setProvisionOpen}
         targetNode={provisionNode}
-        onlineNodeCount={onlineNodes.length}
+        onlineNodeCount={summary.onlineCount}
         catalog={catalog}
         onJobDispatched={(jobId) => setSelectedJobId(jobId)}
       />

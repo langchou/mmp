@@ -3,6 +3,10 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { buildWorkerJoinCommands, renderPosixJoinInstallerScript } from './cluster-join-script'
+import {
+  parseDarwinVmStatAvailableBytes,
+  parseLinuxMeminfoAvailableBytes
+} from './cluster-host-metrics'
 import { normalizeGitRepoKey, selectNodeForWorkspace } from './cluster-scheduler'
 import { ClusterStore, isValidGitUrl } from './cluster-store'
 import { MASTER_BUILTIN_NODE_ID, type ClusterNodeSummary } from './cluster-types'
@@ -237,5 +241,23 @@ describe('selectNodeForWorkspace K8s-style scheduler', () => {
     const script = renderPosixJoinInstallerScript('https://mmp.example.com')
     expect(script).toContain('/api/cluster/worker-agent.mjs')
     expect(script).toContain('75')
+  })
+
+  it('parses real available memory from macOS vm_stat and Linux /proc/meminfo', () => {
+    const darwinSample = [
+      'Mach Virtual Memory Statistics: (page size of 16384 bytes)',
+      'Pages free:                                     5602.',
+      'Pages active:                                 266151.',
+      'Pages inactive:                               264943.',
+      'Pages speculative:                               296.'
+    ].join('\n')
+    expect(parseDarwinVmStatAvailableBytes(darwinSample)).toBe((5602 + 264943 + 296) * 16384)
+
+    const linuxSample = [
+      'MemTotal:       16384000 kB',
+      'MemFree:          512000 kB',
+      'MemAvailable:    8192000 kB'
+    ].join('\n')
+    expect(parseLinuxMeminfoAvailableBytes(linuxSample)).toBe(8192000 * 1024)
   })
 })

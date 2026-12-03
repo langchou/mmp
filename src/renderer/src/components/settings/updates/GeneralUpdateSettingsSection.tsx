@@ -123,13 +123,13 @@ export function GeneralUpdateSettingsSection({
   return (
     <SettingsGroup
       key="updates"
-      title={t('settings.general.about.title', 'Orca Updates')}
+      title={t('settings.general.about.title', 'MMP Updates')}
       action={
         // The header sits 4px in; this lines a ghost action's text up with the rows' 20px right edge.
         headerAction ? <div className="pe-2">{headerAction}</div> : undefined
       }
       onHeaderClick={(event) => {
-        // Only the title reveals channels; an Option-click on the header's Star must stay a star.
+        // Only the title reveals channels; an Option-click on the header's action keeps its behavior.
         const onAction = event.target instanceof Element && event.target.closest('button')
         if (event.altKey && !onAction) {
           setChannelSwitcherRevealed((revealed) => !revealed)
@@ -143,7 +143,7 @@ export function GeneralUpdateSettingsSection({
         )}
         description={t(
           'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
-          'Check for app updates and install a newer Orca version.'
+          'Check for app updates and install a newer MMP version.'
         )}
         keywords={['about', 'update', 'version', 'release notes', 'download']}
       >

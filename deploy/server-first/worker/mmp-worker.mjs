@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { atomicWriteFile, collectTelemetry, executeWorkerJob } from './mmp-worker-jobs.mjs'
 
-const WORKER_AGENT_VERSION = '0.2.0'
+const WORKER_AGENT_VERSION = '0.3.0'
 const SELF_UPDATE_RESTART_EXIT_CODE = 75
 const DEFAULT_HEARTBEAT_MS = 10_000
 

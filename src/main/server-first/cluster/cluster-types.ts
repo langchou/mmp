@@ -20,20 +20,35 @@ export type ClusterCachedRepo = {
   updatedAt: number
 }
 
+export type ClusterCachedWorktree = {
+  repoSlug: string
+  name: string
+  path: string
+  updatedAt: number
+}
+
 export type ClusterNodeTelemetry = {
   hostname: string
   platform: NodeJS.Platform
   arch: string
   cpuCores: number
+  cpuUsedPct?: number | null
   loadAvg1m: number | null
+  loadAvg5m?: number | null
+  loadAvg15m?: number | null
   memTotalBytes: number
   memFreeBytes: number
+  memAvailableBytes?: number
+  memUsedBytes?: number
   diskTotalBytes: number | null
   diskFreeBytes: number | null
+  diskUsedBytes?: number | null
+  diskMountPath?: string
   uptimeSeconds: number
   activeWorkspaces: number
   installedClis: ClusterCliInventoryItem[]
   cachedRepos: ClusterCachedRepo[]
+  worktrees?: ClusterCachedWorktree[]
   collectedAt: number
 }
 

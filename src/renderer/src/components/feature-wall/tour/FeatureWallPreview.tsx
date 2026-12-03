@@ -75,22 +75,28 @@ export function RelatedFeatures(props: {
       <ul className="flex flex-col gap-1" role="list">
         {items.map((tile) => (
           <li key={tile.id}>
-            <button
-              type="button"
-              onClick={(event) => {
-                track('feature_wall_docs_clicked', {
-                  group_id: workflow.id,
-                  tile_id: tile.id,
-                  source
-                })
-                track('feature_wall_tile_clicked', { tile_id: tile.id })
-                openAppHttpLink(tile.docsUrl, { event })
-              }}
-              className="inline-flex items-center gap-1.5 text-left text-[13px] hover:underline hover:underline-offset-2"
-            >
-              {getLocalizedFeatureWallTileTitle(tile.id)}
-              <ChevronRight className="size-3 text-muted-foreground" />
-            </button>
+            {tile.docsUrl ? (
+              <button
+                type="button"
+                onClick={(event) => {
+                  track('feature_wall_docs_clicked', {
+                    group_id: workflow.id,
+                    tile_id: tile.id,
+                    source
+                  })
+                  track('feature_wall_tile_clicked', { tile_id: tile.id })
+                  openAppHttpLink(tile.docsUrl, { event })
+                }}
+                className="inline-flex items-center gap-1.5 text-left text-[13px] hover:underline hover:underline-offset-2"
+              >
+                {getLocalizedFeatureWallTileTitle(tile.id)}
+                <ChevronRight className="size-3 text-muted-foreground" />
+              </button>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                {getLocalizedFeatureWallTileTitle(tile.id)}
+              </span>
+            )}
           </li>
         ))}
       </ul>
