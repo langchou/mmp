@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # One-line MMP Master installer / updater for Linux servers (Docker-based).
-# Example:
-#   curl -fsSL https://raw.githubusercontent.com/<org>/mmp/main/deploy/server-first/install-master.sh \
-#     | bash -s -- --image ghcr.io/<org>/mmp-server:latest --public-url http://1.2.3.4:7620
+# Example (build from GitHub):
+#   curl -fsSL https://raw.githubusercontent.com/langchou/mmp/main/deploy/server-first/install-master.sh \
+#     | bash -s -- --repo https://github.com/langchou/mmp.git --public-url http://1.2.3.4:7620
+# Example (pre-built image):
+#   curl -fsSL https://raw.githubusercontent.com/langchou/mmp/main/deploy/server-first/install-master.sh \
+#     | bash -s -- --image ghcr.io/langchou/mmp-server:latest --public-url http://1.2.3.4:7620
 set -euo pipefail
 
 IMAGE="mmp-server:latest"

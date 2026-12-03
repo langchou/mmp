@@ -14,9 +14,11 @@ bash deploy/server-first/deploy-master-ssh.sh root@<MASTER_IP> --server-name "HK
 
 ### One-Line Master Install Directly on a Linux Server
 
+Build directly from GitHub on the server (or replace `--repo ...` with `--image ghcr.io/langchou/mmp-server:latest`):
+
 ```bash
-curl -fsSL <RAW_REPO_URL>/deploy/server-first/install-master.sh \
-  | bash -s -- --image <REGISTRY/mmp-server:latest> --public-url http://<MASTER_IP>:7620
+curl -fsSL https://raw.githubusercontent.com/langchou/mmp/main/deploy/server-first/install-master.sh \
+  | bash -s -- --repo https://github.com/langchou/mmp.git --public-url http://<MASTER_IP>:7620
 ```
 
 ### One-Line Worker Join (NAT / No Public IP Supported)
