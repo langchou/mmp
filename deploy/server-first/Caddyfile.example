@@ -1,0 +1,35 @@
+# Production reverse-proxy config for MMP Server (automatic HTTPS + WebSocket proxying).
+#
+# Usage with Docker Compose:
+#   MMP_DOMAIN=mmp.example.com MMP_PUBLIC_URL=https://mmp.example.com \
+#     docker compose -f deploy/server-first/docker-compose.yml --profile proxy up -d
+#
+# When running Caddy directly on the host (outside Docker), replace
+# `mmp-server:7620` below with `127.0.0.1:7620`.
+
+{$MMP_DOMAIN:mmp.example.com} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+	}
+
+	reverse_proxy mmp-server:7620 {
+		# Disable buffering for streaming APIs and live WebSocket frames.
+		flush_interval -1
+
+		# Forward original scheme and host so /api/server-auth/bootstrap derives wss://<host>.
+		header_up Host {http.request.host}
+		header_up X-Forwarded-Host {http.request.host}
+		header_up X-Forwarded-Proto {http.request.scheme}
+		header_up X-Forwarded-For {http.request.remote.host}
+		header_up X-Real-IP {http.request.remote.host}
+
+		transport http {
+			read_timeout 0
+			write_timeout 0
+		}
+	}
+}

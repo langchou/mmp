@@ -1,6 +1,6 @@
 import { pairedRuntimeConnectionFromOffer } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { Cable, Loader2, Server, ShieldAlert, Trash2 } from 'lucide-react'
+import { ArrowLeft, Cable, Loader2, Server, ShieldAlert, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -23,17 +23,19 @@ type WebConnectProps = {
   /** The link points at a different server than the saved one; wait for the user to connect. */
   confirmReplacingSavedServer?: boolean
   onConnected: () => void
+  onBackToServerAuth?: () => void
 }
 
 export default function WebConnect({
   initialPairingInput,
   confirmReplacingSavedServer = false,
-  onConnected
+  onConnected,
+  onBackToServerAuth
 }: WebConnectProps): React.JSX.Element {
   const t = useTranslate()
   const existingEnvironment = readStoredWebRuntimeEnvironment()
   const [name, setName] = useState(
-    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'Orca Server'
+    (!confirmReplacingSavedServer && existingEnvironment?.name) || 'MMP Server'
   )
   const [pairingCode, setPairingCode] = useState(initialPairingInput ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -46,21 +48,21 @@ export default function WebConnect({
   const connect = async (): Promise<void> => {
     setError(null)
     if (!parsedOffer) {
-      setError('Enter a valid Orca pairing URL or pairing code.')
+      setError('Enter a valid MMP pairing URL or pairing code.')
       return
     }
     if (parsedOffer.scope === 'mobile') {
       setError(
         t(
-          'auto.web.WebConnect.mobileScopeRejected',
-          'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
+          'mmp.web.WebConnect.mobileScopeRejected',
+          'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this MMP Server → New Link.'
         )
       )
       return
     }
     if (isMixedContentWebSocket(parsedOffer.endpoint)) {
       setError(
-        'This HTTPS page cannot connect to a plain ws:// Orca server. Open the web client over HTTP or pair with a wss:// endpoint.'
+        'This HTTPS page cannot connect to a plain ws:// MMP Server. Open the web client over HTTP or pair with a wss:// endpoint.'
       )
       return
     }
@@ -81,8 +83,8 @@ export default function WebConnect({
       if ((response.result as RuntimeStatus | null)?.deviceScope === 'mobile') {
         setError(
           t(
-            'auto.web.WebConnect.mobileScopeRejected',
-            'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
+            'mmp.web.WebConnect.mobileScopeRejected',
+            'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this MMP Server → New Link.'
           )
         )
         return
@@ -125,22 +127,36 @@ export default function WebConnect({
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-6 text-foreground">
-      <div className="flex w-full max-w-[520px] flex-col gap-5 rounded-lg border border-border bg-card p-5 shadow-sm">
-        <div className="flex items-start gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted">
-            <Server size={18} aria-hidden />
+      <div className="flex w-full max-w-[520px] flex-col gap-5 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-xs">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted">
+              <Server size={18} aria-hidden />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-base font-semibold leading-6">
+                {t('mmp.web.WebConnect.title', 'Connect to MMP Workbench')}
+              </h1>
+              <p className="mt-1 text-sm leading-5 text-muted-foreground">
+                {t(
+                  'mmp.web.WebConnect.subtitle',
+                  'Paste a pairing URL from an MMP Server that this browser can reach.'
+                )}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <h1 className="text-base font-semibold leading-6">
-              {t('auto.web.WebConnect.e3bcd082ac', 'Connect to Orca')}
-            </h1>
-            <p className="mt-1 text-sm leading-5 text-muted-foreground">
-              {t(
-                'auto.web.WebConnect.3affe7de3a',
-                'Paste a pairing URL from an Orca server that this browser can reach.'
-              )}
-            </p>
-          </div>
+          {onBackToServerAuth ? (
+            <Button
+              type="button"
+              variant="ghost-muted"
+              size="sm"
+              onClick={onBackToServerAuth}
+              className="shrink-0"
+            >
+              <ArrowLeft size={14} aria-hidden />
+              返回账号登录
+            </Button>
+          ) : null}
         </div>
 
         <div className="grid gap-2">
@@ -210,7 +226,7 @@ export default function WebConnect({
               {t('auto.web.WebConnect.keepSavedServer', 'Keep saved server')}
             </Button>
           ) : (
-            <Button type="button" variant="outline" onClick={clear} className="gap-2">
+            <Button type="button" variant="outline" onClick={clear}>
               <Trash2 size={15} aria-hidden />
               {t('auto.web.WebConnect.2cf9e5a294', 'Clear saved server')}
             </Button>
@@ -219,7 +235,6 @@ export default function WebConnect({
             type="button"
             onClick={() => void connect()}
             disabled={connecting || !parsedOffer}
-            className="gap-2"
           >
             {connecting ? (
               <Loader2 size={15} className="animate-spin" aria-hidden />

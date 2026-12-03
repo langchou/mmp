@@ -6,6 +6,12 @@ import {
   ORCAD_IDLE_STOP_CLOSE_CODE,
   ORCAD_IDLE_STOP_CLOSE_REASON
 } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
+import type { WebSocketHttpApiHandler } from '../transports/websocket/ws-transport'
+import {
+  createServerFirstHttpHandler,
+  createServerFirstStoreForRuntime,
+  isServerFirstEnabled
+} from '../../../server-first/server-auth-http-handler'
 
 export type RuntimeRpcClientActivity = {
   openConnections: number
@@ -16,6 +22,29 @@ export type RuntimeRpcClientActivity = {
 export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
   constructor(options: OrcaRuntimeRpcServerOptions) {
     super(options)
+  }
+
+  protected override createServerFirstApiHandler(): WebSocketHttpApiHandler | undefined {
+    if (!isServerFirstEnabled(this.webClientRoot)) {
+      return undefined
+    }
+    this.serverAuthStore ??= createServerFirstStoreForRuntime(this.userDataPath)
+    return createServerFirstHttpHandler({
+      store: this.serverAuthStore,
+      getRuntimeId: () => this.runtime.getRuntimeId(),
+      mintPairingOffer: (args) => {
+        const offer = this.createPairingOffer({
+          address: args.address,
+          name: args.name,
+          scope: 'runtime',
+          reach: args.reach,
+          grants: []
+        })
+        return offer.available
+          ? { available: true, pairingUrl: offer.pairingUrl, endpoint: offer.endpoint }
+          : { available: false, reason: offer.reason, guidance: offer.guidance }
+      }
+    })
   }
 
   /** Why: test-only seam — runs one ownership check instead of waiting out the poll interval. */

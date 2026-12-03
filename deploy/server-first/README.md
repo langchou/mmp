@@ -1,0 +1,125 @@
+# MMP Server — Server-First Deployment Guide
+
+Run **MMP Server** as a self-hosted, browser-accessible **MMP Workbench** on a local machine, LAN workstation, or Linux server. Browser clients sign in once over HTTP(S), receive an authenticated session cookie, and automatically bootstrap a WebSocket connection through `/api/server-auth/bootstrap`.
+
+## 1. Local Host Launch (Node 24)
+
+### Build artifacts
+
+From the repository root, build the mobile web bundle, server runtime, and web workbench:
+
+```bash
+pnpm run build:mobile-web
+pnpm run build:orcad
+pnpm run build:web
+```
+
+### Start MMP Server
+
+Loopback-only local mode (`127.0.0.1:7620`):
+
+```bash
+node deploy/server-first/mmp-serve.mjs --local
+```
+
+Network / LAN / server mode (`0.0.0.0:7620` with public client access enabled):
+
+```bash
+node deploy/server-first/mmp-serve.mjs
+```
+
+Open `http://127.0.0.1:7620/` in your browser to create the initial admin account and enter **MMP Workbench**.
+
+### Headless & Development Auth Options
+
+- **Headless admin seeding** (recommended for automated server deploys):
+  ```bash
+  MMP_ADMIN_USER=admin MMP_ADMIN_PASSWORD="strong-password" \
+    node deploy/server-first/mmp-serve.mjs
+  ```
+- **Local dev auto-auth** (skip login screen on loopback development only):
+  ```bash
+  node deploy/server-first/mmp-serve.mjs --local --dev-auto-auth
+  ```
+
+Run `node deploy/server-first/mmp-serve.mjs --help` to see all CLI options.
+
+## 2. Docker & Docker Compose Deployment
+
+### Configure environment
+
+```bash
+cp deploy/server-first/.env.example deploy/server-first/.env
+```
+
+Edit `deploy/server-first/.env` to set `MMP_ADMIN_PASSWORD`, `MMP_SERVER_NAME`, and (if behind HTTPS) `MMP_PUBLIC_URL`.
+
+### Start the server container
+
+```bash
+docker compose -f deploy/server-first/docker-compose.yml up -d --build
+```
+
+Persistent state (admin credentials, sessions, runtime metadata) is stored in the `mmp_data` volume mounted at `/data`.
+
+To expose existing host repositories inside **MMP Workbench**, uncomment the bind mount in `deploy/server-first/docker-compose.yml`:
+
+```yaml
+volumes:
+  - mmp_data:/data
+  - /path/to/your/repos:/workspaces
+```
+
+### Automatic HTTPS with Caddy (`proxy` profile)
+
+Point a DNS `A`/`AAAA` record to your server, set `MMP_DOMAIN=mmp.example.com`, `MMP_PUBLIC_URL=https://mmp.example.com`, and `MMP_HOST_BIND=127.0.0.1` in `deploy/server-first/.env`, then start with the `proxy` profile:
+
+```bash
+docker compose -f deploy/server-first/docker-compose.yml --profile proxy up -d --build
+```
+
+Caddy provisions TLS certificates automatically using `deploy/server-first/Caddyfile.example` and proxies both HTTP APIs and long-lived WebSocket connections to `mmp-server:7620`.
+
+### Optional Mobile NAT-Traversal Relay (`relay` profile)
+
+If you need self-hosted NAT traversal for mobile clients, configure `ORCA_RELAY_ASSIGNMENT_SIGNING_KEY` (at least 32 random characters, e.g. `openssl rand -hex 32`) and the `ORCA_RELAY_*` URLs in `deploy/server-first/.env`, then enable the `relay` profile:
+
+```bash
+docker compose -f deploy/server-first/docker-compose.yml --profile relay up -d --build
+```
+
+## 3. Reverse Proxy Requirements
+
+When placing **MMP Server** behind Caddy, Nginx, Traefik, or a tunnel:
+
+1. **Enable WebSocket upgrades** (`Upgrade` and `Connection` headers) with disabled response buffering and generous read/write timeouts.
+2. **Forward client scheme and host** (`X-Forwarded-Proto` and `X-Forwarded-Host`), and/or set `MMP_PUBLIC_URL=https://mmp.example.com`.
+   - `/api/server-auth/bootstrap` uses `MMP_PUBLIC_URL` (or forwarded headers) to emit the correct `wss://` endpoint for browser clients.
+   - Secure session cookies are automatically marked `Secure` when requests arrive over HTTPS or with `X-Forwarded-Proto: https`.
+3. **Keep `MMP_ALLOW_PUBLIC=1`** (the default whenever `MMP_PUBLIC_URL` is set or binding non-loopback) so browser clients connecting through the proxy are accepted.
+
+## 4. Configuration Reference
+
+| Environment Variable | CLI Flag                               | Default                                                  | Description                                                   |
+| -------------------- | -------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------- |
+| `MMP_PORT`           | `--port <n>`                           | `7620`                                                   | HTTP and WebSocket listen port (`0`-`65535`).                 |
+| `MMP_BIND`           | `--bind <ip>` / `--local`              | `0.0.0.0`                                                | Literal IP to bind (`--local` sets `127.0.0.1`).              |
+| `MMP_DATA_DIR`       | `--data-dir <dir>`                     | `./.mmp-server-data`                                     | Persistent runtime data directory (`ORCA_USER_DATA`).         |
+| `MMP_PUBLIC_URL`     | `--public-url <url>`                   | _(unset)_                                                | External `http(s)://` origin for reverse-proxy WSS bootstrap. |
+| `MMP_SERVER_NAME`    | `--server-name <name>`                 | `MMP Server`                                             | Display name shown in **MMP Workbench** and `/api/health`.    |
+| `MMP_ADMIN_USER`     | —                                      | `admin`                                                  | Initial administrator username.                               |
+| `MMP_ADMIN_PASSWORD` | —                                      | _(unset)_                                                | Optional headless password to auto-initialize admin auth.     |
+| `MMP_DEV_AUTO_AUTH`  | `--dev-auto-auth`                      | `0`                                                      | Set to `1` for local passwordless development auto-login.     |
+| `MMP_ALLOW_PUBLIC`   | `--allow-public` / `--no-allow-public` | `1` if non-loopback or `MMP_PUBLIC_URL` is set; else `0` | Controls whether `--allow-public` is passed to the runtime.   |
+
+## 5. Health Check
+
+```bash
+curl -fsS http://127.0.0.1:7620/api/health
+```
+
+Expected response (`200 OK`):
+
+```json
+{ "ok": true, "mode": "server-first", "runtimeId": "...", "serverName": "MMP Server" }
+```

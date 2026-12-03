@@ -1,0 +1,75 @@
+services:
+  mmp-server:
+    build:
+      context: ../..
+      dockerfile: deploy/server-first/Dockerfile
+    restart: unless-stopped
+    ports:
+      - '${MMP_HOST_BIND:-0.0.0.0}:${MMP_PORT:-7620}:7620'
+    environment:
+      MMP_PORT: '7620'
+      MMP_BIND: '0.0.0.0'
+      MMP_DATA_DIR: '/data'
+      MMP_SERVER_NAME: '${MMP_SERVER_NAME:-MMP Server}'
+      MMP_ADMIN_USER: '${MMP_ADMIN_USER:-admin}'
+      MMP_ADMIN_PASSWORD: '${MMP_ADMIN_PASSWORD:-}'
+      MMP_PUBLIC_URL: '${MMP_PUBLIC_URL:-}'
+      MMP_ALLOW_PUBLIC: '${MMP_ALLOW_PUBLIC:-1}'
+      MMP_DEV_AUTO_AUTH: '${MMP_DEV_AUTO_AUTH:-}'
+    volumes:
+      - mmp_data:/data
+      # Optional: mount host repositories for MMP Workbench to open directly.
+      # - /path/to/your/repos:/workspaces
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:7620/api/health']
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ['proxy']
+    restart: unless-stopped
+    depends_on:
+      mmp-server:
+        condition: service_healthy
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      MMP_DOMAIN: '${MMP_DOMAIN:-mmp.example.com}'
+    volumes:
+      - ./Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  relay:
+    profiles: ['relay']
+    build:
+      context: ../../cloud
+      dockerfile: apps/relay/Dockerfile
+    restart: unless-stopped
+    ports:
+      - '${MMP_RELAY_PORT:-8080}:8080'
+    environment:
+      PORT: '8080'
+      ORCA_RELAY_ROLE: '${ORCA_RELAY_ROLE:-combined}'
+      ORCA_RELAY_DATA_DIR: '/data/relay'
+      ORCA_RELAY_PUBLIC_URL: '${ORCA_RELAY_PUBLIC_URL:-http://127.0.0.1:8080}'
+      ORCA_RELAY_CELL_URL: '${ORCA_RELAY_CELL_URL:-http://127.0.0.1:8080}'
+      ORCA_RELAY_AUTH_ISSUER: '${ORCA_RELAY_AUTH_ISSUER:-http://127.0.0.1:8080}'
+      ORCA_RELAY_JWKS_URL: '${ORCA_RELAY_JWKS_URL:-http://127.0.0.1:8080/.well-known/jwks.json}'
+      ORCA_RELAY_ADMIN_AUDIENCE: '${ORCA_RELAY_ADMIN_AUDIENCE:-http://127.0.0.1:8080}'
+      ORCA_RELAY_DEPLOY_SERVICE_ACCOUNT: '${ORCA_RELAY_DEPLOY_SERVICE_ACCOUNT:-relay-admin@example.com}'
+      # Required when running the relay profile (at least 32 random characters).
+      ORCA_RELAY_ASSIGNMENT_SIGNING_KEY: '${ORCA_RELAY_ASSIGNMENT_SIGNING_KEY:-}'
+    volumes:
+      - mmp_relay_data:/data/relay
+
+volumes:
+  mmp_data:
+  caddy_data:
+  caddy_config:
+  mmp_relay_data:

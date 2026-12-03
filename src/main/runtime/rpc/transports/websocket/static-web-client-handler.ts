@@ -4,7 +4,11 @@ import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http
 import { basename, extname, isAbsolute, posix, relative, resolve } from 'node:path'
 import { readBundledWebClientFiles } from '../../../../../shared/web-client/bundled-web-client-manifest'
 
-const STATIC_WEB_ALLOWED_PATHS = new Set(['/web-index.html'])
+const STATIC_WEB_ALLOWED_PATHS = new Set([
+  '/web-index.html',
+  '/favicon.svg',
+  '/manifest.webmanifest'
+])
 const STATIC_WEB_ALLOWED_PREFIXES = ['/assets/', '/cmaps/', '/standard_fonts/', '/wasm/']
 const STATIC_WEB_CONTENT_TYPES = new Map([
   ['.css', 'text/css; charset=utf-8'],
@@ -14,13 +18,52 @@ const STATIC_WEB_CONTENT_TYPES = new Map([
   ['.png', 'image/png'],
   ['.svg', 'image/svg+xml; charset=utf-8'],
   ['.wasm', 'application/wasm'],
+  ['.webmanifest', 'application/manifest+json; charset=utf-8'],
   ['.webp', 'image/webp'],
   ['.woff2', 'font/woff2']
 ])
 
+export type WebSocketHttpApiHandler = (
+  request: IncomingMessage,
+  response: ServerResponse
+) => Promise<boolean> | boolean
+
 /** A server without a web client still answers plain HTTP, so callers fail fast instead of hanging. */
 export const answerWithoutWebClient: RequestListener = (_request, response) => {
   writeHttpStatus(response, 404)
+}
+
+export function createWsHttpListener(
+  staticRoot: string | undefined,
+  apiRequestHandler: WebSocketHttpApiHandler | undefined
+): RequestListener {
+  const staticHandler = staticRoot
+    ? createStaticWebClientHandler(staticRoot)
+    : answerWithoutWebClient
+  if (!apiRequestHandler) {
+    return staticHandler
+  }
+  return (request, response) => {
+    void Promise.resolve(apiRequestHandler(request, response))
+      .then((handled) => {
+        if (!handled && !response.writableEnded && !response.destroyed) {
+          staticHandler(request, response)
+        }
+      })
+      .catch((error) => {
+        console.error('[ws-transport] HTTP API handler failed:', error)
+        if (!response.destroyed && !response.headersSent) {
+          response.statusCode = 500
+          response.setHeader('Content-Type', 'application/json; charset=utf-8')
+          response.setHeader('Cache-Control', 'no-store')
+          response.end(
+            JSON.stringify({ error: 'internal_error', message: 'Internal server error.' })
+          )
+        } else if (!response.destroyed) {
+          response.destroy()
+        }
+      })
+  }
 }
 
 export function createStaticWebClientHandler(staticRoot: string): RequestListener {
@@ -151,8 +194,10 @@ function parseStaticPathname(rawUrl: string | undefined): string | null {
 }
 
 function mapProxyPrefixedStaticPathname(pathname: string): string {
-  if (pathname === '/web-index.html' || pathname.endsWith('/web-index.html')) {
-    return '/web-index.html'
+  for (const allowedPath of STATIC_WEB_ALLOWED_PATHS) {
+    if (pathname === allowedPath || pathname.endsWith(allowedPath)) {
+      return allowedPath
+    }
   }
   const prefixIndex = STATIC_WEB_ALLOWED_PREFIXES.reduce(
     (deepest, prefix) => Math.max(deepest, pathname.indexOf(prefix)),

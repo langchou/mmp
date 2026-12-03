@@ -1,6 +1,7 @@
 import type { PreloadApi } from '../../../../../preload/api-types'
 import { noopUnsubscribe } from '../web-storage'
 
+// Self-hosted web mode quietly suppresses external star prompts and desktop hook consent dialogs.
 export function createWebStarNagApi(): Partial<PreloadApi> {
   return {
     starNag: {
@@ -13,11 +14,10 @@ export function createWebStarNagApi(): Partial<PreloadApi> {
       openWeb: () => Promise.resolve(),
       starOrca: () => Promise.resolve(false),
       forceShow: () => Promise.resolve(),
-      agentValueMoment: () => Promise.resolve({ status: 'skipped' }),
+      agentValueMoment: () => Promise.resolve({ status: 'skipped' as const }),
       showAgentValueMoment: () => Promise.resolve(),
       onboardingCompleted: () => Promise.resolve()
     },
-    // Hooks install on the host's own desktop; a paired browser never asks.
     agentHookConsent: {
       offer: () => Promise.resolve({ ask: false, agents: [], configPath: '' }),
       decide: () => Promise.resolve([]),

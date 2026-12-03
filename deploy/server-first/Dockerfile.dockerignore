@@ -1,0 +1,9 @@
+# BuildKit ignores host dependency trees and build outputs while keeping .git for source commit stamping.
+node_modules
+**/node_modules
+out
+dist
+.mmp-server-data
+.DS_Store
+*.log
+deploy/server-first/.env
