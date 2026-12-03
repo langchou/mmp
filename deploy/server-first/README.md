@@ -2,6 +2,31 @@
 
 Run **MMP Server** as a self-hosted, browser-accessible **MMP Workbench** on a local machine, LAN workstation, or Linux server. Browser clients sign in once over HTTP(S), receive an authenticated session cookie, and automatically bootstrap a WebSocket connection through `/api/server-auth/bootstrap`.
 
+## 0. One-Line Deployment (Master & Worker)
+
+### One-Line Master Deploy from Your Workstation (SSH + Docker, Zero Registry Required)
+
+Builds the matching Linux image (`amd64` / `arm64`) locally, streams it over SSH, starts `mmp-master`, opens the firewall port, and prints the login credentials + a ready-to-paste Worker join command:
+
+```bash
+bash deploy/server-first/deploy-master-ssh.sh root@<MASTER_IP> --server-name "HK Master"
+```
+
+### One-Line Master Install Directly on a Linux Server
+
+```bash
+curl -fsSL <RAW_REPO_URL>/deploy/server-first/install-master.sh \
+  | bash -s -- --image <REGISTRY/mmp-server:latest> --public-url http://<MASTER_IP>:7620
+```
+
+### One-Line Worker Join (NAT / No Public IP Supported)
+
+Run on any macOS or Linux machine using the command printed by Master (or copied from **MMP Workbench → 集群节点 → 接入节点**):
+
+```bash
+curl -fsSL http://<MASTER_IP>:7620/join.sh | sh -s -- --token <MMP_JOIN_TOKEN>
+```
+
 ## 1. Local Host Launch (Node 24)
 
 ### Build artifacts

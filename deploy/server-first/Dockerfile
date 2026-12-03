@@ -36,10 +36,9 @@ RUN pnpm install --frozen-lockfile --ignore-scripts \
 COPY . .
 
 RUN pnpm run build:packages \
-  && pnpm -C mobile install --frozen-lockfile \
-  && pnpm run build:mobile-web \
+  && ([ -f out/mobile-web/index.html ] || (pnpm -C mobile install --frozen-lockfile && pnpm run build:mobile-web)) \
   && pnpm run build:orcad \
-  && pnpm run build:web
+  && ([ -f out/web/web-index.html ] || pnpm run build:web)
 
 FROM node:24-bookworm-slim AS runtime
 

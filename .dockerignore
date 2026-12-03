@@ -1,0 +1,19 @@
+# Keep Docker build context slim and avoid leaking host-arch native builds.
+.git
+.github
+.mmp-server-data
+.mmp-worker
+node_modules
+**/node_modules
+dist
+release
+tests
+docs
+out/main
+out/preload
+out/renderer
+out/orcad
+out/orcad-prebuilds
+out/runtimes
+*.log
+.DS_Store
