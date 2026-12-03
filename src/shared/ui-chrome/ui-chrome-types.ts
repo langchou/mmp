@@ -135,3 +135,4 @@ export type TopLevelView =
   | 'plugins'
   | 'artifacts'
   | 'mobile'
+  | 'cluster'

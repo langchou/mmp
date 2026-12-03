@@ -9,7 +9,8 @@ import { UnixSocketTransport } from '../transports/unix-socket-transport'
 import {
   PinnedPortUnavailableError,
   WebSocketTransport,
-  type WebSocketHttpApiHandler
+  type WebSocketHttpApiHandler,
+  type WebSocketUpgradeHandler
 } from '../transports/websocket/ws-transport'
 import {
   clearWsFallbackPort,
@@ -212,6 +213,7 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       port: options.port,
       staticRoot: this.webClientRoot,
       apiRequestHandler: this.createServerFirstApiHandler(),
+      wsUpgradeHandler: this.createServerFirstWsUpgradeHandler(),
       ...this.webSocketSourceGuardOption(),
       ...(options.fallbackPort !== undefined ? { fallbackPort: options.fallbackPort } : {}),
       ...(options.preferPinnedPort ? { preferPinnedPort: true } : {}),
@@ -321,6 +323,10 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
   }
 
   protected createServerFirstApiHandler(): WebSocketHttpApiHandler | undefined {
+    return undefined
+  }
+
+  protected createServerFirstWsUpgradeHandler(): WebSocketUpgradeHandler | undefined {
     return undefined
   }
 }

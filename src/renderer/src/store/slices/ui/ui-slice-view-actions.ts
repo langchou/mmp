@@ -155,6 +155,16 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforePlugins
       })),
+    openClusterPage: () =>
+      set((state) => ({
+        activeView: 'cluster',
+        previousViewBeforeCluster:
+          state.activeView === 'cluster' ? state.previousViewBeforeCluster : state.activeView
+      })),
+    closeClusterPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeCluster
+      })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }

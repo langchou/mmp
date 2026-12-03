@@ -6,7 +6,11 @@ import {
   ORCAD_IDLE_STOP_CLOSE_CODE,
   ORCAD_IDLE_STOP_CLOSE_REASON
 } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-idle-stop-signal'
-import type { WebSocketHttpApiHandler } from '../transports/websocket/ws-transport'
+import type {
+  WebSocketHttpApiHandler,
+  WebSocketUpgradeHandler
+} from '../transports/websocket/ws-transport'
+import { ClusterControlPlane } from '../../../server-first/cluster/cluster-control-plane'
 import {
   createServerFirstHttpHandler,
   createServerFirstStoreForRuntime,
@@ -24,13 +28,33 @@ export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
     super(options)
   }
 
-  protected override createServerFirstApiHandler(): WebSocketHttpApiHandler | undefined {
+  private ensureServerFirstServices(): {
+    authStore: NonNullable<OrcaRuntimeRpcServer['serverAuthStore']>
+    clusterControlPlane: ClusterControlPlane
+  } | null {
     if (!isServerFirstEnabled(this.webClientRoot)) {
-      return undefined
+      return null
     }
     this.serverAuthStore ??= createServerFirstStoreForRuntime(this.userDataPath)
+    this.clusterControlPlane ??= new ClusterControlPlane({
+      userDataPath: this.userDataPath,
+      authStore: this.serverAuthStore,
+      masterName: this.serverAuthStore.getServerName()
+    })
+    return {
+      authStore: this.serverAuthStore,
+      clusterControlPlane: this.clusterControlPlane
+    }
+  }
+
+  protected override createServerFirstApiHandler(): WebSocketHttpApiHandler | undefined {
+    const services = this.ensureServerFirstServices()
+    if (!services) {
+      return undefined
+    }
     return createServerFirstHttpHandler({
-      store: this.serverAuthStore,
+      store: services.authStore,
+      clusterControlPlane: services.clusterControlPlane,
       getRuntimeId: () => this.runtime.getRuntimeId(),
       mintPairingOffer: (args) => {
         const offer = this.createPairingOffer({
@@ -45,6 +69,15 @@ export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
           : { available: false, reason: offer.reason, guidance: offer.guidance }
       }
     })
+  }
+
+  protected override createServerFirstWsUpgradeHandler(): WebSocketUpgradeHandler | undefined {
+    const services = this.ensureServerFirstServices()
+    if (!services) {
+      return undefined
+    }
+    return (request, socket, head) =>
+      services.clusterControlPlane.tunnelGateway.handleUpgrade(request, socket, head)
   }
 
   /** Why: test-only seam — runs one ownership check instead of waiting out the poll interval. */
@@ -100,6 +133,8 @@ export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
     }
     this.mobileSocketWiring?.dispose()
     this.mobileSocketWiring = null
+    this.clusterControlPlane?.stop()
+    this.clusterControlPlane = null
     this.detachPairedServerRows?.()
     this.detachPairedServerRows = null
     this.detachRelayHostsChanges?.()

@@ -56,6 +56,7 @@ import { AuthenticatedSourceRecorder } from './network-source-policy-store'
 import type { ServeNetworkSourceOptions } from './serve-network-source-policy'
 import type { WebSocketSourceGuard } from '../transports/websocket/source-admission/ws-network-source-guard'
 import type { ServerAuthStore } from '../../../server-first/server-auth-store'
+import type { ClusterControlPlane } from '../../../server-first/cluster/cluster-control-plane'
 
 export class RuntimeRpcState {
   protected readonly runtime: OrcaRuntimeService
@@ -75,6 +76,7 @@ export class RuntimeRpcState {
   protected webSocketSourceGuard: WebSocketSourceGuard | null = null
   protected readonly webClientRoot: string | undefined
   protected serverAuthStore: ServerAuthStore | null = null
+  protected clusterControlPlane: ClusterControlPlane | null = null
   // Track actual WS bind host for pairing exposure transitions (STA-2370).
   protected wsBoundHost: string | null = null
   // Share one pending rebind across concurrent pairing offers (STA-2370).

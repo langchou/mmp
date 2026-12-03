@@ -1,5 +1,15 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ExternalLink, FolderPlus, GitBranchPlus, Star, X } from 'lucide-react'
+import {
+  AlertTriangle,
+  ExternalLink,
+  FolderPlus,
+  GitBranchPlus,
+  Server,
+  Star,
+  X
+} from 'lucide-react'
+import { ClusterJoinNodeDialog } from '@/components/cluster/ClusterJoinNodeDialog'
+import { isServerFirstWebClient } from '@/web/server-first/cluster-client'
 import { cn } from '../../../lib/class-names'
 import { useAppStore } from '../../../store/index'
 import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
@@ -217,6 +227,9 @@ export default function Landing(): React.JSX.Element {
   const t = useTranslate()
   const repos = useAppStore((s) => s.repos)
   const openModal = useAppStore((s) => s.openModal)
+  const openClusterPage = useAppStore((s) => s.openClusterPage)
+  const isClusterWebMode = isServerFirstWebClient()
+  const [joinNodeOpen, setJoinNodeOpen] = useState(false)
 
   const createActionLabel =
     repos.length > 0 && repos.every((repo) => isGitRepoKind(repo))
@@ -259,38 +272,82 @@ export default function Landing(): React.JSX.Element {
           {preflightIssues.length > 0 && <PreflightBanner issues={preflightIssues} repos={repos} />}
 
           <p className="text-sm text-muted-foreground text-center">
-            {hasProjects
-              ? t(
-                  'auto.components.Landing.9c00bd4adf',
-                  'Select a workspace from the sidebar to begin.'
-                )
-              : t('auto.components.Landing.cd21242762', 'Add a project to get started.')}
+            {isClusterWebMode && !hasProjects
+              ? '第一步：通过一行命令或 Docker 接入远程主机，或直接创建集群自动调度工作区。'
+              : hasProjects
+                ? t(
+                    'auto.components.Landing.9c00bd4adf',
+                    'Select a workspace from the sidebar to begin.'
+                  )
+                : t('auto.components.Landing.cd21242762', 'Add a project to get started.')}
           </p>
 
           <div className="flex items-center justify-center gap-2.5 flex-wrap">
-            <button className={LANDING_ACTION_BUTTON_CLASS} onClick={() => openModal('add-repo')}>
-              <FolderPlus className="size-3.5" />
-              {t('auto.components.Landing.f9eaa9e12d', 'Add project')}
-            </button>
+            {isClusterWebMode ? (
+              <>
+                <button
+                  type="button"
+                  className={LANDING_ACTION_BUTTON_CLASS}
+                  onClick={() => setJoinNodeOpen(true)}
+                >
+                  <Server className="size-3.5" />
+                  接入远程主机
+                </button>
+                <button
+                  type="button"
+                  className={LANDING_ACTION_BUTTON_CLASS}
+                  onClick={() =>
+                    openModal('new-workspace-composer', { telemetrySource: 'unknown' })
+                  }
+                >
+                  <GitBranchPlus className="size-3.5" />
+                  {createActionLabel}
+                </button>
+                <button
+                  type="button"
+                  className={LANDING_ACTION_BUTTON_CLASS}
+                  onClick={openClusterPage}
+                >
+                  <FolderPlus className="size-3.5" />
+                  管理集群节点
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className={LANDING_ACTION_BUTTON_CLASS}
+                  onClick={() => openModal('add-repo')}
+                >
+                  <FolderPlus className="size-3.5" />
+                  {t('auto.components.Landing.f9eaa9e12d', 'Add project')}
+                </button>
 
-            <button
-              className={LANDING_ACTION_BUTTON_CLASS}
-              onClick={() => openModal('new-workspace-composer', { telemetrySource: 'unknown' })}
-            >
-              <GitBranchPlus className="size-3.5" />
-              {createActionLabel}
-            </button>
+                <button
+                  className={LANDING_ACTION_BUTTON_CLASS}
+                  onClick={() =>
+                    openModal('new-workspace-composer', { telemetrySource: 'unknown' })
+                  }
+                >
+                  <GitBranchPlus className="size-3.5" />
+                  {createActionLabel}
+                </button>
+              </>
+            )}
           </div>
 
           <LandingShortcutList shortcuts={shortcuts} />
         </div>
       </div>
 
-      {showGitHubSupportFooter && (
+      {!isClusterWebMode && showGitHubSupportFooter && (
         <div className="absolute bottom-6 left-0 right-0 flex justify-center">
           <GitHubStarButton hasRepos={repos.length > 0} state={starState} setState={setStarState} />
         </div>
       )}
+
+      {isClusterWebMode ? (
+        <ClusterJoinNodeDialog open={joinNodeOpen} onOpenChange={setJoinNodeOpen} />
+      ) : null}
     </div>
   )
 }

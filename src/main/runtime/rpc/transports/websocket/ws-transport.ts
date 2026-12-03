@@ -1,16 +1,20 @@
 // WebSocket transport letting mobile clients reach the Orca runtime over LAN (ws://); auth is per-device tokens, and E2EE runs above this layer.
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http'
 import type { Socket } from 'node:net'
-import { WebSocketServer, type WebSocket } from 'ws'
+import type { WebSocket, WebSocketServer } from 'ws'
 import type { RpcTransport } from '../../transport'
 import { createWsHttpListener, type WebSocketHttpApiHandler } from './static-web-client-handler'
 import {
   attachNodeWebSocketLifecycle,
   clearNodeWebSocketPreAuthTimer,
+  createNodeWebSocketServer,
+  isPortListenFallbackError,
+  PinnedPortUnavailableError,
   rejectNodeWebSocketOverCapacity,
   stopNodeWebSocketTransport,
   type WebSocketConnectionCloseHandler,
-  type WebSocketMessageHandler
+  type WebSocketMessageHandler,
+  type WebSocketUpgradeHandler
 } from './node-websocket-lifecycle'
 import { RemoteRuntimeServerHeartbeat } from './remote-runtime-server-heartbeat'
 import { assertPortNotShadowingListener } from './shadowed-port-probe'
@@ -40,7 +44,8 @@ const PRE_AUTH_TIMEOUT_MS = 10_000
 // Background phones leave half-opens without FIN; 15s probes plus consecutive misses bound ~2h OS cleanup to ~60s (STA-3320).
 const HEARTBEAT_INTERVAL_MS = 15_000
 
-export type { WebSocketHttpApiHandler }
+export { PinnedPortUnavailableError }
+export type { WebSocketHttpApiHandler, WebSocketUpgradeHandler }
 
 export type WebSocketTransportOptions = {
   host: string
@@ -55,6 +60,8 @@ export type WebSocketTransportOptions = {
   staticRoot?: string
   // Optional HTTP API handler run ahead of static assets; returning true marks the request handled.
   apiRequestHandler?: WebSocketHttpApiHandler
+  // Optional WS upgrade handler run ahead of runtime RPC sockets (e.g. cluster worker tunnels).
+  wsUpgradeHandler?: WebSocketUpgradeHandler
   // Source-address policy checked at TCP accept; absent admits every source.
   sourceGuard?: WebSocketSourceGuard
   // Retry persisted fallback first so previously paired endpoints remain reachable (STA-1511).
@@ -74,6 +81,7 @@ export class WebSocketTransport implements RpcTransport {
   private readonly preAuthTimeoutMs: number
   private readonly staticRoot: string | undefined
   private readonly apiRequestHandler: WebSocketHttpApiHandler | undefined
+  private readonly wsUpgradeHandler: WebSocketUpgradeHandler | undefined
   private readonly sourceGuard: WebSocketSourceGuard | undefined
   private readonly fallbackPort: number | undefined
   private readonly preferPinnedPort: boolean
@@ -101,6 +109,7 @@ export class WebSocketTransport implements RpcTransport {
     preAuthTimeoutMs,
     staticRoot,
     apiRequestHandler,
+    wsUpgradeHandler,
     sourceGuard,
     fallbackPort,
     preferPinnedPort,
@@ -117,6 +126,7 @@ export class WebSocketTransport implements RpcTransport {
     this.preAuthTimeoutMs = preAuthTimeoutMs ?? PRE_AUTH_TIMEOUT_MS
     this.staticRoot = staticRoot
     this.apiRequestHandler = apiRequestHandler
+    this.wsUpgradeHandler = wsUpgradeHandler
     this.sourceGuard = sourceGuard
     this.fallbackPort = fallbackPort
     this.preferPinnedPort = preferPinnedPort === true
@@ -258,10 +268,11 @@ export class WebSocketTransport implements RpcTransport {
       socket.setNoDelay(true)
     })
 
-    const wss = new WebSocketServer({
-      server: httpServer,
-      maxPayload: WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES
-    })
+    const wss = createNodeWebSocketServer(
+      httpServer,
+      WEBSOCKET_TRANSPORT_MAX_MESSAGE_BYTES,
+      this.wsUpgradeHandler
+    )
 
     wss.on('connection', (ws, request) => {
       const { localAddress, remoteAddress } = request.socket
@@ -321,33 +332,4 @@ export class WebSocketTransport implements RpcTransport {
       getConnectionCloseHandler: () => this.connectionCloseHandler
     })
   }
-}
-
-export class PinnedPortUnavailableError extends Error {
-  readonly code = 'pinned_port_unavailable'
-
-  constructor(host: string, port: number, cause: unknown) {
-    const reason = cause instanceof Error && 'code' in cause ? String(cause.code) : 'unavailable'
-    super(
-      `Port ${port} on ${host} is unavailable (${reason}). Stop whatever is using it, or pass a different --port.`,
-      { cause }
-    )
-    this.name = 'PinnedPortUnavailableError'
-  }
-}
-
-function isPortListenFallbackError(error: unknown, port: number): boolean {
-  if (!(error instanceof Error) || !('code' in error)) {
-    return false
-  }
-  if (error.code === 'EADDRINUSE') {
-    return true
-  }
-  return (
-    error.code === 'EACCES' &&
-    'syscall' in error &&
-    error.syscall === 'listen' &&
-    'port' in error &&
-    error.port === port
-  )
 }

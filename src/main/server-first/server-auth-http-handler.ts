@@ -1,5 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { RuntimePairingReach } from '../../shared/remote-runtime/pairing/runtime-pairing-reach'
+import type { ClusterControlPlane } from './cluster/cluster-control-plane'
+import { handleClusterHttpRequest, isClusterHttpPath } from './cluster/cluster-http-handler'
 import { ServerAuthStore } from './server-auth-store'
 import {
   buildClearSessionCookie,
@@ -22,6 +24,7 @@ export type ServerFirstPairingOfferResult =
 
 export type ServerFirstHttpHandlerOptions = {
   store: ServerAuthStore
+  clusterControlPlane?: ClusterControlPlane
   getRuntimeId: () => string
   mintPairingOffer: (args: {
     address?: string | null
@@ -54,7 +57,18 @@ export function createServerFirstHttpHandler(
 ): ServerFirstHttpHandler {
   return async (request, response) => {
     const pathname = parseRequestPathname(request.url)
-    if (!pathname || !isServerFirstApiPath(pathname)) {
+    if (!pathname) {
+      return false
+    }
+
+    if (options.clusterControlPlane && isClusterHttpPath(pathname)) {
+      return handleClusterHttpRequest(request, response, {
+        controlPlane: options.clusterControlPlane,
+        authStore: options.store
+      })
+    }
+
+    if (!isServerFirstApiPath(pathname)) {
       return false
     }
 

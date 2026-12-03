@@ -1,6 +1,7 @@
-import type { Server as HttpServer } from 'node:http'
+import type { IncomingMessage, Server as HttpServer } from 'node:http'
 import type { Server as HttpsServer } from 'node:https'
-import type { WebSocket, WebSocketServer } from 'ws'
+import type { Duplex } from 'node:stream'
+import { type WebSocket, WebSocketServer } from 'ws'
 import type { RemoteRuntimeServerHeartbeat } from './remote-runtime-server-heartbeat'
 
 type WebSocketMessagePayload = string | Uint8Array<ArrayBufferLike>
@@ -158,4 +159,59 @@ export function rejectNodeWebSocketOverCapacity(ws: WebSocket): void {
   const terminateTimer = setTimeout(() => ws.terminate(), 1_000)
   terminateTimer.unref?.()
   ws.once('close', () => clearTimeout(terminateTimer))
+}
+
+export type WebSocketUpgradeHandler = (
+  request: IncomingMessage,
+  socket: Duplex,
+  head: Buffer
+) => boolean
+
+export function createNodeWebSocketServer(
+  httpServer: HttpServer,
+  maxPayload: number,
+  wsUpgradeHandler?: WebSocketUpgradeHandler
+): WebSocketServer {
+  if (!wsUpgradeHandler) {
+    return new WebSocketServer({ server: httpServer, maxPayload })
+  }
+  const wss = new WebSocketServer({ noServer: true, maxPayload })
+  httpServer.on('upgrade', (request, socket, head) => {
+    if (wsUpgradeHandler(request, socket, head)) {
+      return
+    }
+    wss.handleUpgrade(request, socket, head, (ws) => {
+      wss.emit('connection', ws, request)
+    })
+  })
+  return wss
+}
+
+export class PinnedPortUnavailableError extends Error {
+  readonly code = 'pinned_port_unavailable'
+
+  constructor(host: string, port: number, cause: unknown) {
+    const reason = cause instanceof Error && 'code' in cause ? String(cause.code) : 'unavailable'
+    super(
+      `Port ${port} on ${host} is unavailable (${reason}). Stop whatever is using it, or pass a different --port.`,
+      { cause }
+    )
+    this.name = 'PinnedPortUnavailableError'
+  }
+}
+
+export function isPortListenFallbackError(error: unknown, port: number): boolean {
+  if (!(error instanceof Error) || !('code' in error)) {
+    return false
+  }
+  if (error.code === 'EADDRINUSE') {
+    return true
+  }
+  return (
+    error.code === 'EACCES' &&
+    'syscall' in error &&
+    error.syscall === 'listen' &&
+    'port' in error &&
+    error.port === port
+  )
 }

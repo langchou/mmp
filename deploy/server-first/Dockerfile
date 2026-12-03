@@ -51,7 +51,7 @@ RUN apt-get update \
     openssh-client \
     python3 \
   && rm -rf /var/lib/apt/lists/* \
-  && mkdir -p /app/deploy/server-first /data /workspaces \
+  && mkdir -p /app/deploy/server-first/worker /data /workspaces \
   && chown -R node:node /app /data /workspaces
 
 WORKDIR /app
@@ -61,6 +61,7 @@ COPY --from=builder --chown=node:node /build/out/web /app/out/web
 COPY --from=builder --chown=node:node /build/out/runtimes /app/out/runtimes
 COPY --from=builder --chown=node:node /build/deploy/server-first/mmp-serve.mjs /app/deploy/server-first/mmp-serve.mjs
 COPY --from=builder --chown=node:node /build/deploy/server-first/mmp-serve-config.mjs /app/deploy/server-first/mmp-serve-config.mjs
+COPY --from=builder --chown=node:node /build/deploy/server-first/worker /app/deploy/server-first/worker
 COPY --from=builder --chown=node:node /build/LICENSE /app/LICENSE
 
 ENV NODE_ENV=production \

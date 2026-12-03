@@ -1,0 +1,83 @@
+import React, { useCallback, useRef, useState } from 'react'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog'
+import { getWorkspaceComposerInitialFocusTarget } from '@/lib/workspace/creation/workspace-composer-initial-focus'
+import { useAppStore } from '@/store/index'
+import { isServerFirstWebClient } from '@/web/server-first/cluster-client'
+import { ClusterComposerModeToggle } from './ClusterComposerModeToggle'
+import { ClusterWorkspaceSchedulerPanel } from './ClusterWorkspaceSchedulerPanel'
+
+type ClusterComposerDialogShellProps = {
+  onClose: () => void
+  renderClassic: (args: {
+    headerAction: React.ReactNode
+    isSubmissionCancelled: () => boolean
+  }) => React.ReactNode
+}
+
+export function ClusterComposerDialogShell({
+  onClose,
+  renderClassic
+}: ClusterComposerDialogShellProps): React.JSX.Element {
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const submitCancelledRef = useRef(false)
+  const handleDismiss = useCallback(() => {
+    submitCancelledRef.current = true
+    onClose()
+  }, [onClose])
+  const isSubmissionCancelled = useCallback(() => submitCancelledRef.current, [])
+
+  const isClusterWebMode = isServerFirstWebClient()
+  const hasRepos = useAppStore((s) => s.repos.length > 0)
+  const [mode, setMode] = useState<'cluster' | 'classic'>(() =>
+    isClusterWebMode && !hasRepos ? 'cluster' : 'classic'
+  )
+
+  const toggle = isClusterWebMode ? (
+    <ClusterComposerModeToggle mode={mode} onModeChange={setMode} />
+  ) : null
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && handleDismiss()}>
+      <DialogContent
+        ref={dialogRef}
+        className="flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden sm:max-w-lg"
+        onEscapeKeyDown={(event) => {
+          if (dialogRef.current?.querySelector('[data-sparse-preset-editor]')) {
+            event.preventDefault()
+          }
+        }}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          const content = event.currentTarget as HTMLElement
+          getWorkspaceComposerInitialFocusTarget(content)?.focus({ preventScroll: true })
+        }}
+      >
+        {isClusterWebMode && mode === 'cluster' ? (
+          <>
+            <DialogHeader>
+              <div className="flex items-center justify-between gap-2 pr-6">
+                <DialogTitle>创建集群工作区</DialogTitle>
+                {toggle}
+              </div>
+              <DialogDescription className="sr-only">
+                通过 Master 自动调度到最优节点并创建独立 Git Worktree。
+              </DialogDescription>
+            </DialogHeader>
+            <ClusterWorkspaceSchedulerPanel
+              onClose={onClose}
+              onSwitchClassic={() => setMode('classic')}
+            />
+          </>
+        ) : (
+          renderClassic({ headerAction: toggle, isSubmissionCancelled })
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}

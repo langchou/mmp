@@ -49,6 +49,12 @@ export function translateExecutionHostDetail(detail: string): string {
   if (detail === 'This computer') {
     return translate('auto.components.sidebar.hostSection.thisComputer', 'This computer')
   }
+  if (
+    detail === 'Orca server' &&
+    Boolean((globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__)
+  ) {
+    return 'MMP 节点'
+  }
   return detail
 }
 

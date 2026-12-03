@@ -163,3 +163,7 @@ ci-shards/
 /.build/windows-native-benchmark/
 
 .local/static-analysis-research/
+
+# Local MMP Server-First runtime & worker probe state
+/.mmp-server-data/
+/.mmp-worker/

@@ -123,3 +123,33 @@ Expected response (`200 OK`):
 ```json
 { "ok": true, "mode": "server-first", "runtimeId": "...", "serverName": "MMP Server" }
 ```
+
+## 6. Multi-Node Cluster (Probe Workers & Auto-Scheduling)
+
+**MMP Server** acts as the cluster **Master** (with a built-in local worker enabled by default, which can be cordoned anytime from the **Cluster Nodes** page). Any macOS or Linux host can join the cluster behind NAT without SSH or inbound firewall ports.
+
+### Join a Host Machine (One-Line Probe)
+
+Generate a join token in **MMP Workbench → 集群节点 → 接入节点** (or via `POST /api/cluster/join-tokens`), then run on the target machine:
+
+```bash
+curl -fsSL https://mmp.example.com/join.sh | sh -s -- \
+  --master https://mmp.example.com \
+  --token <MMP_JOIN_TOKEN> \
+  --labels mac,gpu
+```
+
+### Join via Docker (`Dockerfile.worker`)
+
+```bash
+docker build -f deploy/server-first/Dockerfile.worker -t mmp-worker:latest .
+
+docker run -d --name mmp-worker --restart always \
+  -e MMP_MASTER_URL=https://mmp.example.com \
+  -e MMP_JOIN_TOKEN=<MMP_JOIN_TOKEN> \
+  -e MMP_WORKER_LABELS="docker,linux" \
+  -v mmp-worker-data:/data \
+  mmp-worker:latest
+```
+
+Once connected, each worker reports OS/CPU/RAM/disk metrics and installed agent CLIs (`claude`, `codex`, `agy`, etc.), accepts remote CLI install/upgrade jobs and SHA-256-verified probe self-updates from Master, and participates in automatic workspace scheduling.

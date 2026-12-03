@@ -68,8 +68,24 @@ services:
     volumes:
       - mmp_relay_data:/data/relay
 
+  mmp-worker:
+    profiles: ['worker']
+    build:
+      context: ../..
+      dockerfile: deploy/server-first/Dockerfile.worker
+    restart: unless-stopped
+    environment:
+      MMP_MASTER_URL: '${MMP_MASTER_URL:-http://mmp-server:7620}'
+      MMP_JOIN_TOKEN: '${MMP_JOIN_TOKEN:-}'
+      MMP_WORKER_NAME: '${MMP_WORKER_NAME:-docker-worker}'
+      MMP_WORKER_LABELS: '${MMP_WORKER_LABELS:-docker,linux}'
+      MMP_WORKER_DATA_DIR: '/data'
+    volumes:
+      - mmp_worker_data:/data
+
 volumes:
   mmp_data:
+  mmp_worker_data:
   caddy_data:
   caddy_config:
   mmp_relay_data:

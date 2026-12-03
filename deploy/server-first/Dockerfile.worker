@@ -1,0 +1,34 @@
+# Lightweight Linux container for an MMP Cluster Probe Worker.
+# Build from the repository root:
+#   docker build -f deploy/server-first/Dockerfile.worker -t mmp-worker:latest .
+
+FROM node:24-bookworm-slim
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    bash \
+    ca-certificates \
+    curl \
+    git \
+    openssh-client \
+    python3 \
+  && rm -rf /var/lib/apt/lists/* \
+  && mkdir -p /app /data \
+  && chown -R node:node /app /data
+
+WORKDIR /app
+
+COPY --chown=node:node deploy/server-first/worker/mmp-worker.mjs /app/mmp-worker.mjs
+COPY --chown=node:node deploy/server-first/worker/mmp-worker-jobs.mjs /app/mmp-worker-jobs.mjs
+COPY --chown=node:node LICENSE /app/LICENSE
+
+ENV NODE_ENV=production \
+    MMP_WORKER_DATA_DIR=/data \
+    MMP_WORKER_LABELS=docker,linux
+
+VOLUME ["/data"]
+
+USER node
+
+# Restart cleanly when the probe exits with code 75 after a verified self-update.
+CMD ["sh", "-c", "while true; do node /app/mmp-worker.mjs; code=$?; if [ \"$code\" -eq 75 ]; then sleep 1; continue; fi; exit \"$code\"; done"]
