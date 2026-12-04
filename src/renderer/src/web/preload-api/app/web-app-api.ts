@@ -3,6 +3,7 @@ import { sanitizeWebRuntimeWorkspaceSession } from '../workspaces/web-workspace-
 import { sessionStorageKeyForHost } from '../workspaces/web-workspace-session-api'
 import { mergeWebUIState, readLocalWebUIState } from '../preferences/web-ui-state'
 import { UI_STORAGE_KEY, writeJson } from '../web-storage'
+import { getMmpServerAuthHandle } from '../../server-first/server-bootstrap'
 
 export function createWebAppApi(): Partial<PreloadApi> {
   return {
@@ -14,16 +15,18 @@ export function createWebAppApi(): Partial<PreloadApi> {
       getMacosUpgradeSupport: () => Promise.resolve('unknown'),
       restartAsAdministrator: () =>
         Promise.reject(new Error('Administrator restart requires the Windows desktop app.')),
-      getIdentity: () =>
-        Promise.resolve({
-          name: 'Orca',
+      getIdentity: () => {
+        const serverName = getMmpServerAuthHandle()?.status?.serverName?.trim()
+        return Promise.resolve({
+          name: serverName || 'MMP',
           isDev: false,
           devLabel: null,
           devBranch: null,
           devWorktreeName: null,
           devRepoRoot: null,
           dockBadgeLabel: null
-        }),
+        })
+      },
       getFeatureWallAssetBaseUrl: () => Promise.resolve('/'),
       setWindowMaterialSuppressed: () => Promise.resolve(),
       relaunch: () => Promise.resolve(window.location.reload()),

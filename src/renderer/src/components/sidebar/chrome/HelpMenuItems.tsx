@@ -1,13 +1,13 @@
 import React from 'react'
-import { Keyboard, LogOut, RotateCw, School, Server } from 'lucide-react'
+import { Keyboard, KeyRound, LogOut, RotateCw, School, Server } from 'lucide-react'
 import { MmpBrandMark } from '@/components/icons/MmpBrandMark'
 import { useAppStore } from '@/store/index'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { showOnboardingFromRenderer } from '../../onboarding/show-onboarding-event'
 import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
 import { useTranslate } from '@/i18n/use-translate'
-import { isServerFirstWebClient } from '@/web/server-first/cluster-client'
-import { getMmpServerAuthHandle } from '@/web/server-first/server-bootstrap'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { useMmpServerAuth } from '@/web/server-first/server-bootstrap'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
 
 /** Help's Milestones row (opens the setup guide). `badge` shows done/total as text (the rail's account menu). */
@@ -48,6 +48,7 @@ export function HelpMenuItems({
   dividers,
   isRestartingOrca,
   onRestartOrca,
+  onOpenPasswordDialog,
   lastShowOnboardingAtRef
 }: {
   milestones: SetupMilestones | null
@@ -55,13 +56,20 @@ export function HelpMenuItems({
   isRestartingOrca: boolean
   onRestartOrca: () => void
   onOpenFeedback: () => void
+  onOpenPasswordDialog: () => void
   lastShowOnboardingAtRef: React.RefObject<number>
 }): React.JSX.Element {
   const t = useTranslate()
   const openSettingsPage = useAppStore((s) => s.openSettingsPage)
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
   const openClusterPage = useAppStore((s) => s.openClusterPage)
-  const serverFirstWeb = isServerFirstWebClient()
+  const serverAuth = useMmpServerAuth()
+  const webClient = isWebClientLocation()
+  const serverFirstWeb = webClient && serverAuth?.status?.enabled === true
+  const devAutoAuth = serverAuth?.status?.devAutoAuth === true
+  const canManagePassword =
+    serverFirstWeb && serverAuth?.status?.authenticated === true && !devAutoAuth
+  const canSignOut = serverFirstWeb && !devAutoAuth
 
   const handleShowOnboarding = (): void => {
     const now = Date.now()
@@ -78,10 +86,13 @@ export function HelpMenuItems({
   }
 
   const handleLogout = (): void => {
-    void getMmpServerAuthHandle()?.logout()
+    void serverAuth?.logout()
   }
 
   const innerSeparator = dividers === 'default' ? <DropdownMenuSeparator /> : null
+  const showServerSessionFooter =
+    dividers === 'default' && serverFirstWeb && (canManagePassword || canSignOut)
+  const showRestartFooter = !serverFirstWeb
 
   return (
     <>
@@ -95,28 +106,46 @@ export function HelpMenuItems({
           {t('mmp.sidebar.helpMenu.clusterNodes', 'Cluster Nodes')}
         </DropdownMenuItem>
       ) : null}
-      {innerSeparator}
-      {milestones ? <MilestonesMenuItemContent milestones={milestones} /> : null}
-      <DropdownMenuItem
-        className="whitespace-nowrap"
-        onClick={handleShowOnboarding}
-        onSelect={handleShowOnboarding}
-      >
-        <School className="size-3.5" />
-        {t('auto.components.sidebar.SidebarSettingsHelpMenu.b7e4d2a19c', 'Onboarding')}
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      {serverFirstWeb ? (
-        <DropdownMenuItem onSelect={handleLogout}>
-          <LogOut className="size-3.5" />
-          {t('mmp.sidebar.helpMenu.signOut', 'Sign Out')}
-        </DropdownMenuItem>
-      ) : (
-        <DropdownMenuItem onSelect={onRestartOrca} disabled={isRestartingOrca}>
-          <RotateCw className="size-3.5" />
-          {t('mmp.sidebar.helpMenu.restartMmp', 'Restart MMP')}
-        </DropdownMenuItem>
-      )}
+      {!webClient ? (
+        <>
+          {innerSeparator}
+          {milestones ? <MilestonesMenuItemContent milestones={milestones} /> : null}
+          <DropdownMenuItem
+            className="whitespace-nowrap"
+            onClick={handleShowOnboarding}
+            onSelect={handleShowOnboarding}
+          >
+            <School className="size-3.5" />
+            {t('auto.components.sidebar.SidebarSettingsHelpMenu.b7e4d2a19c', 'Onboarding')}
+          </DropdownMenuItem>
+        </>
+      ) : null}
+      {showServerSessionFooter ? (
+        <>
+          <DropdownMenuSeparator />
+          {canManagePassword ? (
+            <DropdownMenuItem onSelect={onOpenPasswordDialog}>
+              <KeyRound className="size-3.5" />
+              {t('mmp.shell.helpMenu.changePassword', 'Change Admin Password')}
+            </DropdownMenuItem>
+          ) : null}
+          {canSignOut ? (
+            <DropdownMenuItem onSelect={handleLogout}>
+              <LogOut className="size-3.5" />
+              {t('mmp.sidebar.helpMenu.signOut', 'Sign Out')}
+            </DropdownMenuItem>
+          ) : null}
+        </>
+      ) : null}
+      {showRestartFooter ? (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={onRestartOrca} disabled={isRestartingOrca}>
+            <RotateCw className="size-3.5" />
+            {t('mmp.sidebar.helpMenu.restartMmp', 'Restart MMP')}
+          </DropdownMenuItem>
+        </>
+      ) : null}
     </>
   )
 }

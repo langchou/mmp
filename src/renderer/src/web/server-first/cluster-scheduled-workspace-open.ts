@@ -7,9 +7,13 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { DetectedWorktreeListResult, Worktree } from '../../../../shared/worktree/types'
-import { createWebRuntimeSessionTerminal } from '@/runtime/hosted-terminals/creation/web-runtime-terminal-creation'
+import { createWebRuntimeSessionTerminalOnHost } from '@/runtime/hosted-terminals/creation/web-runtime-terminal-creation'
 import { selectWebRuntimeSessionWorktree } from '@/runtime/web-session-tabs-sync/workspace-selection/web-runtime-session-workspace-selection'
 import { useAppStore } from '@/store/index'
+import {
+  selectDetectedWorktreesByRepo,
+  selectWorktreesByRepo
+} from '@/store/workspaces/catalog/workspace-record-fields'
 import { callEnvironmentEnvelope, callEnvironmentResult } from '../runtime/client/web-runtime-calls'
 import { requireActiveEnvironmentOrNull } from '../runtime/client/web-runtime-session'
 import type { ClusterScheduleExecuteResponse } from './cluster-client-types'
@@ -109,9 +113,11 @@ async function resolveHydratedWorktree(args: {
   branchName: string
 }): Promise<Worktree | null> {
   const state = useAppStore.getState()
+  const worktreesByRepo = selectWorktreesByRepo(state)
+  const detectedWorktreesByRepo = selectDetectedWorktreesByRepo(state)
   const candidates: Worktree[] = [
-    ...(args.repoId ? (state.worktreesByRepo[args.repoId] ?? []) : []),
-    ...(args.repoId ? (state.detectedWorktreesByRepo[args.repoId]?.worktrees ?? []) : []),
+    ...(args.repoId ? (worktreesByRepo[args.repoId] ?? []) : []),
+    ...(args.repoId ? (detectedWorktreesByRepo[args.repoId]?.worktrees ?? []) : []),
     ...state.allWorktrees()
   ]
   const localMatch = findMatchingWorktree(
@@ -217,7 +223,7 @@ export async function openScheduledClusterWorkspace(options: {
   selectWebRuntimeSessionWorktree(matched.id, environmentId)
 
   const agent = resolveTuiAgent(selectedCli)
-  const outcome = await createWebRuntimeSessionTerminal(
+  const outcome = await createWebRuntimeSessionTerminalOnHost(
     {
       worktreeId: matched.id,
       environmentId,
@@ -228,7 +234,7 @@ export async function openScheduledClusterWorkspace(options: {
     { userAct: true, notifyFailure: !agent }
   )
   if (agent && outcome.status === 'failed') {
-    await createWebRuntimeSessionTerminal(
+    await createWebRuntimeSessionTerminalOnHost(
       { worktreeId: matched.id, environmentId, activate: true, selectWorktree: true },
       { userAct: true }
     )

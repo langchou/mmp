@@ -1,6 +1,7 @@
 import { memo, Suspense, useCallback, useRef } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { useBotShareReceiveRequest } from '@/components/bots/sharing/bot-share-receive-open'
@@ -192,6 +193,8 @@ export function AppWorkspaceShell(props: {
     () => setOpenWithFocus((open) => !open),
     [setOpenWithFocus]
   )
+  const leftDrawerOverlayOpen = layout.showSidebar && layout.sidebarOpen
+  const rightDrawerOverlayOpen = layout.showRightSidebarControls && layout.rightSidebarOpen
 
   return (
     // Avoid active-worktree reset keys that remount whole surfaces during wake.
@@ -206,7 +209,7 @@ export function AppWorkspaceShell(props: {
       )}
     >
       <div
-        className="flex flex-1 min-h-0 flex-row overflow-hidden bg-background"
+        className="relative flex flex-1 min-h-0 flex-row overflow-hidden bg-background"
         data-rail-page-active={layout.listHiddenByRailPage ? '' : undefined}
       >
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
@@ -215,7 +218,7 @@ export function AppWorkspaceShell(props: {
           {!layout.leftTitlebarChromeLayout.shouldMount ? (
             <div className="titlebar !border-b-0 !bg-background px-1">
               <div
-                className="flex items-center shrink-0 mr-2"
+                className="mr-2 flex max-w-full shrink-0 items-center"
                 // Why: a rail page lays the left segment out as Workspaces does for the saved state, so Back/Forward
                 // keep their x across the switch; untinted, because the list itself is not on screen.
                 style={
@@ -233,18 +236,36 @@ export function AppWorkspaceShell(props: {
               {titlebarMainStrip}
             </div>
           ) : null}
-          <div className="flex flex-row flex-1 min-h-0 overflow-hidden">
-            <AppShellLeftColumn
-              layout={layout}
-              titlebarLeftControls={titlebarLeftControls}
-              rail={
-                <AppRail
-                  listVisible={layout.showSidebar && layout.sidebarOpen}
-                  style={layout.leftSidebarStyle}
-                />
-              }
-              list={<WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />}
-            />
+          <div className="relative flex flex-row flex-1 min-h-0 overflow-hidden">
+            {leftDrawerOverlayOpen ? (
+              <button
+                type="button"
+                aria-label={t('mmp.shell.mobile.closeLeftSidebar', 'Close navigation sidebar')}
+                onClick={() => useAppStore.getState().setSidebarOpen(false)}
+                className="hidden bg-background/60 backdrop-blur-[2px] max-md:absolute max-md:inset-0 max-md:z-30 max-md:block"
+              />
+            ) : null}
+            <div
+              data-mobile-drawer={leftDrawerOverlayOpen ? 'left' : undefined}
+              className={cn(
+                'md:contents',
+                leftDrawerOverlayOpen
+                  ? 'max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:flex max-md:h-full max-md:max-w-[min(85vw,320px)] max-md:bg-worktree-sidebar max-md:shadow-floating [&_[data-sidebar-content-shell]]:max-md:max-w-[min(85vw,320px)]'
+                  : 'max-md:contents'
+              )}
+            >
+              <AppShellLeftColumn
+                layout={layout}
+                titlebarLeftControls={titlebarLeftControls}
+                rail={
+                  <AppRail
+                    listVisible={layout.showSidebar && layout.sidebarOpen}
+                    style={layout.leftSidebarStyle}
+                  />
+                }
+                list={<WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />}
+              />
+            </div>
             <div
               className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden bg-background"
               data-workspace-shell-content=""
@@ -318,23 +339,41 @@ export function AppWorkspaceShell(props: {
           </div>
         </div>
         {/* Retain the shell for stable layout while heavy panels disconnect; tasks can unmount it. */}
+        {rightDrawerOverlayOpen ? (
+          <button
+            type="button"
+            aria-label={t('mmp.shell.mobile.closeRightSidebar', 'Close right sidebar')}
+            onClick={() => useAppStore.getState().setRightSidebarOpen(false)}
+            className="hidden bg-background/60 backdrop-blur-[2px] max-md:absolute max-md:inset-0 max-md:z-30 max-md:block"
+          />
+        ) : null}
         {layout.showRightSidebarControls ? (
-          <RecoverableRenderErrorBoundary
-            boundaryId="right-sidebar"
-            surface="right-sidebar"
-            resetKey={
-              layout.rightSidebarTab === 'explorer'
-                ? `${layout.rightSidebarTab}:${layout.rightSidebarExplorerView}`
-                : layout.rightSidebarTab
-            }
-            title={t('auto.App.ed6b168d00', 'The right sidebar hit an error.')}
-            description={t(
-              'auto.App.8d1e160ed1',
-              'Retry the sidebar or switch tabs to reload this surface.'
+          <div
+            data-mobile-drawer={rightDrawerOverlayOpen ? 'right' : undefined}
+            className={cn(
+              'md:contents',
+              rightDrawerOverlayOpen
+                ? 'max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:flex max-md:h-full max-md:max-w-[min(88vw,360px)] max-md:bg-sidebar max-md:shadow-floating'
+                : 'max-md:contents'
             )}
           >
-            <RightSidebar />
-          </RecoverableRenderErrorBoundary>
+            <RecoverableRenderErrorBoundary
+              boundaryId="right-sidebar"
+              surface="right-sidebar"
+              resetKey={
+                layout.rightSidebarTab === 'explorer'
+                  ? `${layout.rightSidebarTab}:${layout.rightSidebarExplorerView}`
+                  : layout.rightSidebarTab
+              }
+              title={t('auto.App.ed6b168d00', 'The right sidebar hit an error.')}
+              description={t(
+                'auto.App.8d1e160ed1',
+                'Retry the sidebar or switch tabs to reload this surface.'
+              )}
+            >
+              <RightSidebar />
+            </RecoverableRenderErrorBoundary>
+          </div>
         ) : null}
       </div>
     </RecoverableRenderErrorBoundary>

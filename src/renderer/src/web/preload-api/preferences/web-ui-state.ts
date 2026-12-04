@@ -29,6 +29,16 @@ import { pinnedBotUiState } from './paired-bot-ui-state'
 import { getStoredSettings } from './web-preferences-store'
 import { SETTINGS_STORAGE_KEY, UI_STORAGE_KEY, readJson, writeJson } from '../web-storage'
 
+const MOBILE_VIEWPORT_BREAKPOINT_PX = 768
+
+function isNarrowMobileViewport(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.innerWidth > 0 &&
+    window.innerWidth < MOBILE_VIEWPORT_BREAKPOINT_PX
+  )
+}
+
 function isSavedThemePreference(value: unknown): value is GlobalSettings['theme'] {
   return value === 'dark' || value === 'light' || value === 'system'
 }
@@ -138,6 +148,8 @@ export function mergeHostWebUIState(
   return {
     ...mergeWebUIState(local, incoming),
     ...pinned,
+    // Keep narrow mobile viewports from inheriting the host's desktop right-sidebar default.
+    ...(isNarrowMobileViewport() ? { rightSidebarOpen: local.rightSidebarOpen } : {}),
     // Old hosts omit this field; a cached arm must not make their strict ui.set reject mode changes.
     statusBarCompactChangeNoticeDismissed: incoming.statusBarCompactChangeNoticeDismissed !== false
   }
@@ -206,13 +218,22 @@ export function readLocalWebUIState<T>(
       storedSettings.compactWorktreeCards ? 'Compact' : 'Default'
     )
   }
+  const narrowViewport = isNarrowMobileViewport()
   const project: ProjectLocalWebUIState = (stored) =>
     mergeWebUIState(base, {
       ...stored,
+      sidebarOpen:
+        typeof stored.sidebarOpen === 'boolean'
+          ? stored.sidebarOpen
+          : narrowViewport
+            ? false
+            : defaults.sidebarOpen,
       rightSidebarOpen:
         typeof stored.rightSidebarOpen === 'boolean'
           ? stored.rightSidebarOpen
-          : storedSettings.rightSidebarOpenByDefault
+          : narrowViewport
+            ? false
+            : storedSettings.rightSidebarOpenByDefault
     })
   return read ? read(project) : project(readJson<Partial<PersistedUIState>>(UI_STORAGE_KEY, {}))
 }

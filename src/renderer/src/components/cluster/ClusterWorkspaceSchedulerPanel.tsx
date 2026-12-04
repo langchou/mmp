@@ -1,24 +1,22 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Cpu, GitBranchPlus, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import {
-  ClusterClientError,
-  executeClusterSchedule,
   previewClusterSchedule,
-  refreshSharedClusterOverview,
-  upsertClusterProject,
   useClusterOverview,
   type ClusterAgentCatalogEntry,
+  type ClusterJobRecord,
   type ClusterNodeSummary,
   type ClusterProjectRecord,
   type ClusterScheduleDecision
 } from '@/web/server-first/cluster-client'
-import { openScheduledClusterWorkspace } from '@/web/server-first/cluster-scheduled-workspace-open'
 import { ClusterJoinNodeDialog } from './ClusterJoinNodeDialog'
+import { ClusterScheduleJobLog } from './ClusterScheduleJobLog'
 import { ClusterScheduleScorePreview } from './ClusterScheduleScorePreview'
 import { ClusterSchedulerFields, type SchedulerCliOption } from './ClusterSchedulerFields'
+import { launchAsyncClusterWorkspace } from './cluster-schedule-execution'
 
 const EMPTY_NODES: ClusterNodeSummary[] = []
 const EMPTY_PROJECTS: ClusterProjectRecord[] = []
@@ -55,6 +53,7 @@ export function ClusterWorkspaceSchedulerPanel({
   const { overview } = useClusterOverview({ pollIntervalMs: 5_000 })
   const openClusterPage = useAppStore((s) => s.openClusterPage)
   const [joinDialogOpen, setJoinDialogOpen] = useState(false)
+  const abortRef = useRef<AbortController | null>(null)
 
   const nodes = overview?.nodes ?? EMPTY_NODES
   const projects = overview?.projects ?? EMPTY_PROJECTS
@@ -71,6 +70,16 @@ export function ClusterWorkspaceSchedulerPanel({
   const [decision, setDecision] = useState<ClusterScheduleDecision | null>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [activeHydrateJob, setActiveHydrateJob] = useState<ClusterJobRecord | null>(null)
+  const [activeCliJob, setActiveCliJob] = useState<ClusterJobRecord | null>(null)
+  const [activeNodeName, setActiveNodeName] = useState<string | null>(null)
+
+  useEffect(
+    () => () => {
+      abortRef.current?.abort()
+    },
+    []
+  )
 
   const activeProject = useMemo(
     () => projects.find((project) => project.id === selectedProjectId) ?? null,
@@ -137,72 +146,25 @@ export function ClusterWorkspaceSchedulerPanel({
       return
     }
     await runSchedulerSubmitTask(setSubmitting, async () => {
-      try {
-        let projectId = activeProject?.id
-        let projectName = activeProject?.name
-        const normalizedBaseBranch = baseBranch.trim() || 'main'
-        const fallbackBranchName = branchName.trim() || `feat-${Date.now().toString(36)}`
-        if (!activeProject) {
-          const saved = await upsertClusterProject({
-            gitUrl: effectiveGitUrl,
-            defaultBranch: normalizedBaseBranch,
-            preferredCli: selectedCli || null
-          })
-          projectId = saved.project.id
-          projectName = saved.project.name
-        }
-
-        const execution = await executeClusterSchedule({
-          ...(projectId ? { projectId } : {}),
-          ...(projectName ? { projectName } : {}),
-          gitUrl: effectiveGitUrl,
-          baseBranch: normalizedBaseBranch,
-          branchName: fallbackBranchName,
-          requiredCli: selectedCli || null,
-          preferredNodeId: preferredNodeId === 'auto' ? null : preferredNodeId,
-          autoInstallMissingCli
-        })
-
-        void refreshSharedClusterOverview()
-
-        if (!execution.ok || !execution.decision.ok) {
-          toast.error(
-            execution.job.error ||
-              t('mmp.cluster.scheduler.launchFailed', 'Failed to schedule workspace')
-          )
-          return
-        }
-
-        const targetNode = execution.decision.selectedNode
-        await openScheduledClusterWorkspace({
-          execution,
-          fallbackBranchName,
-          selectedCli: selectedCli || null,
-          onOpenClusterPage: openClusterPage
-        })
-
-        toast.success(
-          t(
-            'mmp.cluster.scheduler.launchSuccess',
-            'Scheduled on {{nodeName}} with worktree {{branch}}',
-            {
-              nodeName: targetNode.name,
-              branch: execution.hydrated?.branchName ?? fallbackBranchName
-            }
-          )
-        )
-        onClose()
-      } catch (err) {
-        const message =
-          err instanceof ClusterClientError
-            ? err.job?.error || err.message
-            : err instanceof Error
-              ? err.message
-              : ''
-        toast.error(
-          message || t('mmp.cluster.scheduler.launchFailed', 'Failed to schedule workspace')
-        )
-      }
+      abortRef.current?.abort()
+      const controller = new AbortController()
+      abortRef.current = controller
+      await launchAsyncClusterWorkspace({
+        activeProject,
+        effectiveGitUrl,
+        baseBranch,
+        branchName,
+        selectedCli,
+        preferredNodeId,
+        autoInstallMissingCli,
+        signal: controller.signal,
+        t,
+        onNodeName: setActiveNodeName,
+        onHydrateJob: setActiveHydrateJob,
+        onCliJob: setActiveCliJob,
+        onOpenClusterPage: openClusterPage,
+        onClose
+      })
     })
   }
 
@@ -245,6 +207,12 @@ export function ClusterWorkspaceSchedulerPanel({
       />
 
       <ClusterScheduleScorePreview decision={decision} loading={previewLoading} />
+
+      <ClusterScheduleJobLog
+        nodeName={activeNodeName}
+        hydrateJob={activeHydrateJob}
+        cliInstallJob={activeCliJob}
+      />
 
       <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
         {onSwitchClassic ? (

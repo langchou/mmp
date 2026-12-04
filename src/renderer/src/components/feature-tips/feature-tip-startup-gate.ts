@@ -65,8 +65,8 @@ export function getPendingFeatureTips(args: {
     seenTipIds: new Set(args.seenTipIds),
     telemetry: args.settings?.telemetry,
     completedTipIds: getCompletedFeatureTipIds({
-      cliInstalled: args.cliInstalled,
-      voiceDictationEnabled: args.settings?.voice?.enabled === true,
+      cliInstalled: args.webClient || args.cliInstalled,
+      voiceDictationEnabled: args.webClient || args.settings?.voice?.enabled === true,
       sessionSearchTipCompleted: isSessionSearchFeatureTipCompleted(args.settings, args.webClient),
       chatUiLaunchTipCompleted:
         args.webClient ||
@@ -96,6 +96,11 @@ export function getFeatureTipsAppOpenDecision(args: {
   webClient: boolean
   botsEnabled?: boolean
 }): FeatureTipsAppOpenDecision {
+  if (args.webClient) {
+    // Desktop startup education modals (voice dictation, CLI install, Cmd+J palette) do not apply on Web.
+    return { kind: 'skip' }
+  }
+
   if (args.onboarding !== null && shouldShowOnboarding(args.onboarding)) {
     return { kind: 'suppress-for-onboarding' }
   }

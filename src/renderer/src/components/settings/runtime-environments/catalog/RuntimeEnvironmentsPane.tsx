@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { useAppStore } from '@/store/index'
@@ -35,6 +36,7 @@ type RuntimeEnvironmentsPaneProps = {
   setActiveRuntimeEnvironmentPreference: (environmentId: string | null) => Promise<boolean>
   canGeneratePairingUrl?: boolean
   allowLocalRuntime?: boolean
+  isWebClient?: boolean
   addServerIntentSignal?: number
 }
 
@@ -43,6 +45,7 @@ export function RuntimeEnvironmentsPane({
   setActiveRuntimeEnvironmentPreference,
   canGeneratePairingUrl = true,
   allowLocalRuntime = true,
+  isWebClient = isWebClientLocation(),
   addServerIntentSignal
 }: RuntimeEnvironmentsPaneProps): React.JSX.Element {
   const t = useTranslate()
@@ -258,7 +261,7 @@ export function RuntimeEnvironmentsPane({
       {/* Why gated on the managed API: WSL hosts, like managed servers, need the desktop. */}
       {managedCatalog.api ? <WslHostsSection onChanged={reloadAll} /> : null}
 
-      <EphemeralVmRuntimesSection />
+      {!isWebClient ? <EphemeralVmRuntimesSection /> : null}
 
       <RuntimeAddServerDialog
         open={dialog === 'add'}

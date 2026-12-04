@@ -97,13 +97,47 @@ export function ClusterAgentProvisionDialog({
           if (firstJob) {
             onJobDispatched?.(firstJob.id)
           }
-          toast.success(
-            t(
-              'mmp.cluster.provision.broadcastSuccess',
-              'Broadcast to {{count}} online nodes: {{action}}',
-              { count: res.jobs.length, action: successLabel }
+          const skippedReasons = res.skipped
+            .slice(0, 2)
+            .map((item) => item.reason)
+            .join('; ')
+          if (res.jobs.length === 0 && res.skipped.length > 0) {
+            toast.warning(
+              t(
+                'mmp.cluster.provision.broadcastAllSkipped',
+                'No jobs dispatched ({{skipped}} skipped): {{reasons}}',
+                { skipped: res.skipped.length, reasons: skippedReasons }
+              )
             )
-          )
+          } else if (res.jobs.length === 0) {
+            toast.warning(
+              t(
+                'mmp.cluster.provision.broadcastNoNodes',
+                'No eligible online nodes found for {{action}}',
+                { action: successLabel }
+              )
+            )
+          } else if (res.skipped.length > 0) {
+            toast.success(
+              t(
+                'mmp.cluster.provision.broadcastPartialSuccess',
+                'Dispatched to {{count}} nodes ({{skipped}} skipped: {{reasons}})',
+                {
+                  count: res.jobs.length,
+                  skipped: res.skipped.length,
+                  reasons: skippedReasons
+                }
+              )
+            )
+          } else {
+            toast.success(
+              t(
+                'mmp.cluster.provision.broadcastSuccess',
+                'Broadcast to {{count}} online nodes: {{action}}',
+                { count: res.jobs.length, action: successLabel }
+              )
+            )
+          }
         }
         void refreshSharedClusterOverview()
       } catch (err) {

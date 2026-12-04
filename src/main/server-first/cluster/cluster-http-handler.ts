@@ -7,13 +7,10 @@ import {
   sendMethodNotAllowed
 } from '../server-auth-request'
 import type { ServerAuthStore } from '../server-auth-store'
-import { listClusterAgentCatalog, normalizeClusterAgentId } from './cluster-agent-catalog'
+import { normalizeClusterAgentId } from './cluster-agent-catalog'
 import type { ClusterControlPlane } from './cluster-control-plane'
-import {
-  buildWorkerJoinCommands,
-  deriveServerFirstHttpOrigin,
-  loadWorkerBundleArtifact
-} from './cluster-join-script'
+import { buildClusterOverviewPayload, handleClusterEventsSseRequest } from './cluster-events-sse'
+import { buildWorkerJoinCommands, deriveServerFirstHttpOrigin } from './cluster-join-script'
 import { handlePublicClusterRoute } from './cluster-public-http'
 import { handleClusterProjectsAndScheduleRoute } from './cluster-schedule-http'
 import {
@@ -85,17 +82,20 @@ async function dispatchClusterHttp(
       sendMethodNotAllowed(response, 'GET')
       return
     }
-    const artifact = await Promise.resolve(loadWorkerBundleArtifact())
-    sendJson(response, 200, {
-      masterName: authStore.getServerName(),
-      masterOrigin,
-      latestWorkerVersion: artifact?.version ?? null,
-      nodes: controlPlane.store.listNodes(),
-      projects: controlPlane.store.listProjects(),
-      joinTokens: controlPlane.store.listJoinTokens(),
-      jobs: controlPlane.store.listJobs(30),
-      agentCatalog: listClusterAgentCatalog()
-    })
+    sendJson(
+      response,
+      200,
+      await buildClusterOverviewPayload(controlPlane, authStore, masterOrigin)
+    )
+    return
+  }
+
+  if (pathname === '/api/cluster/events') {
+    if (method !== 'GET') {
+      sendMethodNotAllowed(response, 'GET')
+      return
+    }
+    await handleClusterEventsSseRequest(request, response, controlPlane, authStore, masterOrigin)
     return
   }
 

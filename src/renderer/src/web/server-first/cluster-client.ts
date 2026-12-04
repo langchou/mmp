@@ -1,11 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import { translate } from '@/i18n/i18n'
-import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import {
-  isServerFirstActive,
-  notifyMmpServerSessionExpired,
-  useMmpServerAuth
-} from './server-bootstrap'
+import { createClusterRealtimeClient, type WaitForClusterJobOptions } from './cluster-client-events'
 import {
   ClusterClientError,
   type ClusterJobRecord,
@@ -23,9 +18,15 @@ import {
   type ClusterScheduleExecuteResponse,
   type ClusterSchedulePreviewInput
 } from './cluster-client-types'
+import {
+  isServerFirstActive,
+  notifyMmpServerSessionExpired,
+  useMmpServerAuth
+} from './server-bootstrap'
 
 export { ClusterClientError } from './cluster-client-types'
 export type * from './cluster-client-types'
+export type { WaitForClusterJobOptions } from './cluster-client-events'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -79,6 +80,12 @@ async function clusterFetchJson<T>(url: string, init?: RequestInit): Promise<T> 
 
 export function fetchClusterOverview(): Promise<ClusterOverviewResponse> {
   return clusterFetchJson<ClusterOverviewResponse>('/api/cluster/overview')
+}
+
+export function fetchClusterJob(jobId: string): Promise<{ job: ClusterJobRecord }> {
+  return clusterFetchJson<{ job: ClusterJobRecord }>(
+    `/api/cluster/jobs/${encodeURIComponent(jobId)}`
+  )
 }
 
 export function createClusterJoinToken(
@@ -193,73 +200,40 @@ export function executeClusterSchedule(
   })
 }
 
-type OverviewSubscriber = { onChange: () => void; pollIntervalMs: number }
-
-let sharedOverview: ClusterOverviewResponse | null = null
-let sharedError: string | null = null
-let inflightRefresh: Promise<ClusterOverviewResponse | null> | null = null
-const overviewSubscribers = new Set<OverviewSubscriber>()
-let activeIntervalMs: number | null = null
-let disposeOverviewPoll: (() => void) | null = null
-
-function notifyOverviewListeners(): void {
-  for (const subscriber of overviewSubscribers) {
-    subscriber.onChange()
+export async function executeClusterScheduleAsync(
+  input: ClusterScheduleExecuteInput
+): Promise<ClusterScheduleExecuteResponse> {
+  const response = await clusterFetchJson<ClusterScheduleExecuteResponse>('/api/cluster/schedule', {
+    method: 'POST',
+    body: JSON.stringify({ ...input, execute: true, async: true })
+  })
+  if (response.job) {
+    realtimeClient.seedJob(response.job)
   }
+  if (response.cliInstallJob) {
+    realtimeClient.seedJob(response.cliInstallJob)
+  }
+  return response
 }
 
-function reconcileOverviewPolling(): void {
-  let minIntervalMs = Number.POSITIVE_INFINITY
-  for (const subscriber of overviewSubscribers) {
-    if (subscriber.pollIntervalMs > 0 && subscriber.pollIntervalMs < minIntervalMs) {
-      minIntervalMs = subscriber.pollIntervalMs
-    }
-  }
-  const nextIntervalMs = Number.isFinite(minIntervalMs) ? minIntervalMs : null
-  if (nextIntervalMs === activeIntervalMs) {
-    return
-  }
-  disposeOverviewPoll?.()
-  disposeOverviewPoll = null
-  activeIntervalMs = nextIntervalMs
-  if (nextIntervalMs !== null) {
-    disposeOverviewPoll = installWindowVisibilityInterval({
-      run: () => void refreshSharedClusterOverview(),
-      intervalMs: nextIntervalMs,
-      slowWhileUnfocused: true
-    })
-  }
-}
+const realtimeClient = createClusterRealtimeClient({
+  fetchOverview: fetchClusterOverview,
+  fetchJob: fetchClusterJob
+})
 
 export function resetSharedClusterOverview(): void {
-  sharedOverview = null
-  sharedError = null
-  notifyOverviewListeners()
+  realtimeClient.reset()
 }
 
 export function refreshSharedClusterOverview(): Promise<ClusterOverviewResponse | null> {
-  if (!isServerFirstActive()) {
-    return Promise.resolve(null)
-  }
-  if (inflightRefresh) {
-    return inflightRefresh
-  }
-  inflightRefresh = fetchClusterOverview()
-    .then((data) => {
-      sharedOverview = data
-      sharedError = null
-      notifyOverviewListeners()
-      return data
-    })
-    .catch((err) => {
-      sharedError = err instanceof Error ? err.message : String(err)
-      notifyOverviewListeners()
-      return null
-    })
-    .finally(() => {
-      inflightRefresh = null
-    })
-  return inflightRefresh
+  return realtimeClient.refresh()
+}
+
+export function waitForClusterJobViaClient(
+  jobId: string,
+  options?: WaitForClusterJobOptions
+): Promise<ClusterJobRecord> {
+  return realtimeClient.waitForJob(jobId, options)
 }
 
 export function useClusterOverview(options: { pollIntervalMs?: number; enabled?: boolean } = {}): {
@@ -275,32 +249,31 @@ export function useClusterOverview(options: { pollIntervalMs?: number; enabled?:
     serverAuth.status.authenticated === true
   const enabled = (options.enabled ?? true) && serverFirstReady
   const pollIntervalMs = options.pollIntervalMs ?? 8_000
-  const [, setVersion] = useState(0)
   const refresh = useCallback(() => refreshSharedClusterOverview(), [])
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      if (!enabled) {
+        return () => {}
+      }
+      return realtimeClient.addSubscriber({
+        onChange: onStoreChange,
+        pollIntervalMs
+      })
+    },
+    [enabled, pollIntervalMs]
+  )
+  const snapshot = useSyncExternalStore(
+    subscribe,
+    realtimeClient.getSnapshot,
+    realtimeClient.getSnapshot
+  )
 
-  useEffect(() => {
-    if (!enabled) {
-      return
-    }
-    const subscriber: OverviewSubscriber = {
-      onChange: () => setVersion((v) => v + 1),
-      pollIntervalMs
-    }
-    overviewSubscribers.add(subscriber)
-    reconcileOverviewPolling()
-    if (pollIntervalMs <= 0 || sharedOverview === null) {
-      void refreshSharedClusterOverview()
-    }
-    return () => {
-      overviewSubscribers.delete(subscriber)
-      reconcileOverviewPolling()
-    }
-  }, [enabled, pollIntervalMs])
-
+  const overview = enabled ? snapshot.overview : null
+  const error = enabled ? snapshot.error : null
   return {
-    overview: enabled ? sharedOverview : null,
-    error: enabled ? sharedError : null,
-    loading: enabled && sharedOverview === null && sharedError === null,
+    overview,
+    error,
+    loading: enabled && overview === null && error === null,
     refresh
   }
 }

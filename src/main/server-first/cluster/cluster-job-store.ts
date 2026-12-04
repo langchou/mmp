@@ -14,9 +14,14 @@ export type ClusterJobStatusPatch = {
   result?: Record<string, unknown> | null
 }
 
+export type ClusterJobChangeEvent =
+  | { type: 'job'; job: ClusterJobRecord }
+  | { type: 'job-log'; jobId: string; nodeId: string; lines: string[]; totalLines: number }
+
 export class ClusterJobStore {
   private readonly jobs: ClusterJobRecord[] = []
   private readonly listeners = new Set<(job: ClusterJobRecord) => void>()
+  private readonly eventListeners = new Set<(event: ClusterJobChangeEvent) => void>()
   private readonly now: () => number
   private readonly persistence: ClusterJobPersistence | null
   private readonly readyPromise: Promise<void>
@@ -108,14 +113,15 @@ export class ClusterJobStore {
     if (lines.length === 0) {
       return
     }
-    for (const line of lines) {
-      job.logs.push(line.slice(0, MAX_JOB_LOG_LINE_LENGTH))
+    const appendedLines = lines.map((line) => line.slice(0, MAX_JOB_LOG_LINE_LENGTH))
+    for (const line of appendedLines) {
+      job.logs.push(line)
     }
     if (job.logs.length > MAX_JOB_LOG_LINES) {
       job.logs.splice(0, job.logs.length - MAX_JOB_LOG_LINES)
     }
     this.persistLog(job.id, job.logs, false)
-    this.emit(job)
+    this.emit(job, appendedLines)
   }
 
   failActiveJobsForNode(nodeId: string, reason: string): ClusterJobRecord[] {
@@ -159,6 +165,13 @@ export class ClusterJobStore {
     this.listeners.add(listener)
     return () => {
       this.listeners.delete(listener)
+    }
+  }
+
+  subscribeEvents(listener: (event: ClusterJobChangeEvent) => void): () => void {
+    this.eventListeners.add(listener)
+    return () => {
+      this.eventListeners.delete(listener)
     }
   }
 
@@ -225,10 +238,27 @@ export class ClusterJobStore {
     this.persistence.scheduleLogWrite(jobId, lines, immediate)
   }
 
-  private emit(job: ClusterJobRecord): void {
-    const snapshot = this.clone(job)
-    for (const listener of this.listeners) {
-      listener(snapshot)
+  private emit(job: ClusterJobRecord, appendedLines?: string[]): void {
+    const snapshot = this.listeners.size > 0 || !appendedLines ? this.clone(job) : null
+    if (snapshot) {
+      for (const listener of this.listeners) {
+        listener(snapshot)
+      }
+    }
+    if (this.eventListeners.size === 0) {
+      return
+    }
+    const event: ClusterJobChangeEvent = appendedLines
+      ? {
+          type: 'job-log',
+          jobId: job.id,
+          nodeId: job.nodeId,
+          lines: appendedLines,
+          totalLines: job.logs.length
+        }
+      : { type: 'job', job: snapshot ?? this.clone(job) }
+    for (const listener of this.eventListeners) {
+      listener(event)
     }
   }
 

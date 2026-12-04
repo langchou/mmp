@@ -125,6 +125,7 @@ export async function handleClusterProjectsAndScheduleRoute(
     (typeof body.branchName === 'string' && body.branchName.trim()) ||
     `mmp/${Date.now().toString(36)}`
 
+  const isAsync = body.async === true
   let cliInstallJob: Record<string, unknown> | null = null
   if (decision.needsCliInstall && body.autoInstallMissingCli === true && requiredCli) {
     const installDispatch = controlPlane.dispatchJobToNode(decision.selectedNode.id, {
@@ -132,9 +133,10 @@ export async function handleClusterProjectsAndScheduleRoute(
       agentId: normalizeClusterAgentId(requiredCli)
     })
     if (installDispatch.ok) {
-      cliInstallJob =
-        (await controlPlane.waitForJobCompletion(installDispatch.job.id, 180_000)) ??
-        installDispatch.job
+      cliInstallJob = isAsync
+        ? installDispatch.job
+        : ((await controlPlane.waitForJobCompletion(installDispatch.job.id, 180_000)) ??
+          installDispatch.job)
     }
   }
 
@@ -151,6 +153,17 @@ export async function handleClusterProjectsAndScheduleRoute(
       error: hydrateDispatch.error,
       message: hydrateDispatch.message,
       decision
+    })
+    return true
+  }
+
+  if (isAsync) {
+    sendJson(response, 202, {
+      ok: true,
+      async: true,
+      decision,
+      job: hydrateDispatch.job,
+      ...(cliInstallJob ? { cliInstallJob } : {})
     })
     return true
   }

@@ -7,12 +7,14 @@ import {
   useClusterOverview,
   type ClusterAgentCatalogEntry,
   type ClusterJobRecord,
+  type ClusterJoinTokenSummary,
   type ClusterNodeSummary,
   type ClusterProjectRecord
 } from '@/web/server-first/cluster-client'
 import { ClusterAgentProvisionDialog } from './ClusterAgentProvisionDialog'
 import { ClusterHeroSection, computeClusterCapacitySummary } from './ClusterHeroSection'
 import { ClusterJoinNodeDialog } from './ClusterJoinNodeDialog'
+import { ClusterJoinTokensSection } from './ClusterJoinTokensSection'
 import { ClusterNodeCard } from './ClusterNodeCard'
 import { ClusterFloatingStatusCapsule } from './ClusterNodeFooterBar'
 import { ClusterProjectsAndJobsSection } from './ClusterProjectsAndJobsSection'
@@ -21,9 +23,10 @@ const EMPTY_NODES: ClusterNodeSummary[] = []
 const EMPTY_PROJECTS: ClusterProjectRecord[] = []
 const EMPTY_JOBS: ClusterJobRecord[] = []
 const EMPTY_CATALOG: ClusterAgentCatalogEntry[] = []
+const EMPTY_JOIN_TOKENS: ClusterJoinTokenSummary[] = []
 const DEFAULT_MASTER_NAME = 'MMP Master'
 
-type NodeFilterKey = 'all' | 'online' | 'offline' | 'cordoned'
+type NodeFilterKey = 'all' | 'online' | 'updating' | 'offline' | 'cordoned'
 
 function formatClockTime(timestampMs: number | null): string {
   if (!timestampMs) {
@@ -49,6 +52,7 @@ export default function ClusterPage(): React.JSX.Element {
   const projects = overview?.projects ?? EMPTY_PROJECTS
   const jobs = overview?.jobs ?? EMPTY_JOBS
   const catalog = overview?.agentCatalog ?? EMPTY_CATALOG
+  const joinTokens = overview?.joinTokens ?? EMPTY_JOIN_TOKENS
 
   const summary = useMemo(() => computeClusterCapacitySummary(nodes), [nodes])
 
@@ -56,6 +60,9 @@ export default function ClusterPage(): React.JSX.Element {
     const query = searchQuery.trim().toLowerCase()
     return nodes.filter((node) => {
       if (statusFilter === 'online' && node.status !== 'online') {
+        return false
+      }
+      if (statusFilter === 'updating' && node.status !== 'updating') {
         return false
       }
       if (statusFilter === 'offline' && node.status !== 'offline') {
@@ -90,6 +97,11 @@ export default function ClusterPage(): React.JSX.Element {
     { key: 'all', label: t('mmp.cluster.filter.all', 'All'), count: nodes.length },
     { key: 'online', label: t('mmp.cluster.status.online', 'Online'), count: summary.onlineCount },
     {
+      key: 'updating',
+      label: t('mmp.cluster.status.updating', 'Updating'),
+      count: summary.updatingCount
+    },
+    {
       key: 'offline',
       label: t('mmp.cluster.status.offline', 'Offline'),
       count: summary.offlineCount
@@ -103,7 +115,7 @@ export default function ClusterPage(): React.JSX.Element {
 
   return (
     <div className="mmp-glass-shell relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
-      <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-border/70 px-6 lg:px-8">
+      <header className="flex min-h-13 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/70 px-4 py-2 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-secondary/70 text-foreground">
             <Server className="size-3.5" />
@@ -230,9 +242,15 @@ export default function ClusterPage(): React.JSX.Element {
           )}
         </section>
 
+        <ClusterJoinTokensSection
+          tokens={joinTokens}
+          onOpenJoinDialog={() => setJoinDialogOpen(true)}
+        />
+
         <ClusterProjectsAndJobsSection
           projects={projects}
           jobs={jobs}
+          catalog={catalog}
           selectedJobId={selectedJobId}
           onSelectJobId={setSelectedJobId}
         />

@@ -8138,8 +8138,6 @@
           "e565171a7c": "Keyboard Shortcuts",
           "a428c25998": "Settings",
           "2991a0106c": "Help",
-          "4e8f5710d3": "Couldn't restart Orca.",
-          "5161eef55d": "Restarting Orca…",
           "f8a2c91d4e": "Milestones",
           "b7e4d2a19c": "Onboarding"
         },
@@ -32198,7 +32196,12 @@
         "cliUpgradeAll": "Upgrade all installed CLIs",
         "sectionTitle": "Remote Provisioning & Update Jobs",
         "workerSelfUpdate": "Worker probe self-update",
-        "workspaceHydrate": "Hydrate workspace {{project}}"
+        "workspaceHydrate": "Hydrate workspace {{project}}",
+        "filterActive": "Running",
+        "filterSucceeded": "Succeeded",
+        "filterFailed": "Failed",
+        "searchPlaceholder": "Filter jobs…",
+        "emptyFiltered": "No jobs match the current filter."
       },
       "join": {
         "copiedSuccess": "Join command copied. Run it on the target machine to connect automatically.",
@@ -32268,7 +32271,16 @@
         "uptimeInline": "Uptime {{uptime}}",
         "workerProbe": "Worker Probe",
         "workerVersion": "Worker v{{version}}",
-        "workloadsSummary": "Cached repositories & worktrees ({{repos}} repos · {{worktrees}} worktrees)"
+        "workloadsSummary": "Cached repositories & worktrees ({{repos}} repos · {{worktrees}} worktrees)",
+        "renamedSuccess": "Renamed node to {{name}}",
+        "renameError": "Failed to rename node",
+        "removeConfirmTitle": "Remove node {{name}}?",
+        "removeConfirmDescription": "This disconnects the worker probe, fails any active jobs on it, and revokes its credential. You can rejoin the host later with a new join token.",
+        "removeConfirmAction": "Remove node",
+        "renameInputAria": "Node display name",
+        "renameSaveAria": "Save node name",
+        "renameAria": "Rename node {{name}}",
+        "renameTitle": "Rename node"
       },
       "page": {
         "emptyFiltered": "No cluster nodes match the current filters.",
@@ -32291,7 +32303,13 @@
         "removeAria": "Remove project {{name}}",
         "removeError": "Failed to delete cluster project",
         "removedSuccess": "Removed {{name}} from cluster project pool",
-        "title": "Cluster Project Pool"
+        "title": "Cluster Project Pool",
+        "removeConfirmTitle": "Remove project {{name}}?",
+        "removeConfirmDescription": "Removes this repository from the cluster scheduling pool. Existing cached repositories and worktrees on nodes are kept intact.",
+        "removeConfirmAction": "Remove project",
+        "namePlaceholder": "Project name (optional)",
+        "preferredCliPlaceholder": "Preferred CLI",
+        "preferredCliAuto": "Any CLI (auto)"
       },
       "provision": {
         "broadcastSuccess": "Broadcast to {{count}} online nodes: {{action}}",
@@ -32310,7 +32328,10 @@
         "updateClusterProbes": "Self-update all probes",
         "updateNodeProbe": "Update node probe",
         "upgrade": "Upgrade",
-        "upgradeAllButton": "Upgrade all installed CLIs"
+        "upgradeAllButton": "Upgrade all installed CLIs",
+        "broadcastAllSkipped": "No jobs dispatched ({{skipped}} skipped): {{reasons}}",
+        "broadcastNoNodes": "No eligible online nodes found for {{action}}",
+        "broadcastPartialSuccess": "Dispatched to {{count}} nodes ({{skipped}} skipped: {{reasons}})"
       },
       "schedule": {
         "noMatchingNode": "No eligible online node matches the requirements"
@@ -32346,7 +32367,12 @@
         "submitting": "Scheduling & creating worktree…",
         "targetNodeLabel": "Target node",
         "unavailable": "Unavailable",
-        "willPreinstallCli": "Will auto-install required CLI"
+        "willPreinstallCli": "Will auto-install required CLI",
+        "liveProgressOnNode": "Live execution on {{nodeName}}",
+        "liveProgress": "Live execution progress",
+        "cliInstallStatus": "CLI {{status}}",
+        "awaitingStreamLogs": "Streaming job logs from node…",
+        "cliAutoInstallFailed": "CLI auto-install failed; opening workspace shell instead"
       },
       "status": {
         "cordoned": "Cordoned",
@@ -32363,6 +32389,21 @@
         "uptimeDaysHours": "{{days}}d {{hours}}h",
         "uptimeHoursMinutes": "{{hours}}h {{minutes}}m",
         "uptimeMinutes": "{{minutes}}m"
+      },
+      "tokens": {
+        "revokeConfirmTitle": "Revoke join token \"{{label}}\"?",
+        "revokeConfirmDescription": "Hosts using this token will no longer be able to enroll. Already joined workers remain connected.",
+        "revokeConfirmAction": "Revoke token",
+        "revokedSuccess": "Revoked join token {{label}}",
+        "revokeError": "Failed to revoke join token",
+        "sectionTitle": "Active Join Tokens",
+        "newToken": "New Join Token",
+        "empty": "No active join tokens. Generate a token to enroll a new worker host.",
+        "singleUseBadge": "Single-use",
+        "multiUseBadge": "Reusable",
+        "usedCount": "Used {{count}}x",
+        "expiresAt": "Expires {{time}}",
+        "revoke": "Revoke"
       }
     },
     "common": {
@@ -32483,6 +32524,63 @@
       "hero": {
         "activeAndScopes": "{{active}} active · {{scopes}} scopes",
         "source": "Source"
+      }
+    },
+    "shell": {
+      "mobile": {
+        "closeLeftSidebar": "Close navigation sidebar",
+        "closeRightSidebar": "Close right sidebar"
+      },
+      "appRail": {
+        "cluster": "Cluster Nodes"
+      },
+      "accountMenu": {
+        "devAutoAuthBadge": "Dev Auto-Auth",
+        "serverFirstBadge": "Server-First Session",
+        "reconnectRuntime": "Reconnect Runtime",
+        "changePassword": "Change Admin Password",
+        "switchManualPairing": "Switch to Manual Pairing",
+        "signOut": "Sign Out"
+      },
+      "sessionCard": {
+        "eyebrow": "MMP Server Session",
+        "devAutoAuthSubtitle": "Local development auto-auth session (password rotation disabled).",
+        "subtitle": "Authenticated Server-First browser control plane session.",
+        "reconnecting": "Reconnecting…",
+        "reconnectRuntime": "Reconnect Runtime",
+        "changePassword": "Change Admin Password",
+        "signOut": "Sign Out"
+      },
+      "helpMenu": {
+        "changePassword": "Change Admin Password",
+        "restartingMmp": "Restarting MMP…",
+        "restartMmpFailed": "Couldn't restart MMP."
+      },
+      "passwordDialog": {
+        "errorCurrentIncorrect": "Current password is incorrect.",
+        "errorRateLimitedWithWait": "Too many attempts. Please try again in {{seconds}}s.",
+        "errorRateLimited": "Too many attempts. Please try again later.",
+        "errorInvalid": "Password does not meet server requirements.",
+        "errorUnreachable": "Unable to reach the MMP server.",
+        "errorGeneric": "Unable to update admin password.",
+        "validationCurrentRequired": "Please enter your current password.",
+        "validationTooShort": "New password must be at least {{minLength}} characters.",
+        "validationSameAsCurrent": "New password must differ from the current password.",
+        "validationMismatch": "New passwords do not match.",
+        "successRevoked": "Admin password updated. Signed out {{count}} other session(s).",
+        "success": "Admin password updated.",
+        "currentPassword": "Current password",
+        "currentPasswordPlaceholder": "Enter current password",
+        "newPassword": "New password",
+        "newPasswordPlaceholder": "Enter new password",
+        "passwordHint": "At least {{minLength}} characters.",
+        "confirmPassword": "Confirm new password",
+        "confirmPasswordPlaceholder": "Re-enter new password",
+        "title": "Change Admin Password",
+        "description": "Rotate the admin password for {{identity}}. Other active browser sessions will be signed out automatically.",
+        "cancel": "Cancel",
+        "submitting": "Updating…",
+        "submit": "Update Password"
       }
     }
   }

@@ -14,6 +14,8 @@ import type {
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { useMmpServerAuth } from '@/web/server-first/server-bootstrap'
 import { APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH, AppRailButton } from './AppRailButton'
 
 const LazyAppRailAccountMenuContent = lazyWithRetry(
@@ -32,7 +34,26 @@ const LazyOrcaProfileSignOutConfirmDialog = lazyWithRetry(
   { reloadKey: 'orca-profile-sign-out-confirm-dialog' }
 )
 
+const LazyServerPasswordDialog = lazyWithRetry(
+  () =>
+    import('@/web/server-first/ServerPasswordDialog').then((module) => ({
+      default: module.ServerPasswordDialog
+    })),
+  { reloadKey: 'server-password-dialog' }
+)
+
 export type AppRailAccount = { name: string; email: string | undefined; initial: string }
+
+export type AppRailServerSession = {
+  username: string
+  serverName: string
+  initial: string
+  devAutoAuth: boolean
+  onRebootstrap: () => void
+  onChangePassword: () => void
+  onManualPairing: () => void
+  onLogout: () => void
+}
 
 /** How the signed-in account reads on the rail: its name (else email, else `fallbackName`) and that name's initial. */
 export function appRailAccount(
@@ -59,6 +80,7 @@ export function AppRailAccountMenu({
   tabStop: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const serverAuth = useMmpServerAuth()
   const signedIn = useAppStore((s) => s.orcaProfileAuthStatus?.state === 'connected')
   const cloud = useAppStore((s) => s.orcaProfileAuthStatus?.cloud)
   const fallbackName = 'MMP'
@@ -75,10 +97,47 @@ export function AppRailAccountMenu({
   const hasOpenedMenu = useLatchedOpen(menuOpen)
   const [signOutOpen, setSignOutOpen] = useState(false)
   const hasOpenedSignOut = useLatchedOpen(signOutOpen)
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false)
+  const hasOpenedPasswordDialog = useLatchedOpen(passwordDialogOpen)
   const [signingOut, setSigningOut] = useState(false)
 
+  const serverSession = useMemo<AppRailServerSession | null>(() => {
+    if (
+      !isWebClientLocation() ||
+      serverAuth?.status?.enabled !== true ||
+      serverAuth.status.authenticated !== true
+    ) {
+      return null
+    }
+    const username = serverAuth.status.username?.trim() || 'admin'
+    const serverName = serverAuth.status.serverName?.trim() || 'MMP Server'
+    return {
+      username,
+      serverName,
+      initial: (Array.from(username)[0] ?? 'M').toLocaleUpperCase(),
+      devAutoAuth: serverAuth.status.devAutoAuth === true,
+      onRebootstrap: () => void serverAuth.rebootstrap(),
+      onChangePassword: () => setPasswordDialogOpen(true),
+      onManualPairing: () => {
+        const state = useAppStore.getState()
+        state.openSettingsTarget({
+          pane: 'servers',
+          repoId: null,
+          intent: 'add-remote-orca-server'
+        })
+        state.openSettingsPage()
+      },
+      onLogout: () => void serverAuth.logout()
+    }
+  }, [serverAuth])
+
+  const hasIdentityBadge = Boolean(serverSession || account)
   const settingsLabel = t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')
-  const label = account ? t('appRail.account', 'Account') : settingsLabel
+  const label = serverSession
+    ? `${serverSession.username} @ ${serverSession.serverName}`
+    : account
+      ? t('appRail.account', 'Account')
+      : settingsLabel
 
   const confirmSignOut = async (): Promise<void> => {
     if (signingOut) {
@@ -92,7 +151,18 @@ export function AppRailAccountMenu({
     }
   }
 
-  const face = account ? (
+  const face = serverSession ? (
+    <span
+      aria-hidden
+      className={cn(
+        'relative flex size-5 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-3xs font-semibold text-foreground transition-colors',
+        'group-hover:bg-accent group-aria-expanded:bg-accent group-aria-expanded:ring-1 group-aria-expanded:ring-ring group-aria-[current=page]:bg-accent group-aria-[current=page]:ring-1 group-aria-[current=page]:ring-ring'
+      )}
+    >
+      {serverSession.initial}
+      <span className="mmp-vitality-bar absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-worktree-sidebar" />
+    </span>
+  ) : account ? (
     <span
       aria-hidden
       className={cn(
@@ -128,8 +198,8 @@ export function AppRailAccountMenu({
                 label={label}
                 aria-describedby={milestones ? setupDescriptionId : undefined}
                 active={settingsActive}
-                tile={!account}
-                className={account ? 'group' : undefined}
+                tile={!hasIdentityBadge}
+                className={hasIdentityBadge ? 'group' : undefined}
                 tabStop={tabStop}
                 icon={face}
               />
@@ -137,7 +207,14 @@ export function AppRailAccountMenu({
           </TooltipTrigger>
           <TooltipContent side="right" sideOffset={6}>
             <span className="flex max-w-60 items-center gap-1.5">
-              {account ? (
+              {serverSession ? (
+                <>
+                  <span aria-hidden className="mmp-vitality-bar size-1.5 shrink-0 rounded-full" />
+                  <span className="truncate">
+                    {serverSession.username} @ {serverSession.serverName}
+                  </span>
+                </>
+              ) : account ? (
                 <span className="truncate">{account.name}</span>
               ) : (
                 <SettingsTooltipLabel />
@@ -149,6 +226,7 @@ export function AppRailAccountMenu({
           <React.Suspense fallback={null}>
             <LazyAppRailAccountMenuContent
               account={account}
+              serverSession={serverSession}
               help={help}
               milestones={milestones}
               settingsActive={settingsActive}
@@ -178,6 +256,14 @@ export function AppRailAccountMenu({
             onConfirm={() => void confirmSignOut()}
             signingOut={signingOut}
             returnFocusTo={signOutReturnTarget}
+          />
+        </React.Suspense>
+      ) : null}
+      {hasOpenedPasswordDialog ? (
+        <React.Suspense fallback={null}>
+          <LazyServerPasswordDialog
+            open={passwordDialogOpen}
+            onOpenChange={setPasswordDialogOpen}
           />
         </React.Suspense>
       ) : null}

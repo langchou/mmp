@@ -167,19 +167,29 @@ export type ClusterScheduleDecision =
       candidates: ClusterScheduleCandidate[]
     }
 
+export type ClusterHydratedWorkspaceResult = {
+  repoPath?: string
+  worktreePath?: string
+  branchName?: string
+  baseBranch?: string
+}
+
+export type ClusterJobLogEventPayload = {
+  jobId: string
+  nodeId: string
+  lines: string[]
+  totalLines: number
+}
+
 export type ClusterScheduleExecuteResponse = {
   ok: boolean
+  async?: boolean
   error?: string
   message?: string
   decision: ClusterScheduleDecision
   job: ClusterJobRecord
   cliInstallJob?: ClusterJobRecord
-  hydrated?: {
-    repoPath?: string
-    worktreePath?: string
-    branchName?: string
-    baseBranch?: string
-  } | null
+  hydrated?: ClusterHydratedWorkspaceResult | null
 }
 
 export type ClusterNodeJobActionPayload =
@@ -222,6 +232,7 @@ export type ClusterScheduleExecuteInput = ClusterSchedulePreviewInput & {
   projectName?: string
   baseBranch?: string
   branchName?: string
+  async?: boolean
 }
 
 export class ClusterClientError extends Error {

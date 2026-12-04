@@ -24,6 +24,14 @@ const LazyMilestonesMenuItem = lazyWithRetry(
   { reloadKey: 'milestones-menu-item' }
 )
 
+const LazyServerPasswordDialog = lazyWithRetry(
+  () =>
+    import('@/web/server-first/ServerPasswordDialog').then((module) => ({
+      default: module.ServerPasswordDialog
+    })),
+  { reloadKey: 'server-password-dialog' }
+)
+
 export type SetupMilestones = { done: number; total: number }
 
 /** Help's Milestones row (opens the setup guide). `badge` shows done/total as text (the rail's account menu). */
@@ -58,6 +66,8 @@ export function useHelpMenuController(
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   // Retain the mounted dialog through its closing animation.
   const [feedbackDialogMounted, setFeedbackDialogMounted] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
+  const [passwordDialogMounted, setPasswordDialogMounted] = useState(false)
   const t = useTranslate()
   const [isRestartingOrca, setIsRestartingOrca] = useState(false)
   const lastShowOnboardingAtRef = React.useRef(0)
@@ -70,14 +80,13 @@ export function useHelpMenuController(
       return
     }
     setIsRestartingOrca(true)
-    toast.info(t('auto.components.sidebar.SidebarSettingsHelpMenu.5161eef55d', 'Restarting Orca…'))
+    toast.info(t('mmp.shell.helpMenu.restartingMmp', 'Restarting MMP…'))
     void window.api.app.restart().catch((error) => {
       if (mountedRef.current) {
         setIsRestartingOrca(false)
-        toast.error(
-          t('auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3', "Couldn't restart Orca."),
-          { description: error instanceof Error ? error.message : undefined }
-        )
+        toast.error(t('mmp.shell.helpMenu.restartMmpFailed', "Couldn't restart MMP."), {
+          description: error instanceof Error ? error.message : undefined
+        })
       }
     })
   }
@@ -94,6 +103,11 @@ export function useHelpMenuController(
     setFeedbackOpen(true)
   }
 
+  const handleOpenPasswordDialog = (): void => {
+    setPasswordDialogMounted(true)
+    setPasswordOpen(true)
+  }
+
   return {
     items: (
       <React.Suspense fallback={null}>
@@ -103,6 +117,7 @@ export function useHelpMenuController(
           isRestartingOrca={isRestartingOrca}
           onRestartOrca={handleRestartOrca}
           onOpenFeedback={handleOpenFeedback}
+          onOpenPasswordDialog={handleOpenPasswordDialog}
           lastShowOnboardingAtRef={lastShowOnboardingAtRef}
         />
       </React.Suspense>
@@ -112,6 +127,11 @@ export function useHelpMenuController(
         {feedbackDialogMounted ? (
           <React.Suspense fallback={null}>
             <SidebarFeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+          </React.Suspense>
+        ) : null}
+        {passwordDialogMounted ? (
+          <React.Suspense fallback={null}>
+            <LazyServerPasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
           </React.Suspense>
         ) : null}
       </>

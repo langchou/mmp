@@ -12,6 +12,7 @@ import {
 
 export type ClusterCapacitySummary = {
   onlineCount: number
+  updatingCount: number
   offlineCount: number
   cordonedCount: number
   schedulableCount: number
@@ -34,6 +35,7 @@ export function computeClusterCapacitySummary(
   nodes: readonly ClusterNodeSummary[]
 ): ClusterCapacitySummary {
   const online = nodes.filter((n) => n.status === 'online')
+  const updating = nodes.filter((n) => n.status === 'updating')
   const offline = nodes.filter((n) => n.status === 'offline')
   const cordoned = nodes.filter((n) => n.cordoned)
   const schedulable = online.filter((n) => !n.cordoned)
@@ -81,6 +83,7 @@ export function computeClusterCapacitySummary(
 
   return {
     onlineCount: online.length,
+    updatingCount: updating.length,
     offlineCount: offline.length,
     cordonedCount: cordoned.length,
     schedulableCount: schedulable.length,

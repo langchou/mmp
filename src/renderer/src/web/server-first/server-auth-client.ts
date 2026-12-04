@@ -7,9 +7,7 @@ export type ServerAuthStatus = {
   serverName?: string
 }
 
-export type ServerAuthSessionResult = ServerAuthStatus & {
-  token?: string
-}
+export type ServerAuthSessionResult = ServerAuthStatus & { token?: string }
 
 export type ServerAuthBootstrapResult = {
   ok: true
@@ -18,32 +16,40 @@ export type ServerAuthBootstrapResult = {
   serverName: string
 }
 
-export type ServerAuthRequestOptions = {
-  fetchImpl?: typeof fetch
-  signal?: AbortSignal
+export type ServerAuthPasswordChangeResult = {
+  ok: true
+  authenticated: true
+  username?: string
+  token?: string
+  revokedSessions: number
+  serverName: string
 }
+
+export type ServerAuthRequestOptions = { fetchImpl?: typeof fetch; signal?: AbortSignal }
 
 export class ServerAuthClientError extends Error {
   readonly status: number
   readonly code?: string
+  readonly retryAfterSeconds?: number
 
-  constructor(message: string, status: number, code?: string) {
+  constructor(message: string, status: number, code?: string, retryAfterSeconds?: number) {
     super(message)
     this.name = 'ServerAuthClientError'
     this.status = status
     this.code = code
+    if (typeof retryAfterSeconds === 'number' && Number.isFinite(retryAfterSeconds)) {
+      this.retryAfterSeconds = retryAfterSeconds
+    }
   }
 }
 
 const DEFAULT_SERVER_NAME = 'MMP Server'
-
-function resolveFetch(options?: ServerAuthRequestOptions): typeof fetch {
-  return options?.fetchImpl ?? globalThis.fetch
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+const resolveFetch = (options?: ServerAuthRequestOptions): typeof fetch =>
+  options?.fetchImpl ?? globalThis.fetch
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+const normalizeNonEmpty = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined
 
 async function parseJsonSafely(response: Response): Promise<unknown> {
   const text = await response.text().catch(() => '')
@@ -66,35 +72,29 @@ function extractErrorInfo(
   }
   const errorField = payload.error
   const code =
-    typeof errorField === 'string' && errorField.trim()
-      ? errorField.trim()
-      : isRecord(errorField) && typeof errorField.code === 'string' && errorField.code.trim()
-        ? errorField.code.trim()
-        : typeof payload.code === 'string' && payload.code.trim()
-          ? payload.code.trim()
-          : undefined
-  const messageCandidates = [
-    payload.message,
-    isRecord(errorField) ? errorField.message : undefined,
-    typeof errorField === 'string' ? errorField : undefined
-  ]
-  for (const candidate of messageCandidates) {
-    if (typeof candidate === 'string' && candidate.trim()) {
-      return { message: candidate.trim(), ...(code ? { code } : {}) }
-    }
-  }
-  return { message: fallbackMessage, ...(code ? { code } : {}) }
+    normalizeNonEmpty(errorField) ??
+    (isRecord(errorField) ? normalizeNonEmpty(errorField.code) : undefined) ??
+    normalizeNonEmpty(payload.code)
+  const message =
+    normalizeNonEmpty(payload.message) ??
+    (isRecord(errorField) ? normalizeNonEmpty(errorField.message) : undefined) ??
+    normalizeNonEmpty(errorField) ??
+    fallbackMessage
+  return { message, ...(code ? { code } : {}) }
 }
 
-function normalizeNonEmpty(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined
+function extractRetryAfterSeconds(payload: unknown, response: Response): number | undefined {
+  const fromBody = isRecord(payload) ? payload.retryAfterSeconds : undefined
+  if (typeof fromBody === 'number' && Number.isFinite(fromBody) && fromBody > 0) {
+    return Math.ceil(fromBody)
+  }
+  const parsed = Number.parseInt(response.headers.get('retry-after') ?? '', 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined
 }
 
 function parseStatusPayload(payload: unknown): ServerAuthStatus | null {
-  if (!isRecord(payload)) {
-    return null
-  }
   if (
+    !isRecord(payload) ||
     typeof payload.enabled !== 'boolean' ||
     typeof payload.initialized !== 'boolean' ||
     typeof payload.authenticated !== 'boolean'
@@ -140,10 +140,9 @@ async function postServerAuthJson(args: {
   fallbackErrorPrefix: string
   options?: ServerAuthRequestOptions
 }): Promise<{ status: number; payload: unknown }> {
-  const fetchFn = resolveFetch(args.options)
   let response: Response
   try {
-    response = await fetchFn(args.path, {
+    response = await resolveFetch(args.options)(args.path, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -160,11 +159,15 @@ async function postServerAuthJson(args: {
       'network_error'
     )
   }
-
   const payload = await parseJsonSafely(response)
   if (!response.ok) {
     const info = extractErrorInfo(payload, `${args.fallbackErrorPrefix} (HTTP ${response.status}).`)
-    throw new ServerAuthClientError(info.message, response.status, info.code)
+    throw new ServerAuthClientError(
+      info.message,
+      response.status,
+      info.code,
+      extractRetryAfterSeconds(payload, response)
+    )
   }
   return { status: response.status, payload }
 }
@@ -172,24 +175,17 @@ async function postServerAuthJson(args: {
 export async function getServerAuthStatus(
   options?: ServerAuthRequestOptions
 ): Promise<ServerAuthStatus | null> {
-  const fetchFn = resolveFetch(options)
-  let response: Response
   try {
-    response = await fetchFn('/api/server-auth/status', {
+    const response = await resolveFetch(options)('/api/server-auth/status', {
       method: 'GET',
       credentials: 'include',
       headers: { Accept: 'application/json' },
       signal: options?.signal
     })
+    return response.ok ? parseStatusPayload(await parseJsonSafely(response)) : null
   } catch {
     return null
   }
-
-  if (!response.ok) {
-    return null
-  }
-
-  return parseStatusPayload(await parseJsonSafely(response))
 }
 
 export async function setupServerAdmin(
@@ -200,14 +196,10 @@ export async function setupServerAdmin(
   const trimmedUsername = username.trim()
   const { status, payload } = await postServerAuthJson({
     path: '/api/server-auth/setup',
-    body: {
-      ...(trimmedUsername ? { username: trimmedUsername } : {}),
-      password
-    },
+    body: { ...(trimmedUsername ? { username: trimmedUsername } : {}), password },
     fallbackErrorPrefix: 'Setup failed',
     options
   })
-
   const session = parseSessionPayload(payload, trimmedUsername || 'admin')
   if (!session || !session.authenticated) {
     throw new ServerAuthClientError(
@@ -231,7 +223,6 @@ export async function loginServer(
     fallbackErrorPrefix: 'Sign-in failed',
     options
   })
-
   const session = parseSessionPayload(payload, trimmedUsername)
   if (!session || !session.authenticated) {
     throw new ServerAuthClientError(
@@ -252,6 +243,40 @@ export async function logoutServer(options?: ServerAuthRequestOptions): Promise<
   return { ok: true }
 }
 
+export async function changeServerAdminPassword(
+  currentPassword: string,
+  newPassword: string,
+  options?: ServerAuthRequestOptions
+): Promise<ServerAuthPasswordChangeResult> {
+  const { status, payload } = await postServerAuthJson({
+    path: '/api/server-auth/password',
+    body: { currentPassword, newPassword },
+    fallbackErrorPrefix: 'Password change failed',
+    options
+  })
+  if (!isRecord(payload) || payload.ok !== true) {
+    throw new ServerAuthClientError(
+      'Server returned an invalid password change response.',
+      status,
+      'invalid_response'
+    )
+  }
+  const username = normalizeNonEmpty(payload.username)
+  const token = normalizeNonEmpty(payload.token)
+  const revokedSessions =
+    typeof payload.revokedSessions === 'number' && Number.isFinite(payload.revokedSessions)
+      ? Math.max(0, Math.floor(payload.revokedSessions))
+      : 0
+  return {
+    ok: true,
+    authenticated: true,
+    ...(username ? { username } : {}),
+    ...(token ? { token } : {}),
+    revokedSessions,
+    serverName: normalizeNonEmpty(payload.serverName) ?? DEFAULT_SERVER_NAME
+  }
+}
+
 export async function bootstrapServerRuntime(
   options?: ServerAuthRequestOptions
 ): Promise<ServerAuthBootstrapResult> {
@@ -260,23 +285,17 @@ export async function bootstrapServerRuntime(
     fallbackErrorPrefix: 'Runtime bootstrap failed',
     options
   })
-
-  if (
-    !isRecord(payload) ||
-    payload.ok !== true ||
-    typeof payload.offerUrl !== 'string' ||
-    payload.offerUrl.trim().length === 0
-  ) {
+  const offerUrl = isRecord(payload) ? normalizeNonEmpty(payload.offerUrl) : undefined
+  if (!isRecord(payload) || payload.ok !== true || !offerUrl) {
     throw new ServerAuthClientError(
       'Server returned an invalid runtime bootstrap payload.',
       status,
       'invalid_bootstrap_payload'
     )
   }
-
   return {
     ok: true,
-    offerUrl: payload.offerUrl.trim(),
+    offerUrl,
     endpoint: typeof payload.endpoint === 'string' ? payload.endpoint.trim() : '',
     serverName: normalizeNonEmpty(payload.serverName) ?? DEFAULT_SERVER_NAME
   }

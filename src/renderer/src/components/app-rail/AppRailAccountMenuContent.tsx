@@ -1,5 +1,5 @@
 import React from 'react'
-import { Loader2, LogIn, LogOut, Settings } from 'lucide-react'
+import { KeyRound, Link2, Loader2, LogIn, LogOut, RefreshCw, Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -16,10 +16,11 @@ import {
   type SetupMilestones
 } from '@/components/sidebar/chrome/help-menu-controller'
 import { refocusTriggerIfFocusLost } from './app-rail-menu-focus'
-import type { AppRailAccount } from './AppRailAccountMenu'
+import type { AppRailAccount, AppRailServerSession } from './AppRailAccountMenu'
 
 export type AppRailAccountMenuContentProps = {
   account: AppRailAccount | null
+  serverSession?: AppRailServerSession | null
   help: HelpMenuController
   milestones: SetupMilestones | null
   settingsActive: boolean
@@ -32,6 +33,7 @@ export type AppRailAccountMenuContentProps = {
 
 export function AppRailAccountMenuContent({
   account,
+  serverSession = null,
   help,
   milestones,
   settingsActive,
@@ -52,7 +54,7 @@ export function AppRailAccountMenuContent({
       side="right"
       align="end"
       sideOffset={8}
-      className="w-52"
+      className={serverSession ? 'w-60' : 'w-52'}
       onCloseAutoFocus={(event) => {
         if (
           useAppStore.getState().activeView === 'settings' &&
@@ -63,7 +65,53 @@ export function AppRailAccountMenuContent({
         refocusTriggerIfFocusLost(triggerRef.current)
       }}
     >
-      {account ? (
+      {serverSession ? (
+        <>
+          <div className="flex min-w-0 items-center gap-2.5 px-2 py-1.5">
+            <span
+              aria-hidden
+              className="relative flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-3xs font-semibold text-foreground"
+            >
+              {serverSession.initial}
+              <span className="mmp-vitality-bar absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-popover" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div
+                className="truncate text-xs font-medium text-foreground"
+                title={`${serverSession.username} @ ${serverSession.serverName}`}
+              >
+                {serverSession.username} @ {serverSession.serverName}
+              </div>
+              <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
+                <span
+                  aria-hidden="true"
+                  className="mmp-vitality-bar size-1.5 shrink-0 rounded-full"
+                />
+                <span className="truncate">
+                  {serverSession.devAutoAuth
+                    ? t('mmp.shell.accountMenu.devAutoAuthBadge', 'Dev Auto-Auth')
+                    : t('mmp.shell.accountMenu.serverFirstBadge', 'Server-First Session')}
+                </span>
+              </div>
+            </div>
+          </div>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={serverSession.onRebootstrap}>
+            <RefreshCw className="size-3.5" />
+            {t('mmp.shell.accountMenu.reconnectRuntime', 'Reconnect Runtime')}
+          </DropdownMenuItem>
+          {!serverSession.devAutoAuth ? (
+            <DropdownMenuItem onSelect={serverSession.onChangePassword}>
+              <KeyRound className="size-3.5" />
+              {t('mmp.shell.accountMenu.changePassword', 'Change Admin Password')}
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem onSelect={serverSession.onManualPairing}>
+            <Link2 className="size-3.5" />
+            {t('mmp.shell.accountMenu.switchManualPairing', 'Switch to Manual Pairing')}
+          </DropdownMenuItem>
+        </>
+      ) : account ? (
         <div className="flex min-w-0 items-center gap-2.5 px-2 py-1.5">
           <span
             aria-hidden
@@ -101,7 +149,7 @@ export function AppRailAccountMenuContent({
               : t('appRail.signIn', 'Sign in')}
         </DropdownMenuItem>
       ) : null}
-      {account || canSignIn ? <DropdownMenuSeparator /> : null}
+      {serverSession || account || canSignIn ? <DropdownMenuSeparator /> : null}
       {milestones ? <MilestonesMenuItem milestones={milestones} progress="badge" /> : null}
       <DropdownMenuItem
         onSelect={onOpenSettings}
@@ -113,7 +161,17 @@ export function AppRailAccountMenuContent({
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       {help.items}
-      {account ? (
+      {serverSession ? (
+        !serverSession.devAutoAuth ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={serverSession.onLogout}>
+              <LogOut className="size-3.5" />
+              {t('mmp.shell.accountMenu.signOut', 'Sign Out')}
+            </DropdownMenuItem>
+          </>
+        ) : null
+      ) : account ? (
         <>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={onRequestSignOut}>

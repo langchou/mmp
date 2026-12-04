@@ -6938,8 +6938,6 @@
           "e565171a7c": "键盘快捷键",
           "a428c25998": "设置",
           "2991a0106c": "帮助",
-          "4e8f5710d3": "无法重新启动 Orca",
-          "5161eef55d": "正在重启 Orca…",
           "f8a2c91d4e": "里程碑",
           "b7e4d2a19c": "入门引导"
         },
@@ -31165,6 +31163,11 @@
         "cliInstall": "下发安装 {{agent}}",
         "cliUpgrade": "升级 {{agent}}",
         "cliUpgradeAll": "升级全部已装 CLI",
+        "emptyFiltered": "没有符合当前筛选条件的任务。",
+        "filterActive": "运行中",
+        "filterFailed": "失败",
+        "filterSucceeded": "成功",
+        "searchPlaceholder": "筛选任务…",
         "sectionTitle": "远程下发与更新任务",
         "workerSelfUpdate": "Worker 探针自更新",
         "workspaceHydrate": "调度拉取工作区 {{project}}"
@@ -31222,10 +31225,19 @@
         "masterBuiltin": "Master 内置",
         "noInstalledClis": "未检测到已装 CLI",
         "removeAria": "移除节点 {{name}}",
+        "removeConfirmAction": "移除节点",
+        "removeConfirmDescription": "此操作会断开该 Worker 探针连接、终止其运行中的任务并吊销凭据。后续可使用新的加入令牌重新接入。",
+        "removeConfirmTitle": "确定移除节点 {{name}}？",
         "removeError": "移除节点失败",
         "removeLabel": "删除标签 {{tag}}",
         "removeLabelError": "移除标签失败",
         "removedSuccess": "已移除节点 {{name}}",
+        "renameAria": "重命名节点 {{name}}",
+        "renameError": "重命名节点失败",
+        "renameInputAria": "节点显示名称",
+        "renameSaveAria": "保存节点名称",
+        "renameTitle": "重命名节点",
+        "renamedSuccess": "节点已重命名为 {{name}}",
         "selfUpdate": "自更新",
         "selfUpdateDispatched": "已向 {{name}} 下发探针自更新",
         "selfUpdateError": "触发自更新失败",
@@ -31257,12 +31269,21 @@
         "description": "注册一次 Git 仓库，创建工作区时由 Master 自动挑选最空闲或已缓存节点拉取独立 Worktree。",
         "gitUrlPlaceholder": "粘贴 Git 仓库地址（https://github.com/org/repo.git 或 git@...）",
         "labelsPlaceholder": "标签约束 (如 gpu)",
+        "namePlaceholder": "项目名称（可选）",
+        "preferredCliAuto": "任意 CLI（自动）",
+        "preferredCliPlaceholder": "首选 CLI",
         "removeAria": "移除项目 {{name}}",
+        "removeConfirmAction": "移除项目",
+        "removeConfirmDescription": "将此仓库从集群调度池中移除，节点上已缓存的仓库与工作区不会被删除。",
+        "removeConfirmTitle": "确定移除项目 {{name}}？",
         "removeError": "删除集群项目失败",
         "removedSuccess": "已从集群项目池移除 {{name}}",
         "title": "集群项目池"
       },
       "provision": {
+        "broadcastAllSkipped": "未下发任何任务（已跳过 {{skipped}} 个节点）：{{reasons}}",
+        "broadcastNoNodes": "没有可执行「{{action}}」的在线节点",
+        "broadcastPartialSuccess": "已下发至 {{count}} 个节点（跳过 {{skipped}} 个：{{reasons}}）",
         "broadcastSuccess": "已向 {{count}} 台在线节点广播：{{action}}",
         "clusterDescription": "对当前 {{count}} 台在线节点统一升级已装 CLI，或批量安装新的编码 Agent 与探针更新。",
         "clusterTitle": "全集群下发与升级 Agent CLI",
@@ -31315,7 +31336,12 @@
         "submitting": "正在调度并建 Worktree…",
         "targetNodeLabel": "调度目标节点",
         "unavailable": "不可用",
-        "willPreinstallCli": "自动预装所需 CLI"
+        "willPreinstallCli": "自动预装所需 CLI",
+        "awaitingStreamLogs": "正在实时接收节点任务日志…",
+        "cliAutoInstallFailed": "CLI 自动安装失败，改为打开工作区终端",
+        "cliInstallStatus": "CLI {{status}}",
+        "liveProgress": "实时执行进度",
+        "liveProgressOnNode": "正在 {{nodeName}} 上实时执行"
       },
       "status": {
         "cordoned": "暂停调度",
@@ -31332,6 +31358,21 @@
         "uptimeDaysHours": "{{days}}天 {{hours}}时",
         "uptimeHoursMinutes": "{{hours}}时 {{minutes}}分",
         "uptimeMinutes": "{{minutes}}分钟"
+      },
+      "tokens": {
+        "empty": "暂无有效加入令牌。生成令牌即可接入新的 Worker 主机。",
+        "expiresAt": "过期时间 {{time}}",
+        "multiUseBadge": "可复用",
+        "newToken": "新建加入令牌",
+        "revoke": "吊销",
+        "revokeConfirmAction": "吊销令牌",
+        "revokeConfirmDescription": "使用此令牌的主机将无法再接入集群，已加入的 Worker 不受影响。",
+        "revokeConfirmTitle": "确定吊销加入令牌「{{label}}」？",
+        "revokeError": "吊销加入令牌失败",
+        "revokedSuccess": "已吊销加入令牌 {{label}}",
+        "sectionTitle": "有效加入令牌",
+        "singleUseBadge": "一次性",
+        "usedCount": "已使用 {{count}} 次"
       }
     },
     "common": {
@@ -31452,6 +31493,63 @@
       "hero": {
         "activeAndScopes": "{{active}} 个活跃 · {{scopes}} 个作用域",
         "source": "来源"
+      }
+    },
+    "shell": {
+      "accountMenu": {
+        "changePassword": "修改管理员密码",
+        "devAutoAuthBadge": "开发自动认证",
+        "reconnectRuntime": "重新连接运行时",
+        "serverFirstBadge": "Server-First 会话",
+        "signOut": "退出登录",
+        "switchManualPairing": "切换配对模式"
+      },
+      "appRail": {
+        "cluster": "集群节点"
+      },
+      "helpMenu": {
+        "changePassword": "修改管理员密码",
+        "restartMmpFailed": "无法重启 MMP。",
+        "restartingMmp": "正在重启 MMP…"
+      },
+      "mobile": {
+        "closeLeftSidebar": "关闭导航侧边栏",
+        "closeRightSidebar": "关闭右侧边栏"
+      },
+      "passwordDialog": {
+        "cancel": "取消",
+        "confirmPassword": "确认新密码",
+        "confirmPasswordPlaceholder": "再次输入新密码",
+        "currentPassword": "当前密码",
+        "currentPasswordPlaceholder": "输入当前密码",
+        "description": "轮换 {{identity}} 的管理员密码，其他活跃浏览器会话将被自动注销。",
+        "errorCurrentIncorrect": "当前密码不正确。",
+        "errorGeneric": "更新管理员密码失败。",
+        "errorInvalid": "密码不符合服务器安全要求。",
+        "errorRateLimited": "尝试次数过多，请稍后再试。",
+        "errorRateLimitedWithWait": "尝试次数过多，请在 {{seconds}} 秒后重试。",
+        "errorUnreachable": "无法连接到 MMP 服务器。",
+        "newPassword": "新密码",
+        "newPasswordPlaceholder": "输入新密码",
+        "passwordHint": "至少 {{minLength}} 位字符。",
+        "submit": "更新密码",
+        "submitting": "正在更新…",
+        "success": "管理员密码已更新。",
+        "successRevoked": "管理员密码已更新，已自动注销其他 {{count}} 个会话。",
+        "title": "修改管理员密码",
+        "validationCurrentRequired": "请输入当前密码。",
+        "validationMismatch": "两次输入的新密码不一致。",
+        "validationSameAsCurrent": "新密码不能与当前密码相同。",
+        "validationTooShort": "新密码长度不能少于 {{minLength}} 位。"
+      },
+      "sessionCard": {
+        "changePassword": "修改管理员密码",
+        "devAutoAuthSubtitle": "本地开发自动认证会话（密码轮换已禁用）。",
+        "eyebrow": "MMP 服务器会话",
+        "reconnectRuntime": "重新连接运行时",
+        "reconnecting": "正在重连…",
+        "signOut": "退出登录",
+        "subtitle": "已认证的 Server-First 浏览器控制面会话。"
       }
     }
   }
