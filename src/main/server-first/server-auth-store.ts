@@ -12,7 +12,8 @@ import {
   timingSafeHexEqual,
   timingSafeStringEqual,
   validatePassword,
-  verifyPassword
+  verifyPassword,
+  type StoredSessionRecord
 } from './server-auth-crypto'
 import {
   pruneExpiredSessions,
@@ -39,19 +40,24 @@ export type ServerAuthStoreOptions = {
   env?: NodeJS.ProcessEnv
   now?: () => number
 }
-
-export type ServerAuthSessionIdentity = {
-  username: string
-  devAutoAuth: boolean
-}
-
+export type ServerAuthSessionIdentity = { username: string; devAutoAuth: boolean }
+export type ServerAuthErrorCode =
+  | 'already_initialized'
+  | 'not_initialized'
+  | 'invalid_credentials'
+  | 'invalid_request'
 export type ServerAuthMutationResult =
   | { ok: true; username: string; token: string }
-  | {
-      ok: false
-      code: 'already_initialized' | 'not_initialized' | 'invalid_credentials' | 'invalid_request'
-      message: string
-    }
+  | { ok: false; code: ServerAuthErrorCode; message: string }
+export type ServerAuthPasswordChangeResult =
+  | { ok: true; username: string; token: string; revokedSessions: number }
+  | { ok: false; code: Exclude<ServerAuthErrorCode, 'already_initialized'>; message: string }
+
+const fail = <C extends ServerAuthErrorCode>(code: C, message: string) => ({
+  ok: false as const,
+  code,
+  message
+})
 
 export class ServerAuthStore {
   private readonly filePath: string
@@ -60,6 +66,7 @@ export class ServerAuthStore {
   private readonly defaultAdminUsername: string
   private readonly devAutoAuth: boolean
   private readonly publicUrl: string | null
+  private readonly trustProxyOverride: string | undefined
   private state: StoredServerAuthState = { version: 1, admin: null, sessions: [] }
   private readonly readyPromise: Promise<void>
   private writeChain: Promise<void> = Promise.resolve()
@@ -73,36 +80,26 @@ export class ServerAuthStore {
       parseValidUsername(readNonEmptyEnv(env, 'MMP_ADMIN_USER')) ?? DEFAULT_ADMIN_USERNAME
     this.devAutoAuth = env.MMP_DEV_AUTO_AUTH === '1'
     this.publicUrl = readNonEmptyEnv(env, 'MMP_PUBLIC_URL') ?? null
+    this.trustProxyOverride = env.MMP_TRUST_PROXY
     this.readyPromise = this.hydrateFromDisk(env.MMP_ADMIN_PASSWORD)
   }
 
-  ready(): Promise<void> {
-    return this.readyPromise
+  ready = (): Promise<void> => this.readyPromise
+  getFilePath = (): string => this.filePath
+  getServerName = (): string => this.serverName
+  getPublicUrl = (): string | null => this.publicUrl
+  isDevAutoAuth = (): boolean => this.devAutoAuth
+  isInitialized = (): boolean => this.state.admin !== null
+
+  getTrustProxyEnv(): NodeJS.ProcessEnv {
+    return this.trustProxyOverride !== undefined
+      ? { MMP_TRUST_PROXY: this.trustProxyOverride }
+      : process.env
   }
 
   async flush(): Promise<void> {
     await this.readyPromise
     await this.writeChain
-  }
-
-  getFilePath(): string {
-    return this.filePath
-  }
-
-  getServerName(): string {
-    return this.serverName
-  }
-
-  getPublicUrl(): string | null {
-    return this.publicUrl
-  }
-
-  isDevAutoAuth(): boolean {
-    return this.devAutoAuth
-  }
-
-  isInitialized(): boolean {
-    return this.state.admin !== null
   }
 
   async setupAdmin(input: {
@@ -111,44 +108,25 @@ export class ServerAuthStore {
   }): Promise<ServerAuthMutationResult> {
     await this.readyPromise
     if (this.state.admin !== null || this.setupInFlight) {
-      return {
-        ok: false,
-        code: 'already_initialized',
-        message: 'Admin account is already initialized.'
-      }
+      return fail('already_initialized', 'Admin account is already initialized.')
     }
-
-    let username: string
-    if (input.username === undefined || input.username === null || input.username === '') {
-      username = this.defaultAdminUsername
-    } else if (typeof input.username === 'string') {
-      const parsed = parseValidUsername(input.username)
-      if (!parsed) {
-        return {
-          ok: false,
-          code: 'invalid_request',
-          message: `Username must be 1-${maxUsernameLength()} printable characters.`
-        }
-      }
-      username = parsed
-    } else {
-      return { ok: false, code: 'invalid_request', message: 'Username must be a string.' }
+    const username = resolveSetupUsername(input.username, this.defaultAdminUsername)
+    if (!username.ok) {
+      return fail('invalid_request', username.message)
     }
-
     const passwordError = validatePassword(input.password)
-    if (passwordError) {
-      return { ok: false, code: 'invalid_request', message: passwordError }
+    if (passwordError || typeof input.password !== 'string') {
+      return fail('invalid_request', passwordError ?? 'Password is required.')
     }
-    const password = input.password as string
 
     this.setupInFlight = true
     try {
       const createdAt = this.now()
-      const admin = await createAdminRecord(username, password, createdAt)
-      const { token, record } = mintSessionRecord(username, createdAt)
+      const admin = await createAdminRecord(username.value, input.password, createdAt)
+      const { token, record } = mintSessionRecord(username.value, createdAt)
       this.state = { version: 1, admin, sessions: [record] }
       await this.persist()
-      return { ok: true, username, token }
+      return { ok: true, username: username.value, token }
     } finally {
       this.setupInFlight = false
     }
@@ -160,72 +138,87 @@ export class ServerAuthStore {
   }): Promise<ServerAuthMutationResult> {
     await this.readyPromise
     if (this.state.admin === null) {
-      return {
-        ok: false,
-        code: 'not_initialized',
-        message: 'Admin account has not been initialized yet.'
-      }
+      return fail('not_initialized', 'Admin account has not been initialized yet.')
     }
-
     if (typeof input.username !== 'string' || typeof input.password !== 'string') {
-      return { ok: false, code: 'invalid_request', message: 'Username and password are required.' }
+      return fail('invalid_request', 'Username and password are required.')
     }
-
     const username = input.username.trim()
-    const password = input.password
-    if (username.length === 0 || !isWithinPasswordMaxLength(password)) {
-      return {
-        ok: false,
-        code: 'invalid_credentials',
-        message: 'Invalid username or password.'
-      }
+    if (username.length === 0 || !isWithinPasswordMaxLength(input.password)) {
+      return fail('invalid_credentials', 'Invalid username or password.')
     }
-
     const admin = this.state.admin
     // Always run scrypt verification before combining with username match to avoid timing differences.
-    const passwordMatches = await verifyPassword(
-      password,
+    const okPassword = await verifyPassword(
+      input.password,
       admin.passwordSaltHex,
       admin.passwordHashHex
     )
-    const usernameMatches = timingSafeStringEqual(username, admin.username)
-    if (!passwordMatches || !usernameMatches) {
-      return {
-        ok: false,
-        code: 'invalid_credentials',
-        message: 'Invalid username or password.'
-      }
+    if (!okPassword || !timingSafeStringEqual(username, admin.username)) {
+      return fail('invalid_credentials', 'Invalid username or password.')
     }
 
     const createdAt = this.now()
-    const liveSessions = pruneExpiredSessions(this.state.sessions, createdAt)
+    const live = pruneExpiredSessions(this.state.sessions, createdAt)
     const { token, record } = mintSessionRecord(admin.username, createdAt)
-    this.state = { ...this.state, sessions: [...liveSessions, record].slice(-MAX_ACTIVE_SESSIONS) }
+    this.state = { ...this.state, sessions: [...live, record].slice(-MAX_ACTIVE_SESSIONS) }
     await this.persist()
     return { ok: true, username: admin.username, token }
   }
 
+  async changePassword(input: {
+    currentPassword?: unknown
+    newPassword?: unknown
+    activeTokens?: readonly string[]
+  }): Promise<ServerAuthPasswordChangeResult> {
+    await this.readyPromise
+    if (this.state.admin === null) {
+      return fail('not_initialized', 'Admin account has not been initialized yet.')
+    }
+    if (typeof input.currentPassword !== 'string' || input.currentPassword.length === 0) {
+      return fail('invalid_request', 'Current password is required.')
+    }
+    const newPasswordError = validatePassword(input.newPassword)
+    if (newPasswordError || typeof input.newPassword !== 'string') {
+      return fail('invalid_request', newPasswordError ?? 'New password is required.')
+    }
+    const admin = this.state.admin
+    if (
+      !isWithinPasswordMaxLength(input.currentPassword) ||
+      !(await verifyPassword(input.currentPassword, admin.passwordSaltHex, admin.passwordHashHex))
+    ) {
+      return fail('invalid_credentials', 'Current password is incorrect.')
+    }
+
+    const now = this.now()
+    const nextAdmin = await createAdminRecord(admin.username, input.newPassword, now)
+    const live = pruneExpiredSessions(this.state.sessions, now)
+    const caller = findMatchingSession(live, input.activeTokens ?? [])
+    const nextSession = caller
+      ? {
+          token: caller.token,
+          record: { ...caller.session, expiresAt: now + SERVER_AUTH_SESSION_TTL_MS }
+        }
+      : mintSessionRecord(nextAdmin.username, now)
+    const revokedSessions = caller ? Math.max(0, live.length - 1) : live.length
+    this.state = { version: 1, admin: nextAdmin, sessions: [nextSession.record] }
+    await this.persist()
+    return { ok: true, username: nextAdmin.username, token: nextSession.token, revokedSessions }
+  }
+
   authenticate(tokens: readonly string[]): ServerAuthSessionIdentity | null {
     const now = this.now()
-    const liveSessions = pruneExpiredSessions(this.state.sessions, now)
-    if (liveSessions.length !== this.state.sessions.length) {
-      this.state = { ...this.state, sessions: liveSessions }
-      this.persistBestEffort()
+    const live = pruneExpiredSessions(this.state.sessions, now)
+    if (live.length !== this.state.sessions.length) {
+      this.state = { ...this.state, sessions: live }
+      void this.persist().catch((error) => {
+        console.warn('[server-auth] Failed to prune expired sessions on disk:', error)
+      })
     }
-
-    for (const token of tokens) {
-      if (!token) {
-        continue
-      }
-      const candidateHash = hashSessionToken(token)
-      const matched = liveSessions.find((session) =>
-        timingSafeHexEqual(candidateHash, session.tokenHash)
-      )
-      if (matched) {
-        return { username: matched.username, devAutoAuth: this.devAutoAuth }
-      }
+    const matched = findMatchingSession(live, tokens)
+    if (matched) {
+      return { username: matched.session.username, devAutoAuth: this.devAutoAuth }
     }
-
     return this.devAutoAuth ? { username: 'dev', devAutoAuth: true } : null
   }
 
@@ -247,8 +240,7 @@ export class ServerAuthStore {
   }
 
   private async hydrateFromDisk(seedPassword: string | undefined): Promise<void> {
-    const loaded = await readServerAuthState(this.filePath, this.now())
-    this.state = loaded
+    this.state = await readServerAuthState(this.filePath, this.now())
     if (
       this.state.admin === null &&
       typeof seedPassword === 'string' &&
@@ -276,12 +268,41 @@ export class ServerAuthStore {
     this.writeChain = next.catch(() => {})
     return next
   }
+}
 
-  private persistBestEffort(): void {
-    void this.persist().catch((error) => {
-      console.warn('[server-auth] Failed to prune expired sessions on disk:', error)
-    })
+function resolveSetupUsername(
+  raw: unknown,
+  fallback: string
+): { ok: true; value: string } | { ok: false; message: string } {
+  if (raw === undefined || raw === null || raw === '') {
+    return { ok: true, value: fallback }
   }
+  if (typeof raw !== 'string') {
+    return { ok: false, message: 'Username must be a string.' }
+  }
+  const parsed = parseValidUsername(raw)
+  return parsed
+    ? { ok: true, value: parsed }
+    : { ok: false, message: `Username must be 1-${maxUsernameLength()} printable characters.` }
+}
+
+function findMatchingSession(
+  liveSessions: readonly StoredSessionRecord[],
+  tokens: readonly string[]
+): { token: string; session: StoredSessionRecord } | null {
+  for (const token of tokens) {
+    if (!token) {
+      continue
+    }
+    const candidateHash = hashSessionToken(token)
+    const matched = liveSessions.find((session) =>
+      timingSafeHexEqual(candidateHash, session.tokenHash)
+    )
+    if (matched) {
+      return { token, session: matched }
+    }
+  }
+  return null
 }
 
 function readNonEmptyEnv(env: NodeJS.ProcessEnv, key: string): string | undefined {

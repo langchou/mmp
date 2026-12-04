@@ -182,6 +182,12 @@ export class ClusterControlPlane {
     this.stopped = true
     clearInterval(this.telemetryTimer)
     this.tunnelGateway.stop()
+    void this.store.flushJobs()
+  }
+
+  async stopAsync(): Promise<void> {
+    this.stop()
+    await this.store.flush()
   }
 
   private runBuiltInJobAsync(jobId: string, payload: ClusterJobPayload): void {

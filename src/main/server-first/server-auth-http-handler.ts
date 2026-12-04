@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { RuntimePairingReach } from '../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import type { ClusterControlPlane } from './cluster/cluster-control-plane'
 import { handleClusterHttpRequest, isClusterHttpPath } from './cluster/cluster-http-handler'
-import { ServerAuthStore } from './server-auth-store'
+import { createAuthRateLimiter, type SlidingWindowRateLimiter } from './server-auth-rate-limiter'
 import {
   buildClearSessionCookie,
   buildSessionCookie,
@@ -12,9 +12,12 @@ import {
   isSecureRequest,
   parseRequestPathname,
   readJsonObjectBody,
+  resolveClientIp,
   sendJson,
-  sendMethodNotAllowed
+  sendMethodNotAllowed,
+  validateCookieMutationCsrf
 } from './server-auth-request'
+import { ServerAuthStore, type ServerAuthErrorCode } from './server-auth-store'
 
 export { deriveServerFirstWsEndpoint }
 
@@ -25,6 +28,7 @@ export type ServerFirstPairingOfferResult =
 export type ServerFirstHttpHandlerOptions = {
   store: ServerAuthStore
   clusterControlPlane?: ClusterControlPlane
+  rateLimiter?: SlidingWindowRateLimiter
   getRuntimeId: () => string
   mintPairingOffer: (args: {
     address?: string | null
@@ -38,45 +42,42 @@ export type ServerFirstHttpHandler = (
   response: ServerResponse
 ) => Promise<boolean>
 
-export function isServerFirstEnabled(
+export const isServerFirstEnabled = (
   webClientRoot: string | undefined,
   env: NodeJS.ProcessEnv = process.env
-): boolean {
-  return Boolean(webClientRoot) || env.MMP_SERVER_FIRST === '1'
-}
+): boolean => Boolean(webClientRoot) || env.MMP_SERVER_FIRST === '1'
 
-export function createServerFirstStoreForRuntime(
+export const createServerFirstStoreForRuntime = (
   userDataPath: string,
   env: NodeJS.ProcessEnv = process.env
-): ServerAuthStore {
-  return new ServerAuthStore({ userDataPath, env })
-}
+): ServerAuthStore => new ServerAuthStore({ userDataPath, env })
 
 export function createServerFirstHttpHandler(
   options: ServerFirstHttpHandlerOptions
 ): ServerFirstHttpHandler {
+  const rateLimiter = options.rateLimiter ?? createAuthRateLimiter()
+
   return async (request, response) => {
     const pathname = parseRequestPathname(request.url)
     if (!pathname) {
       return false
     }
-
     if (options.clusterControlPlane && isClusterHttpPath(pathname)) {
-      await options.store.ready()
-      await options.clusterControlPlane.store.ready()
+      await Promise.all([options.store.ready(), options.clusterControlPlane.store.ready()])
+      if (!enforceCsrf(request, response, options.store)) {
+        return true
+      }
       return handleClusterHttpRequest(request, response, {
         controlPlane: options.clusterControlPlane,
         authStore: options.store
       })
     }
-
     if (!isServerFirstApiPath(pathname)) {
       return false
     }
-
     try {
       await options.store.ready()
-      await dispatchServerFirstApi(pathname, request, response, options)
+      await dispatchServerFirstApi(pathname, request, response, options, rateLimiter)
     } catch (error) {
       console.error('[server-first] HTTP API request failed:', error)
       sendJson(response, 500, { error: 'internal_error', message: 'Internal server error.' })
@@ -89,14 +90,18 @@ async function dispatchServerFirstApi(
   pathname: string,
   request: IncomingMessage,
   response: ServerResponse,
-  options: ServerFirstHttpHandlerOptions
+  options: ServerFirstHttpHandlerOptions,
+  rateLimiter: SlidingWindowRateLimiter
 ): Promise<void> {
   const { store } = options
   const method = (request.method ?? 'GET').toUpperCase()
+  const trustEnv = store.getTrustProxyEnv()
+  if (!enforceCsrf(request, response, store)) {
+    return
+  }
 
   if (pathname === '/api/health') {
-    if (method !== 'GET' && method !== 'HEAD') {
-      sendMethodNotAllowed(response, 'GET, HEAD')
+    if (!requireMethod(method, 'GET, HEAD', response)) {
       return
     }
     sendJson(
@@ -114,8 +119,7 @@ async function dispatchServerFirstApi(
   }
 
   if (pathname === '/api/server-auth/status') {
-    if (method !== 'GET' && method !== 'HEAD') {
-      sendMethodNotAllowed(response, 'GET, HEAD')
+    if (!requireMethod(method, 'GET, HEAD', response)) {
       return
     }
     const identity = store.authenticate(extractSessionTokens(request))
@@ -135,68 +139,27 @@ async function dispatchServerFirstApi(
     return
   }
 
-  if (pathname === '/api/server-auth/setup' || pathname === '/api/server-auth/login') {
-    if (method !== 'POST') {
-      sendMethodNotAllowed(response, 'POST')
-      return
-    }
-    const bodyResult = await readJsonObjectBody(request)
-    if (!bodyResult.ok) {
-      if (bodyResult.statusCode === 413) {
-        response.setHeader('Connection', 'close')
-      }
-      sendJson(response, bodyResult.statusCode, {
-        error: bodyResult.error,
-        message: bodyResult.message
-      })
-      return
-    }
-    const isSetup = pathname === '/api/server-auth/setup'
-    const result = isSetup
-      ? await store.setupAdmin({
-          username: bodyResult.body.username,
-          password: bodyResult.body.password
-        })
-      : await store.login({
-          username: bodyResult.body.username,
-          password: bodyResult.body.password
-        })
-    if (!result.ok) {
-      const statusCode =
-        result.code === 'already_initialized'
-          ? 409
-          : result.code === 'invalid_credentials'
-            ? 401
-            : 400
-      sendJson(response, statusCode, { error: result.code, message: result.message })
-      return
-    }
-    response.setHeader('Set-Cookie', buildSessionCookie(result.token, isSecureRequest(request)))
-    sendJson(response, isSetup ? 201 : 200, {
-      initialized: true,
-      authenticated: true,
-      devAutoAuth: false,
-      username: result.username,
-      token: result.token,
-      serverName: store.getServerName()
-    })
+  if (
+    pathname === '/api/server-auth/setup' ||
+    pathname === '/api/server-auth/login' ||
+    pathname === '/api/server-auth/password'
+  ) {
+    await handleAuthCredentialMutation(pathname, method, request, response, store, rateLimiter)
     return
   }
 
   if (pathname === '/api/server-auth/logout') {
-    if (method !== 'POST') {
-      sendMethodNotAllowed(response, 'POST')
+    if (!requireMethod(method, 'POST', response)) {
       return
     }
     await store.revokeSessions(extractSessionTokens(request))
-    response.setHeader('Set-Cookie', buildClearSessionCookie(isSecureRequest(request)))
+    response.setHeader('Set-Cookie', buildClearSessionCookie(isSecureRequest(request, trustEnv)))
     sendJson(response, 200, { ok: true })
     return
   }
 
   if (pathname === '/api/server-auth/bootstrap') {
-    if (method !== 'POST') {
-      sendMethodNotAllowed(response, 'POST')
+    if (!requireMethod(method, 'POST', response)) {
       return
     }
     const identity = store.authenticate(extractSessionTokens(request))
@@ -204,8 +167,7 @@ async function dispatchServerFirstApi(
       sendJson(response, 401, { error: 'unauthorized', message: 'Authentication required.' })
       return
     }
-
-    const derivedEndpoint = deriveServerFirstWsEndpoint(request, store.getPublicUrl())
+    const derivedEndpoint = deriveServerFirstWsEndpoint(request, store.getPublicUrl(), trustEnv)
     const reach: RuntimePairingReach = isLoopbackEndpoint(derivedEndpoint)
       ? 'this-computer'
       : 'network'
@@ -228,6 +190,128 @@ async function dispatchServerFirstApi(
   }
 
   sendJson(response, 404, { error: 'not_found', message: 'Not found.' })
+}
+
+async function handleAuthCredentialMutation(
+  pathname: '/api/server-auth/setup' | '/api/server-auth/login' | '/api/server-auth/password',
+  method: string,
+  request: IncomingMessage,
+  response: ServerResponse,
+  store: ServerAuthStore,
+  rateLimiter: SlidingWindowRateLimiter
+): Promise<void> {
+  if (!requireMethod(method, 'POST', response)) {
+    return
+  }
+  const trustEnv = store.getTrustProxyEnv()
+  const tokens = pathname === '/api/server-auth/password' ? extractSessionTokens(request) : []
+  if (pathname === '/api/server-auth/password' && !store.authenticate(tokens)) {
+    sendJson(response, 401, { error: 'unauthorized', message: 'Authentication required.' })
+    return
+  }
+
+  const rateKey = `auth:${resolveClientIp(request, trustEnv)}`
+  const limit = rateLimiter.consume(rateKey)
+  if (!limit.allowed) {
+    response.setHeader('Retry-After', String(limit.retryAfterSeconds))
+    sendJson(response, 429, {
+      error: 'rate_limited',
+      message: 'Too many requests. Please try again later.',
+      retryAfterSeconds: limit.retryAfterSeconds
+    })
+    return
+  }
+
+  const bodyResult = await readJsonObjectBody(request)
+  if (!bodyResult.ok) {
+    if (bodyResult.statusCode === 413) {
+      response.setHeader('Connection', 'close')
+    }
+    sendJson(response, bodyResult.statusCode, {
+      error: bodyResult.error,
+      message: bodyResult.message
+    })
+    return
+  }
+
+  const { body } = bodyResult
+  const result =
+    pathname === '/api/server-auth/setup'
+      ? await store.setupAdmin({ username: body.username, password: body.password })
+      : pathname === '/api/server-auth/login'
+        ? await store.login({ username: body.username, password: body.password })
+        : await store.changePassword({
+            currentPassword: body.currentPassword,
+            newPassword: body.newPassword,
+            activeTokens: tokens
+          })
+
+  if (!result.ok) {
+    if (result.code === 'invalid_credentials') {
+      rateLimiter.recordFailure(rateKey)
+    }
+    sendJson(response, authErrorStatus(result.code), {
+      error: result.code,
+      message: result.message
+    })
+    return
+  }
+
+  rateLimiter.recordSuccess(rateKey)
+  response.setHeader(
+    'Set-Cookie',
+    buildSessionCookie(result.token, isSecureRequest(request, trustEnv))
+  )
+  if (pathname === '/api/server-auth/password' && 'revokedSessions' in result) {
+    sendJson(response, 200, {
+      ok: true,
+      authenticated: true,
+      username: result.username,
+      token: result.token,
+      revokedSessions: result.revokedSessions,
+      serverName: store.getServerName()
+    })
+    return
+  }
+  sendJson(response, pathname === '/api/server-auth/setup' ? 201 : 200, {
+    initialized: true,
+    authenticated: true,
+    devAutoAuth: false,
+    username: result.username,
+    token: result.token,
+    serverName: store.getServerName()
+  })
+}
+
+function authErrorStatus(code: ServerAuthErrorCode): number {
+  if (code === 'already_initialized') {
+    return 409
+  }
+  return code === 'invalid_credentials' ? 401 : 400
+}
+
+function enforceCsrf(
+  request: IncomingMessage,
+  response: ServerResponse,
+  store: ServerAuthStore
+): boolean {
+  const csrf = validateCookieMutationCsrf(request, {
+    publicUrl: store.getPublicUrl(),
+    env: store.getTrustProxyEnv()
+  })
+  if (!csrf.ok) {
+    sendJson(response, csrf.statusCode, { error: csrf.error, message: csrf.message })
+    return false
+  }
+  return true
+}
+
+function requireMethod(method: string, allow: string, response: ServerResponse): boolean {
+  if (allow.split(', ').includes(method)) {
+    return true
+  }
+  sendMethodNotAllowed(response, allow)
+  return false
 }
 
 function isServerFirstApiPath(pathname: string): boolean {

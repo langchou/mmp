@@ -1,17 +1,14 @@
 import path from 'node:path'
 import { hashSessionToken, timingSafeHexEqual } from '../server-auth-crypto'
-import { ClusterJobStore } from './cluster-job-store'
+import { ClusterJobStore, type ClusterJobStatusPatch } from './cluster-job-store'
 import {
   applyNodeConfigPatch,
   buildMasterNodeSummary,
   buildWorkerNodeSummary,
   CLUSTER_STATE_FILENAME,
   createDefaultClusterState,
-  deriveProjectNameFromGitUrl,
-  isValidGitUrl,
   loadPersistedClusterState,
   mergeLoadedClusterState,
-  sanitizeClusterLabels,
   savePersistedClusterState,
   upsertPersistedProject,
   type PersistedClusterState,
@@ -28,7 +25,6 @@ import {
   MASTER_BUILTIN_NODE_ID,
   type ClusterJobPayload,
   type ClusterJobRecord,
-  type ClusterJobStatus,
   type ClusterJoinTokenSummary,
   type ClusterNodeStatus,
   type ClusterNodeSummary,
@@ -37,7 +33,11 @@ import {
   type ClusterRuntimeBridgeMode
 } from './cluster-types'
 
-export { deriveProjectNameFromGitUrl, isValidGitUrl, sanitizeClusterLabels }
+export {
+  deriveProjectNameFromGitUrl,
+  isValidGitUrl,
+  sanitizeClusterLabels
+} from './cluster-store-persistence'
 export type { RedeemJoinTokenResult }
 
 type LiveStatePatch = {
@@ -47,14 +47,8 @@ type LiveStatePatch = {
   runtimeBridge?: ClusterRuntimeBridgeMode
 }
 
-type JobStatusPatch = {
-  status?: ClusterJobStatus
-  exitCode?: number | null
-  error?: string | null
-  result?: Record<string, unknown> | null
-}
-
 export class ClusterStore {
+  readonly userDataPath: string
   private readonly filePath: string
   private readonly now: () => number
   private readonly jobStore: ClusterJobStore
@@ -68,9 +62,10 @@ export class ClusterStore {
   private mutatedBeforeLoad = false
 
   constructor(options: { userDataPath: string; masterName?: string; now?: () => number }) {
+    this.userDataPath = options.userDataPath
     this.filePath = path.join(options.userDataPath, CLUSTER_STATE_FILENAME)
     this.now = options.now ?? (() => Date.now())
-    this.jobStore = new ClusterJobStore(this.now)
+    this.jobStore = new ClusterJobStore(this.now, options.userDataPath)
     this.state = createDefaultClusterState(options.masterName, this.now())
     this.liveStatus.set(MASTER_BUILTIN_NODE_ID, 'online')
     this.liveRuntimeBridge.set(MASTER_BUILTIN_NODE_ID, 'builtin')
@@ -83,7 +78,11 @@ export class ClusterStore {
 
   async flush(): Promise<void> {
     await this.readyPromise
-    await this.writeChain
+    await Promise.all([this.writeChain, this.jobStore.flush()])
+  }
+
+  flushJobs(): Promise<void> {
+    return this.jobStore.flush()
   }
 
   getStateFilePath(): string {
@@ -168,10 +167,10 @@ export class ClusterStore {
   }
 
   removeWorkerNode(nodeId: string): boolean {
-    if (nodeId === MASTER_BUILTIN_NODE_ID) {
-      return false
-    }
-    const index = this.state.workers.findIndex((worker) => worker.id === nodeId)
+    const index =
+      nodeId === MASTER_BUILTIN_NODE_ID
+        ? -1
+        : this.state.workers.findIndex((worker) => worker.id === nodeId)
     if (index === -1) {
       return false
     }
@@ -184,10 +183,9 @@ export class ClusterStore {
     return true
   }
 
-  createJoinToken(options: Parameters<typeof createPersistedJoinToken>[2]): {
-    token: string
-    summary: ClusterJoinTokenSummary
-  } {
+  createJoinToken(
+    options: Parameters<typeof createPersistedJoinToken>[2]
+  ): ReturnType<typeof createPersistedJoinToken> {
     const created = createPersistedJoinToken(this.state, this.now(), options)
     this.save()
     return created
@@ -224,10 +222,8 @@ export class ClusterStore {
   }
 
   authenticateWorker(workerId: string, workerToken: string): ClusterNodeSummary | null {
-    if (!workerId || !workerToken) {
-      return null
-    }
-    const worker = this.state.workers.find((item) => item.id === workerId)
+    const worker =
+      workerId && workerToken ? this.state.workers.find((item) => item.id === workerId) : null
     if (!worker || !timingSafeHexEqual(worker.tokenHash, hashSessionToken(workerToken.trim()))) {
       return null
     }
@@ -244,7 +240,7 @@ export class ClusterStore {
 
   upsertProject(
     input: Parameters<typeof upsertPersistedProject>[2]
-  ): { ok: true; project: ClusterProjectRecord } | { ok: false; message: string } {
+  ): ReturnType<typeof upsertPersistedProject> {
     const result = upsertPersistedProject(this.state, this.now(), input)
     if (result.ok) {
       this.save()
@@ -266,7 +262,7 @@ export class ClusterStore {
     return this.jobStore.create(nodeId, nodeName, payload)
   }
 
-  updateJobStatus(jobId: string, patch: JobStatusPatch): ClusterJobRecord | null {
+  updateJobStatus(jobId: string, patch: ClusterJobStatusPatch): ClusterJobRecord | null {
     return this.jobStore.updateStatus(jobId, patch)
   }
 
@@ -291,7 +287,10 @@ export class ClusterStore {
   }
 
   private async hydrateFromDisk(masterName: string | undefined): Promise<void> {
-    const loaded = await loadPersistedClusterState(this.filePath, masterName, this.now())
+    const [loaded] = await Promise.all([
+      loadPersistedClusterState(this.filePath, masterName, this.now()),
+      this.jobStore.ready()
+    ])
     if (loaded) {
       if (!this.mutatedBeforeLoad) {
         this.state = loaded

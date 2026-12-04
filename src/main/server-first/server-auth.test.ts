@@ -1,6 +1,7 @@
 import '../runtime/rpc/dispatch/testing/unused-default-rpc-methods.test-fixture'
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { request as httpRequest } from 'node:http'
+import { IncomingMessage, request as httpRequest } from 'node:http'
+import { Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -11,6 +12,12 @@ import { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { WebSocketTransport } from '../runtime/rpc/transports/websocket/ws-transport'
 import { resolveServeConfig } from '../../../deploy/server-first/mmp-serve-config.mjs'
 import { createServerFirstHttpHandler } from './server-auth-http-handler'
+import { SlidingWindowRateLimiter } from './server-auth-rate-limiter'
+import {
+  deriveServerFirstWsEndpoint,
+  isSecureRequest,
+  resolveClientIp
+} from './server-auth-request'
 import {
   SERVER_AUTH_SESSION_COOKIE,
   SERVER_AUTH_SESSION_TTL_MS,
@@ -571,6 +578,251 @@ describe('Server-First HTTP API, static root serving, and live runtime bootstrap
     } finally {
       await transport.stop()
       await plainTransport.stop()
+    }
+  })
+
+  it('enforces MMP_TRUST_PROXY gating on X-Forwarded-* headers and bounds SlidingWindowRateLimiter memory', () => {
+    const mockReq = (remoteAddress: string, headers: Record<string, string>): IncomingMessage => {
+      const socket = new Socket()
+      Object.defineProperty(socket, 'remoteAddress', { value: remoteAddress })
+      const req = new IncomingMessage(socket)
+      req.headers = headers
+      return req
+    }
+    const spoofedHeaders = {
+      host: 'internal.local:7620',
+      'x-forwarded-host': 'evil.attacker.example',
+      'x-forwarded-proto': 'https',
+      'x-forwarded-for': '1.2.3.4, 198.51.100.7'
+    }
+
+    // Default loopback trust ignores forwarded headers from non-loopback peers
+    const publicReq = mockReq('203.0.113.42', spoofedHeaders)
+    expect(deriveServerFirstWsEndpoint(publicReq, null, {})).toBe('ws://internal.local:7620')
+    expect(isSecureRequest(publicReq, {})).toBe(false)
+    expect(resolveClientIp(publicReq, {})).toBe('203.0.113.42')
+
+    // Loopback proxy (e.g. Caddy on 127.0.0.1) is trusted by default; picks rightmost untrusted XFF
+    const loopbackReq = mockReq('::ffff:127.0.0.1', spoofedHeaders)
+    expect(deriveServerFirstWsEndpoint(loopbackReq, null, {})).toBe('wss://evil.attacker.example')
+    expect(isSecureRequest(loopbackReq, {})).toBe(true)
+    expect(resolveClientIp(loopbackReq, {})).toBe('198.51.100.7')
+
+    // Explicit MMP_TRUST_PROXY=none disables proxy trust even on loopback
+    expect(deriveServerFirstWsEndpoint(loopbackReq, null, { MMP_TRUST_PROXY: 'none' })).toBe(
+      'ws://internal.local:7620'
+    )
+    expect(isSecureRequest(loopbackReq, { MMP_TRUST_PROXY: 'none' })).toBe(false)
+    expect(resolveClientIp(loopbackReq, { MMP_TRUST_PROXY: 'none' })).toBe('127.0.0.1')
+
+    // CIDR trust matches only listed subnets
+    const cidrEnv = { MMP_TRUST_PROXY: '10.0.0.0/8' }
+    expect(deriveServerFirstWsEndpoint(mockReq('10.2.3.4', spoofedHeaders), null, cidrEnv)).toBe(
+      'wss://evil.attacker.example'
+    )
+    expect(deriveServerFirstWsEndpoint(mockReq('192.168.1.9', spoofedHeaders), null, cidrEnv)).toBe(
+      'ws://internal.local:7620'
+    )
+
+    // Bounded capacity eviction caps tracked IP count at maxEntries
+    const limiter = new SlidingWindowRateLimiter({
+      windowMs: 60_000,
+      maxRequests: 5,
+      maxEntries: 16
+    })
+    for (let i = 0; i < 40; i += 1) {
+      expect(limiter.consume(`ip-${i}`).allowed).toBe(true)
+    }
+    expect(limiter.getTrackedKeyCount()).toBeLessThanOrEqual(16)
+  })
+
+  it('enforces login rate limiting (429 + Retry-After), cookie CSRF guards (403/415), and online password rotation revoking sibling sessions', async () => {
+    const userDataPath = makeTempDir('mmp-server-auth-hardening-')
+    const store = new ServerAuthStore({
+      userDataPath,
+      env: { MMP_TRUST_PROXY: 'none', MMP_ADMIN_PASSWORD: 'initial-password-123' }
+    })
+    const rateLimiter = new SlidingWindowRateLimiter({
+      windowMs: 60_000,
+      maxRequests: 15,
+      maxConsecutiveFailures: 3
+    })
+    const transport = new WebSocketTransport({
+      host: '127.0.0.1',
+      port: 0,
+      apiRequestHandler: createServerFirstHttpHandler({
+        store,
+        rateLimiter,
+        getRuntimeId: () => 'rt-hardened',
+        mintPairingOffer: ({ address }) => ({
+          available: true,
+          pairingUrl: 'orca://pair?code=hardened',
+          endpoint: address ?? 'ws://127.0.0.1:7620'
+        })
+      })
+    })
+    await transport.start()
+
+    try {
+      const port = transport.resolvedPort
+      const loginJson = (password: string) =>
+        sendHttp({
+          port,
+          method: 'POST',
+          path: '/api/server-auth/login',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'admin', password })
+        })
+
+      // Two independent sessions (A & B)
+      const loginA = await loginJson('initial-password-123')
+      const loginB = await loginJson('initial-password-123')
+      expect(loginA.statusCode).toBe(200)
+      expect(loginB.statusCode).toBe(200)
+      const cookieA = extractCookiePair(loginA.headers['set-cookie'])
+      const cookieB = extractCookiePair(loginB.headers['set-cookie'])
+      const tokenA = String(loginA.json().token)
+
+      // Untrusted X-Forwarded-Host ignored when MMP_TRUST_PROXY=none
+      const unproxiedBoot = await sendHttp({
+        port,
+        method: 'POST',
+        path: '/api/server-auth/bootstrap',
+        headers: {
+          Cookie: cookieA,
+          'X-Forwarded-Proto': 'https',
+          'X-Forwarded-Host': 'spoofed.evil.example'
+        }
+      })
+      expect(unproxiedBoot.statusCode).toBe(200)
+      expect(unproxiedBoot.json().endpoint).toBe(`ws://127.0.0.1:${port}`)
+
+      // Cookie CSRF: cross-site Origin -> 403, Sec-Fetch-Site: cross-site -> 403, non-JSON -> 415
+      const crossOrigin = await sendHttp({
+        port,
+        method: 'POST',
+        path: '/api/server-auth/bootstrap',
+        headers: { Cookie: cookieA, Origin: 'https://evil.example' }
+      })
+      expect(crossOrigin.statusCode).toBe(403)
+      expect(crossOrigin.json().error).toBe('csrf_origin_mismatch')
+
+      const crossSiteFetch = await sendHttp({
+        port,
+        method: 'POST',
+        path: '/api/server-auth/logout',
+        headers: { Cookie: cookieA, 'Sec-Fetch-Site': 'cross-site' }
+      })
+      expect(crossSiteFetch.statusCode).toBe(403)
+
+      const wrongContentType = await sendHttp({
+        port,
+        method: 'POST',
+        path: '/api/server-auth/password',
+        headers: {
+          Cookie: cookieA,
+          Origin: `http://127.0.0.1:${port}`,
+          'Content-Type': 'text/plain'
+        },
+        body: JSON.stringify({
+          currentPassword: 'initial-password-123',
+          newPassword: 'rotated-password-456'
+        })
+      })
+      expect(wrongContentType.statusCode).toBe(415)
+
+      // Same-origin cookie & Bearer auth with cross-site Origin are permitted
+      const sameOrigin = await sendHttp({
+        port,
+        method: 'POST',
+        path: '/api/server-auth/bootstrap',
+        headers: { Cookie: cookieA, Origin: `http://127.0.0.1:${port}` }
+      })
+      expect(sameOrigin.statusCode).toBe(200)
+
+      const bearerCrossOrigin = await sendHttp({
+        port,
+        method: 'POST',
+        path: '/api/server-auth/bootstrap',
+        headers: { Authorization: `Bearer ${tokenA}`, Origin: 'https://evil.example' }
+      })
+      expect(bearerCrossOrigin.statusCode).toBe(200)
+
+      // Online password rotation rejects wrong current password, then rotates & revokes Session B
+      const badRotate = await sendHttp({
+        port,
+        method: 'POST',
+        path: '/api/server-auth/password',
+        headers: {
+          Cookie: cookieA,
+          Origin: `http://127.0.0.1:${port}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          currentPassword: 'wrong-password',
+          newPassword: 'rotated-password-456'
+        })
+      })
+      expect(badRotate.statusCode).toBe(401)
+
+      const rotated = await sendHttp({
+        port,
+        method: 'POST',
+        path: '/api/server-auth/password',
+        headers: {
+          Cookie: cookieA,
+          Origin: `http://127.0.0.1:${port}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          currentPassword: 'initial-password-123',
+          newPassword: 'rotated-password-456'
+        })
+      })
+      expect(rotated.statusCode).toBe(200)
+      expect(rotated.json()).toMatchObject({ ok: true, username: 'admin', revokedSessions: 1 })
+      const refreshedCookieA = extractCookiePair(rotated.headers['set-cookie'])
+
+      // Sibling Session B is immediately invalidated while caller Session A remains valid
+      const checkB = await sendHttp({
+        port,
+        method: 'POST',
+        path: '/api/server-auth/bootstrap',
+        headers: { Cookie: cookieB }
+      })
+      expect(checkB.statusCode).toBe(401)
+
+      const checkA = await sendHttp({
+        port,
+        method: 'POST',
+        path: '/api/server-auth/bootstrap',
+        headers: { Cookie: refreshedCookieA }
+      })
+      expect(checkA.statusCode).toBe(200)
+
+      // New password persists on disk (0600) and old password no longer works
+      if (process.platform !== 'win32') {
+        expect(statSync(store.getFilePath()).mode & 0o777).toBe(0o600)
+      }
+      const reloaded = new ServerAuthStore({ userDataPath, env: {} })
+      await reloaded.ready()
+      expect(
+        (await reloaded.login({ username: 'admin', password: 'initial-password-123' })).ok
+      ).toBe(false)
+      expect(
+        (await reloaded.login({ username: 'admin', password: 'rotated-password-456' })).ok
+      ).toBe(true)
+
+      // Burst wrong logins trigger 429 + Retry-After before scrypt
+      for (let i = 0; i < 3; i += 1) {
+        expect((await loginJson('bad-guess')).statusCode).toBe(401)
+      }
+      const rateLimited = await loginJson('rotated-password-456')
+      expect(rateLimited.statusCode).toBe(429)
+      expect(rateLimited.json().error).toBe('rate_limited')
+      expect(Number(rateLimited.headers['retry-after'])).toBeGreaterThanOrEqual(1)
+    } finally {
+      await transport.stop()
     }
   })
 })

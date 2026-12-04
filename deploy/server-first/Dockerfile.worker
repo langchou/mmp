@@ -13,16 +13,66 @@ RUN apt-get update \
     openssh-client \
     python3 \
   && rm -rf /var/lib/apt/lists/* \
-  && mkdir -p /app /data \
+  && mkdir -p /app/worker-seed /data \
   && chown -R node:node /app /data
 
 WORKDIR /app
 
-COPY --chown=node:node deploy/server-first/worker/mmp-worker.mjs /app/mmp-worker.mjs
-COPY --chown=node:node deploy/server-first/worker/mmp-worker-jobs.mjs /app/mmp-worker-jobs.mjs
+# Immutable seed copies live under /app/worker-seed; at boot they are copied to /data/agent
+# on first start or when the image version is newer, preserving worker-self-update across
+# container recreates and enabling --read-only rootfs.
+COPY --chown=node:node deploy/server-first/worker/mmp-worker.mjs /app/worker-seed/mmp-worker.mjs
+COPY --chown=node:node deploy/server-first/worker/mmp-worker-jobs.mjs /app/worker-seed/mmp-worker-jobs.mjs
 COPY --chown=node:node LICENSE /app/LICENSE
 
+RUN printf '%s\n' \
+  'import fs from "node:fs"' \
+  'import path from "node:path"' \
+  'const seedDir = process.env.MMP_WORKER_SEED_DIR || "/app/worker-seed"' \
+  'const dataDir = process.env.MMP_WORKER_DATA_DIR || "/data"' \
+  'const agentDir = path.join(dataDir, "agent")' \
+  'const files = [{ name: "mmp-worker.mjs", mode: 0o755 }, { name: "mmp-worker-jobs.mjs", mode: 0o644 }]' \
+  'const readVersion = (p) => { try { return fs.readFileSync(p, "utf8").match(/const WORKER_AGENT_VERSION = [\x27"]([^\x27"]+)[\x27"]/)?.[1] || "0.0.0" } catch { return null } }' \
+  'const parseVer = (v) => String(v || "0.0.0").replace(/^v/i, "").split("-")[0].split(".").map((n) => Number.parseInt(n, 10) || 0)' \
+  'const cmpVer = (a, b) => { const pa = parseVer(a), pb = parseVer(b); for (let i = 0; i < Math.max(pa.length, pb.length, 3); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d } return 0 }' \
+  'const atomicCopy = (src, dst, mode) => { const tmp = `${dst}.tmp.${process.pid}`; fs.writeFileSync(tmp, fs.readFileSync(src), { mode }); fs.chmodSync(tmp, mode); fs.renameSync(tmp, dst) }' \
+  'fs.mkdirSync(agentDir, { recursive: true })' \
+  'const seedVer = readVersion(path.join(seedDir, "mmp-worker.mjs")) || "0.0.0"' \
+  'const curVer = readVersion(path.join(agentDir, "mmp-worker.mjs"))' \
+  'const missing = !curVer || !fs.existsSync(path.join(agentDir, "mmp-worker-jobs.mjs"))' \
+  'if (missing || cmpVer(seedVer, curVer) > 0) {' \
+  '  for (const f of files) atomicCopy(path.join(seedDir, f.name), path.join(agentDir, f.name), f.mode)' \
+  '  console.log(`[mmp-worker] Seeded ${agentDir} with image bundle v${seedVer} (previous=${curVer || "none"}).`)' \
+  '} else {' \
+  '  console.log(`[mmp-worker] Preserving persisted worker bundle v${curVer} in ${agentDir} (image=v${seedVer}).`)' \
+  '}' \
+  > /app/seed-agent.mjs \
+  && printf '%s\n' \
+  '#!/usr/bin/env sh' \
+  'set -eu' \
+  'AGENT_DIR="${MMP_WORKER_DATA_DIR:-/data}/agent"' \
+  'node /app/seed-agent.mjs' \
+  'CHILD_PID=""' \
+  'STOPPING=0' \
+  'handle_stop() { STOPPING=1; if [ -n "$CHILD_PID" ]; then kill -TERM "$CHILD_PID" 2>/dev/null || true; fi; }' \
+  'trap handle_stop INT TERM' \
+  'while true; do' \
+  '  node "$AGENT_DIR/mmp-worker.mjs" "$@" &' \
+  '  CHILD_PID=$!' \
+  '  CODE=0' \
+  '  wait "$CHILD_PID" || CODE=$?' \
+  '  if [ "$STOPPING" -eq 1 ]; then wait "$CHILD_PID" 2>/dev/null || true; exit 0; fi' \
+  '  CHILD_PID=""' \
+  '  if [ "$CODE" -eq 75 ]; then echo "[mmp-worker] Self-update complete; restarting probe..."; sleep 1; continue; fi' \
+  '  exit "$CODE"' \
+  'done' \
+  > /app/entrypoint.sh \
+  && chmod 644 /app/seed-agent.mjs \
+  && chmod 755 /app/entrypoint.sh \
+  && chown node:node /app/seed-agent.mjs /app/entrypoint.sh
+
 ENV NODE_ENV=production \
+    MMP_WORKER_SEED_DIR=/app/worker-seed \
     MMP_WORKER_DATA_DIR=/data \
     MMP_WORKER_LABELS=docker,linux
 
@@ -30,5 +80,5 @@ VOLUME ["/data"]
 
 USER node
 
-# Restart cleanly when the probe exits with code 75 after a verified self-update.
-CMD ["sh", "-c", "while true; do node /app/mmp-worker.mjs; code=$?; if [ \"$code\" -eq 75 ]; then sleep 1; continue; fi; exit \"$code\"; done"]
+# Seed persistent /data/agent and restart cleanly when the probe exits 75 after a verified self-update.
+CMD ["/app/entrypoint.sh"]

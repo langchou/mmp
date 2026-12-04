@@ -22,6 +22,111 @@ VOLUME_NAME="mmp_master_data"
 CONFIG_DIR="/opt/mmp-master"
 CORDON_MASTER="0"
 
+reject_newlines() {
+  local label="$1"
+  local value="$2"
+  if [[ "$value" == *$'\n'* || "$value" == *$'\r'* ]]; then
+    echo "[mmp-master] Invalid ${label}: newline characters are not allowed." >&2
+    exit 1
+  fi
+}
+
+json_escape_fallback() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\t'/\\t}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\n'/\\n}"
+  printf '"%s"' "$s"
+}
+
+build_auth_json_payload() {
+  local user="$1"
+  local pass="$2"
+  if command -v jq >/dev/null 2>&1; then
+    _JSON_USER="$user" _JSON_PASS="$pass" jq -nc '{username: env._JSON_USER, password: env._JSON_PASS}'
+  elif command -v node >/dev/null 2>&1; then
+    _JSON_USER="$user" _JSON_PASS="$pass" node -e \
+      'process.stdout.write(JSON.stringify({username:process.env._JSON_USER,password:process.env._JSON_PASS}))'
+  elif command -v python3 >/dev/null 2>&1; then
+    _JSON_USER="$user" _JSON_PASS="$pass" python3 -c \
+      'import json,os,sys; sys.stdout.write(json.dumps({"username":os.environ["_JSON_USER"],"password":os.environ["_JSON_PASS"]}))'
+  else
+    printf '{"username":%s,"password":%s}' \
+      "$(json_escape_fallback "$user")" \
+      "$(json_escape_fallback "$pass")"
+  fi
+}
+
+build_join_token_json_payload() {
+  local label="$1"
+  local ttl_seconds="$2"
+  if command -v jq >/dev/null 2>&1; then
+    _JSON_LABEL="$label" _JSON_TTL="$ttl_seconds" jq -nc \
+      '{label: env._JSON_LABEL, ttlSeconds: (env._JSON_TTL | tonumber), singleUse: false}'
+  elif command -v node >/dev/null 2>&1; then
+    _JSON_LABEL="$label" _JSON_TTL="$ttl_seconds" node -e \
+      'process.stdout.write(JSON.stringify({label:process.env._JSON_LABEL,ttlSeconds:Number(process.env._JSON_TTL),singleUse:false}))'
+  elif command -v python3 >/dev/null 2>&1; then
+    _JSON_LABEL="$label" _JSON_TTL="$ttl_seconds" python3 -c \
+      'import json,os,sys; sys.stdout.write(json.dumps({"label":os.environ["_JSON_LABEL"],"ttlSeconds":int(os.environ["_JSON_TTL"]),"singleUse":False}))'
+  else
+    printf '{"label":%s,"ttlSeconds":%s,"singleUse":false}' \
+      "$(json_escape_fallback "$label")" \
+      "$ttl_seconds"
+  fi
+}
+
+json_extract_field() {
+  local field="$1"
+  if command -v jq >/dev/null 2>&1; then
+    case "$field" in
+      initialized) jq -r 'if .initialized == true then "true" else "false" end' 2>/dev/null || true ;;
+      curlCommand) jq -r '.commands.curlCommand // .curlCommand // empty' 2>/dev/null || true ;;
+    esac
+  elif command -v node >/dev/null 2>&1; then
+    _JSON_FIELD="$field" node -e '
+      const fs = require("node:fs");
+      try {
+        const d = JSON.parse(fs.readFileSync(0, "utf8"));
+        const f = process.env._JSON_FIELD;
+        if (f === "initialized") process.stdout.write(d.initialized === true ? "true" : "false");
+        else if (f === "curlCommand") process.stdout.write(String(d?.commands?.curlCommand ?? d?.curlCommand ?? ""));
+      } catch {}
+    '
+  elif command -v python3 >/dev/null 2>&1; then
+    _JSON_FIELD="$field" python3 -c '
+import json, os, sys
+try:
+    d = json.load(sys.stdin)
+    f = os.environ["_JSON_FIELD"]
+    if f == "initialized":
+        sys.stdout.write("true" if d.get("initialized") is True else "false")
+    elif f == "curlCommand":
+        val = (d.get("commands") or {}).get("curlCommand") or d.get("curlCommand") or ""
+        sys.stdout.write(str(val))
+except Exception:
+    pass
+'
+  else
+    local raw
+    raw="$(cat)"
+    case "$field" in
+      initialized)
+        if printf '%s' "$raw" | grep -q '"initialized"[[:space:]]*:[[:space:]]*true'; then
+          printf 'true'
+        else
+          printf 'false'
+        fi
+        ;;
+      curlCommand)
+        printf '%s' "$raw" | sed -n 's/.*"curlCommand":"\([^"]*\)".*/\1/p'
+        ;;
+    esac
+  fi
+}
+
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --image) IMAGE="$2"; shift 2 ;;
@@ -43,6 +148,11 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+reject_newlines "--server-name" "$SERVER_NAME"
+reject_newlines "--user" "$ADMIN_USER"
+reject_newlines "--password" "$ADMIN_PASSWORD"
+reject_newlines "--public-url" "$PUBLIC_URL"
+
 if ! command -v docker >/dev/null 2>&1; then
   echo "[mmp-master] Docker is required. Install Docker first: curl -fsSL https://get.docker.com | sh" >&2
   exit 1
@@ -51,11 +161,18 @@ fi
 mkdir -p "$CONFIG_DIR"
 ENV_FILE="$CONFIG_DIR/master.env"
 
-if [ -z "$ADMIN_PASSWORD" ] && [ -f "$ENV_FILE" ]; then
+PASSWORD_SOURCE="generated"
+if [ -n "$ADMIN_PASSWORD" ]; then
+  PASSWORD_SOURCE="cli"
+elif [ -f "$ENV_FILE" ]; then
   ADMIN_PASSWORD="$(grep -E '^MMP_ADMIN_PASSWORD=' "$ENV_FILE" | head -n 1 | cut -d= -f2- || true)"
+  if [ -n "$ADMIN_PASSWORD" ]; then
+    PASSWORD_SOURCE="env-file"
+  fi
 fi
 if [ -z "$ADMIN_PASSWORD" ]; then
   ADMIN_PASSWORD="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-20)"
+  PASSWORD_SOURCE="generated"
 fi
 
 if [ -z "$PUBLIC_URL" ]; then
@@ -121,23 +238,49 @@ if [ "$HEALTHY" != "1" ]; then
   exit 1
 fi
 
-LOGIN_JSON="$(curl -fsS -c "$CONFIG_DIR/.cookie.tmp" -H 'Content-Type: application/json' \
-  -d "{\"username\":\"${ADMIN_USER}\",\"password\":\"${ADMIN_PASSWORD}\"}" \
-  "http://127.0.0.1:${PORT}/api/server-auth/login" || true)"
+COOKIE_JAR="$(mktemp "$CONFIG_DIR/.cookie.XXXXXX")"
+RESP_TMP="$(mktemp "$CONFIG_DIR/.resp.XXXXXX")"
+chmod 600 "$COOKIE_JAR" "$RESP_TMP"
+trap 'rm -f "$COOKIE_JAR" "$RESP_TMP"' EXIT
 
-if [ "$CORDON_MASTER" = "1" ] && [ -f "$CONFIG_DIR/.cookie.tmp" ]; then
-  curl -fsS -b "$CONFIG_DIR/.cookie.tmp" -X PATCH -H 'Content-Type: application/json' \
+STATUS_JSON="$(curl -fsS "http://127.0.0.1:${PORT}/api/server-auth/status" 2>/dev/null || true)"
+AUTH_INITIALIZED="$(printf '%s' "$STATUS_JSON" | json_extract_field initialized)"
+AUTH_ENDPOINT="http://127.0.0.1:${PORT}/api/server-auth/login"
+if [ "$AUTH_INITIALIZED" != "true" ]; then
+  AUTH_ENDPOINT="http://127.0.0.1:${PORT}/api/server-auth/setup"
+fi
+
+AUTH_HTTP_CODE="$(
+  build_auth_json_payload "$ADMIN_USER" "$ADMIN_PASSWORD" | \
+    curl -sS -o "$RESP_TMP" -w '%{http_code}' -c "$COOKIE_JAR" \
+      -H 'Content-Type: application/json' \
+      --data-binary @- \
+      "$AUTH_ENDPOINT" || echo "000"
+)"
+
+AUTH_OK="0"
+EXISTING_ADMIN_MISMATCH="0"
+if [ "$AUTH_HTTP_CODE" = "200" ] || [ "$AUTH_HTTP_CODE" = "201" ]; then
+  AUTH_OK="1"
+elif [ "$AUTH_HTTP_CODE" = "401" ] && [ "$AUTH_INITIALIZED" = "true" ]; then
+  EXISTING_ADMIN_MISMATCH="1"
+fi
+
+if [ "$CORDON_MASTER" = "1" ] && [ "$AUTH_OK" = "1" ]; then
+  curl -fsS -b "$COOKIE_JAR" -X PATCH -H 'Content-Type: application/json' \
     -d '{"cordoned":true}' "http://127.0.0.1:${PORT}/api/cluster/nodes/master-local" >/dev/null 2>&1 || true
 fi
 
 JOIN_CMD=""
-if [ -f "$CONFIG_DIR/.cookie.tmp" ]; then
-  TOKEN_RESP="$(curl -fsS -b "$CONFIG_DIR/.cookie.tmp" -X POST -H 'Content-Type: application/json' \
-    -d '{"label":"initial-worker","ttlSeconds":86400,"singleUse":false}' \
-    "http://127.0.0.1:${PORT}/api/cluster/join-tokens" 2>/dev/null || true)"
-  rm -f "$CONFIG_DIR/.cookie.tmp"
+if [ "$AUTH_OK" = "1" ]; then
+  TOKEN_RESP="$(
+    build_join_token_json_payload "initial-worker" "86400" | \
+      curl -fsS -b "$COOKIE_JAR" -X POST -H 'Content-Type: application/json' \
+        --data-binary @- \
+        "http://127.0.0.1:${PORT}/api/cluster/join-tokens" 2>/dev/null || true
+  )"
   if [ -n "$TOKEN_RESP" ]; then
-    JOIN_CMD="$(printf '%s' "$TOKEN_RESP" | sed -n 's/.*"curlCommand":"\([^"]*\)".*/\1/p')"
+    JOIN_CMD="$(printf '%s' "$TOKEN_RESP" | json_extract_field curlCommand)"
   fi
 fi
 
@@ -145,9 +288,22 @@ echo ""
 echo "============================================================"
 echo " MMP Master is live!"
 echo "   Web UI:      ${PUBLIC_URL}"
-echo "   Username:    ${ADMIN_USER}"
-echo "   Password:    ${ADMIN_PASSWORD}"
-echo "   Config file: ${ENV_FILE} (chmod 600)"
+if [ "$EXISTING_ADMIN_MISMATCH" = "1" ]; then
+  echo "   Auth state:  Existing admin account already initialized in volume ${VOLUME_NAME} (/data/server-auth.json)"
+  echo "   Notice:      MMP_ADMIN_PASSWORD in ${ENV_FILE} (${PASSWORD_SOURCE}) does NOT overwrite an existing admin."
+  echo "                Sign in with your previously configured admin credentials, or re-run with"
+  echo "                --user <existing-user> --password <existing-password> to mint a worker join command."
+  if [ "$CORDON_MASTER" = "1" ]; then
+    echo "   Warning:     --cordon was skipped because existing /data admin credentials did not match ${ENV_FILE}."
+  fi
+elif [ "$AUTH_OK" = "1" ]; then
+  echo "   Username:    ${ADMIN_USER}"
+  echo "   Password:    ${ADMIN_PASSWORD}"
+  echo "   Config file: ${ENV_FILE} (chmod 600)"
+else
+  echo "   Config file: ${ENV_FILE} (chmod 600)"
+  echo "   Warning:     Automatic admin sign-in returned HTTP ${AUTH_HTTP_CODE}; check container logs or sign in via Web UI."
+fi
 if [ -n "$JOIN_CMD" ]; then
   echo ""
   echo " One-line Worker Join Command (valid 24h):"

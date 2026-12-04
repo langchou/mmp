@@ -1,16 +1,45 @@
 import { randomUUID } from 'node:crypto'
+import {
+  ClusterJobPersistence,
+  MAX_JOB_LOG_LINE_LENGTH,
+  MAX_JOB_LOG_LINES,
+  MAX_STORED_JOBS
+} from './cluster-job-persistence'
 import type { ClusterJobPayload, ClusterJobRecord, ClusterJobStatus } from './cluster-types'
 
-const MAX_STORED_JOBS = 120
-const MAX_JOB_LOG_LINES = 250
+export type ClusterJobStatusPatch = {
+  status?: ClusterJobStatus
+  exitCode?: number | null
+  error?: string | null
+  result?: Record<string, unknown> | null
+}
 
 export class ClusterJobStore {
   private readonly jobs: ClusterJobRecord[] = []
   private readonly listeners = new Set<(job: ClusterJobRecord) => void>()
   private readonly now: () => number
+  private readonly persistence: ClusterJobPersistence | null
+  private readonly readyPromise: Promise<void>
+  private hydrated: boolean
+  private dirtyBeforeHydrate = false
+  private readonly dirtyLogsBeforeHydrate = new Set<string>()
 
-  constructor(now: () => number) {
+  constructor(now: () => number, userDataPath?: string) {
     this.now = now
+    this.persistence = userDataPath
+      ? new ClusterJobPersistence({ userDataPath, now: this.now })
+      : null
+    this.hydrated = !this.persistence
+    this.readyPromise = this.persistence ? this.hydrateFromDisk() : Promise.resolve()
+  }
+
+  ready(): Promise<void> {
+    return this.readyPromise
+  }
+
+  async flush(): Promise<void> {
+    await this.readyPromise
+    await this.persistence?.flush()
   }
 
   create(nodeId: string, nodeName: string, payload: ClusterJobPayload): ClusterJobRecord {
@@ -30,22 +59,16 @@ export class ClusterJobStore {
       logs: []
     }
     this.jobs.unshift(job)
-    if (this.jobs.length > MAX_STORED_JOBS) {
-      this.jobs.length = MAX_STORED_JOBS
-    }
+    const evictedIds =
+      this.jobs.length > MAX_STORED_JOBS
+        ? this.jobs.splice(MAX_STORED_JOBS).map((item) => item.id)
+        : []
+    this.persistIndex(evictedIds)
     this.emit(job)
     return this.clone(job)
   }
 
-  updateStatus(
-    jobId: string,
-    patch: {
-      status?: ClusterJobStatus
-      exitCode?: number | null
-      error?: string | null
-      result?: Record<string, unknown> | null
-    }
-  ): ClusterJobRecord | null {
+  updateStatus(jobId: string, patch: ClusterJobStatusPatch): ClusterJobRecord | null {
     const job = this.jobs.find((item) => item.id === jobId)
     if (!job) {
       return null
@@ -68,6 +91,10 @@ export class ClusterJobStore {
     if (patch.result !== undefined) {
       job.result = patch.result
     }
+    this.persistIndex()
+    if ((job.status === 'succeeded' || job.status === 'failed') && job.logs.length > 0) {
+      this.persistLog(job.id, job.logs, true)
+    }
     this.emit(job)
     return this.clone(job)
   }
@@ -78,12 +105,16 @@ export class ClusterJobStore {
       return
     }
     const lines = chunk.split(/\r?\n/).filter((line) => line.length > 0)
+    if (lines.length === 0) {
+      return
+    }
     for (const line of lines) {
-      job.logs.push(line.slice(0, 1024))
+      job.logs.push(line.slice(0, MAX_JOB_LOG_LINE_LENGTH))
     }
     if (job.logs.length > MAX_JOB_LOG_LINES) {
       job.logs.splice(0, job.logs.length - MAX_JOB_LOG_LINES)
     }
+    this.persistLog(job.id, job.logs, false)
     this.emit(job)
   }
 
@@ -97,12 +128,18 @@ export class ClusterJobStore {
       job.finishedAt = this.now()
       job.exitCode = null
       job.error = reason
-      job.logs.push(`[cluster] ${reason}`.slice(0, 1024))
+      job.logs.push(`[cluster] ${reason}`.slice(0, MAX_JOB_LOG_LINE_LENGTH))
       if (job.logs.length > MAX_JOB_LOG_LINES) {
         job.logs.splice(0, job.logs.length - MAX_JOB_LOG_LINES)
       }
       this.emit(job)
       failed.push(this.clone(job))
+    }
+    if (failed.length > 0) {
+      this.persistIndex()
+      for (const job of failed) {
+        this.persistLog(job.id, job.logs, true)
+      }
     }
     return failed
   }
@@ -123,6 +160,69 @@ export class ClusterJobStore {
     return () => {
       this.listeners.delete(listener)
     }
+  }
+
+  private async hydrateFromDisk(): Promise<void> {
+    if (!this.persistence) {
+      return
+    }
+    const { jobs: loadedJobs } = await this.persistence.loadJobs()
+    const existingIds = new Set(this.jobs.map((job) => job.id))
+    for (const loaded of loadedJobs) {
+      if (!existingIds.has(loaded.id)) {
+        this.jobs.push(loaded)
+      }
+    }
+    const evictedIds =
+      this.jobs.length > MAX_STORED_JOBS
+        ? this.jobs.splice(MAX_STORED_JOBS).map((item) => item.id)
+        : []
+    this.hydrated = true
+    if (this.dirtyBeforeHydrate || evictedIds.length > 0) {
+      this.persistence.scheduleIndexWrite(this.jobs)
+      for (const jobId of this.dirtyLogsBeforeHydrate) {
+        const job = this.jobs.find((item) => item.id === jobId)
+        if (job && job.logs.length > 0) {
+          this.persistence.scheduleLogWrite(job.id, job.logs, false)
+        }
+      }
+      this.dirtyLogsBeforeHydrate.clear()
+      if (evictedIds.length > 0) {
+        this.persistence.scheduleEvictionGc(
+          evictedIds,
+          this.jobs.map((job) => job.id)
+        )
+      }
+    }
+  }
+
+  private persistIndex(evictedIds: readonly string[] = []): void {
+    if (!this.persistence) {
+      return
+    }
+    if (!this.hydrated) {
+      this.dirtyBeforeHydrate = true
+      return
+    }
+    this.persistence.scheduleIndexWrite(this.jobs)
+    if (evictedIds.length > 0) {
+      this.persistence.scheduleEvictionGc(
+        evictedIds,
+        this.jobs.map((job) => job.id)
+      )
+    }
+  }
+
+  private persistLog(jobId: string, lines: readonly string[], immediate: boolean): void {
+    if (!this.persistence) {
+      return
+    }
+    if (!this.hydrated) {
+      this.dirtyBeforeHydrate = true
+      this.dirtyLogsBeforeHydrate.add(jobId)
+      return
+    }
+    this.persistence.scheduleLogWrite(jobId, lines, immediate)
   }
 
   private emit(job: ClusterJobRecord): void {
