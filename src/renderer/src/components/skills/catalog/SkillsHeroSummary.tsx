@@ -41,7 +41,11 @@ export function SkillsHeroSummary({
               <span className="font-medium text-foreground/90">
                 {t('auto.components.skills.SkillsPage.f43ad6edf3', 'Skills')}
               </span>
-              <span className="tabular-nums">{scannedSourceCount} sources scanned</span>
+              <span className="tabular-nums">
+                {t('mmp.skills.hero.sourcesScanned', '{{count}} sources scanned', {
+                  count: scannedSourceCount
+                })}
+              </span>
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <div className="flex items-baseline gap-2">
@@ -69,19 +73,25 @@ export function SkillsHeroSummary({
 
           <div className="grid grid-cols-3 gap-5 pt-0.5">
             <div className="min-w-0">
-              <div className="truncate text-2xs text-muted-foreground">Home</div>
+              <div className="truncate text-2xs text-muted-foreground">
+                {t('mmp.skills.hero.home', 'Home')}
+              </div>
               <div className="mt-0.5 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {sourceCounts.home}
               </div>
             </div>
             <div className="min-w-0">
-              <div className="truncate text-2xs text-muted-foreground">Project</div>
+              <div className="truncate text-2xs text-muted-foreground">
+                {t('mmp.skills.hero.project', 'Project')}
+              </div>
               <div className="mt-0.5 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {sourceCounts.repo}
               </div>
             </div>
             <div className="min-w-0">
-              <div className="truncate text-2xs text-muted-foreground">Bundled · Plugin</div>
+              <div className="truncate text-2xs text-muted-foreground">
+                {t('mmp.skills.hero.bundledAndPlugin', 'Bundled · Plugin')}
+              </div>
               <div className="mt-0.5 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {sourceCounts.bundled + sourceCounts.plugin}
               </div>
@@ -92,9 +102,11 @@ export function SkillsHeroSummary({
         <div className="mmp-bento-card flex flex-col justify-between gap-3.5 rounded-2xl border border-border bg-card p-4 lg:col-span-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-2xs text-muted-foreground">Skill Registry</div>
+              <div className="text-2xs text-muted-foreground">
+                {t('mmp.skills.hero.registry', 'Skill Registry')}
+              </div>
               <div className="mt-0.5 truncate text-base font-semibold tracking-tight text-foreground">
-                {hostLabel ?? 'Local Runtime'}
+                {hostLabel ?? t('mmp.skills.hero.localRuntime', 'Local Runtime')}
               </div>
             </div>
             <span className="inline-flex size-2.5 shrink-0 rounded-full border-2 border-status-success bg-status-success-background" />
@@ -109,7 +121,10 @@ export function SkillsHeroSummary({
                 {t('auto.components.skills.SkillsPage.sharedLinks', 'Shared links')}
               </div>
               <div className="mt-0.5 text-sm font-semibold tracking-tight text-foreground tabular-nums">
-                {sharedLinkCount} links · {scannedSourceCount} roots
+                {t('mmp.skills.hero.linksAndRoots', '{{links}} links · {{roots}} roots', {
+                  links: sharedLinkCount,
+                  roots: scannedSourceCount
+                })}
               </div>
             </div>
           </div>

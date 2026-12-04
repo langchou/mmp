@@ -25,6 +25,7 @@ import {
 import { initWebDeviceKeySupport } from './runtime/security/web-device-key-support'
 import { WebPairingSecurityNotice } from './pairing/WebPairingSecurityNotice'
 import { I18nProvider } from '../i18n/I18nProvider'
+import { ensureWebClientDefaultLanguage } from '../i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { installOsFileDropCancellationGuard } from '../lib/files/drop/os-file-drop-cancellation-guard'
 import { installBodyOverlayAttributes } from '../lib/overlay-interaction/body-overlay-attributes'
@@ -43,14 +44,18 @@ import {
   clearServerBootstrapSessionSync,
   installMmpServerAuthHandle,
   markServerBootstrapSyncedForSession,
-  shouldBootstrapServerRuntime
+  shouldBootstrapServerRuntime,
+  subscribeMmpServerSessionExpired
 } from './server-first/server-bootstrap'
+import { resetSharedClusterOverview } from './server-first/cluster-client'
+import { useClusterWorkerRuntimeSync } from './server-first/cluster-worker-runtime-sync'
 import { ServerAuthGate } from './server-first/ServerAuthGate'
 import { ServerBootstrapError } from './server-first/ServerBootstrapError'
 
 // Mark browser client before root mounts so root `/` serving is recognized as web mode immediately.
 ;(window as unknown as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__ = true
 
+const DEFAULT_SERVER_NAME = 'MMP Server'
 const disposeOsFileDropGuard = installOsFileDropCancellationGuard()
 import.meta.hot?.dispose(disposeOsFileDropGuard)
 const disposeBodyOverlayAttributes = installBodyOverlayAttributes()
@@ -71,10 +76,27 @@ type WebRootPhase =
     }
   | { kind: 'ready'; runtimeEpoch: number }
 
+function manualConnectPhase(
+  serverAuthStatus: ServerAuthStatus | null,
+  initialPairingInput: string | null = null,
+  confirmReplacingSavedServer = false
+): WebRootPhase {
+  return {
+    kind: 'manual-connect',
+    initialPairingInput,
+    confirmReplacingSavedServer,
+    serverAuthStatus
+  }
+}
+
+function unauthenticatedStatusFrom(status: ServerAuthStatus): ServerAuthStatus {
+  return { ...status, authenticated: false, username: undefined }
+}
+
 function WebRoot(): React.JSX.Element {
+  const t = useTranslate()
   const initialPairingInput = useMemo(() => readPairingInputFromLocation(window.location), [])
-  // Why: current runtime links carry scope metadata. Runtime-scope offers keep
-  // the instant save path; mobile/legacy-unknown offers must be shown/probed.
+  // Why: runtime-scope links keep the instant save path; mobile/unknown links must be probed.
   const startupDecision = useMemo(() => {
     const decision = decideWebPairingStartup({
       initialPairingInput,
@@ -100,7 +122,7 @@ function WebRoot(): React.JSX.Element {
     if (startupDecision.kind === 'auto-save-runtime-offer') {
       saveStoredWebRuntimeEnvironment(
         createStoredWebRuntimeEnvironment({
-          name: 'MMP Server',
+          name: DEFAULT_SERVER_NAME,
           offer: startupDecision.offer,
           previousEnvironment: readStoredWebRuntimeEnvironment()
         })
@@ -112,15 +134,16 @@ function WebRoot(): React.JSX.Element {
       startupDecision.kind === 'confirm-replace-saved-server' ||
       (startupDecision.kind === 'show-connect' && startupDecision.initialPairingInput !== null)
     ) {
-      return {
-        kind: 'manual-connect',
-        initialPairingInput: startupDecision.initialPairingInput,
-        confirmReplacingSavedServer: startupDecision.kind === 'confirm-replace-saved-server',
-        serverAuthStatus: null
-      }
+      return manualConnectPhase(
+        null,
+        startupDecision.initialPairingInput,
+        startupDecision.kind === 'confirm-replace-saved-server'
+      )
     }
     return { kind: 'probing' }
   })
+
+  useClusterWorkerRuntimeSync(phase.kind === 'ready')
 
   const enterReadyState = useCallback((): void => {
     installWebPreloadApi()
@@ -136,13 +159,14 @@ function WebRoot(): React.JSX.Element {
       options?: { force?: boolean; signal?: AbortSignal }
     ): Promise<void> => {
       const storedEnvironment = readStoredWebRuntimeEnvironment()
-      const needsBootstrap = shouldBootstrapServerRuntime({
-        storedEnvironment,
-        location: window.location,
-        username: status.username,
-        force: options?.force
-      })
-      if (!needsBootstrap) {
+      if (
+        !shouldBootstrapServerRuntime({
+          storedEnvironment,
+          location: window.location,
+          username: status.username,
+          force: options?.force
+        })
+      ) {
         enterReadyState()
         return
       }
@@ -163,13 +187,10 @@ function WebRoot(): React.JSX.Element {
         }
         if (error instanceof ServerAuthClientError && error.status === 401) {
           clearServerBootstrapSessionSync()
-          const expiredStatus: ServerAuthStatus = {
-            ...status,
-            authenticated: false,
-            username: undefined
-          }
-          setServerAuthStatus(expiredStatus)
-          setPhase({ kind: 'auth-gate', status: expiredStatus })
+          resetSharedClusterOverview()
+          const expired = unauthenticatedStatusFrom(status)
+          setServerAuthStatus(expired)
+          setPhase({ kind: 'auth-gate', status: expired })
           return
         }
         setPhase({
@@ -178,11 +199,14 @@ function WebRoot(): React.JSX.Element {
           message:
             error instanceof Error && error.message.trim()
               ? error.message.trim()
-              : '运行时自动引导失败，请重试。'
+              : t(
+                  'mmp.web.bootstrap.failedFallback',
+                  'Automatic runtime bootstrap failed. Please try again.'
+                )
         })
       }
     },
-    [enterReadyState]
+    [enterReadyState, t]
   )
 
   const probeServerAuth = useCallback(
@@ -196,12 +220,7 @@ function WebRoot(): React.JSX.Element {
         if (readStoredWebRuntimeEnvironment()) {
           enterReadyState()
         } else {
-          setPhase({
-            kind: 'manual-connect',
-            initialPairingInput: null,
-            confirmReplacingSavedServer: false,
-            serverAuthStatus: null
-          })
+          setPhase(manualConnectPhase(null))
         }
         return
       }
@@ -236,25 +255,23 @@ function WebRoot(): React.JSX.Element {
   const handleLogout = useCallback(async (): Promise<void> => {
     await logoutServer().catch(() => undefined)
     clearServerBootstrapSessionSync()
+    resetSharedClusterOverview()
     removeActiveRuntimeEnvironment()
     const refreshedStatus = await getServerAuthStatus()
     if (refreshedStatus?.enabled) {
-      const unauthenticatedStatus: ServerAuthStatus = {
-        ...refreshedStatus,
-        authenticated: false,
-        username: undefined
+      // Never fabricate an unauthenticated password gate when MMP_DEV_AUTO_AUTH=1 is active.
+      if (refreshedStatus.devAutoAuth) {
+        setServerAuthStatus(refreshedStatus)
+        setPhase(manualConnectPhase(refreshedStatus))
+        return
       }
-      setServerAuthStatus(unauthenticatedStatus)
-      setPhase({ kind: 'auth-gate', status: unauthenticatedStatus })
+      const expired = unauthenticatedStatusFrom(refreshedStatus)
+      setServerAuthStatus(expired)
+      setPhase({ kind: 'auth-gate', status: expired })
       return
     }
     setServerAuthStatus(null)
-    setPhase({
-      kind: 'manual-connect',
-      initialPairingInput: null,
-      confirmReplacingSavedServer: false,
-      serverAuthStatus: null
-    })
+    setPhase(manualConnectPhase(null))
   }, [])
 
   const handleRebootstrap = useCallback(async (): Promise<void> => {
@@ -262,6 +279,22 @@ function WebRoot(): React.JSX.Element {
     closeActiveRuntimeClients()
     await probeServerAuth({ forceBootstrap: true })
   }, [probeServerAuth])
+
+  const handleSessionExpired = useEffectEvent(() => {
+    if (!serverAuthStatus?.enabled || phase.kind === 'auth-gate') {
+      return
+    }
+    clearServerBootstrapSessionSync()
+    resetSharedClusterOverview()
+    closeActiveRuntimeClients()
+    if (serverAuthStatus.devAutoAuth) {
+      void probeServerAuth({ forceBootstrap: true })
+      return
+    }
+    const expired = unauthenticatedStatusFrom(serverAuthStatus)
+    setServerAuthStatus(expired)
+    setPhase({ kind: 'auth-gate', status: expired })
+  })
 
   const startInitialProbe = useEffectEvent((signal: AbortSignal) => {
     void probeServerAuth({ signal })
@@ -273,10 +306,10 @@ function WebRoot(): React.JSX.Element {
     }
     const controller = new AbortController()
     startInitialProbe(controller.signal)
-    return () => {
-      controller.abort()
-    }
+    return () => controller.abort()
   }, [hasExplicitPairingOffer])
+
+  useEffect(() => subscribeMmpServerSessionExpired(handleSessionExpired), [])
 
   useEffect(() => {
     installMmpServerAuthHandle({
@@ -284,63 +317,47 @@ function WebRoot(): React.JSX.Element {
       logout: handleLogout,
       rebootstrap: handleRebootstrap
     })
-    return () => {
-      clearMmpServerAuthHandle()
-    }
+    return () => clearMmpServerAuthHandle()
   }, [handleLogout, handleRebootstrap, serverAuthStatus])
 
   if (phase.kind === 'probing') {
     return <div className="min-h-dvh bg-background" />
   }
-
   if (phase.kind === 'bootstrapping') {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background px-4 text-foreground">
         <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
-          <span>正在连接 {phase.status.serverName || 'MMP Server'}…</span>
+          <span>
+            {t('mmp.web.bootstrap.connecting', 'Connecting to {{serverName}}…', {
+              serverName: phase.status.serverName || DEFAULT_SERVER_NAME
+            })}
+          </span>
         </div>
       </div>
     )
   }
-
   if (phase.kind === 'auth-gate') {
     return (
       <ServerAuthGate
         status={phase.status}
         onAuthenticated={handleAuthenticated}
-        onUseManualPairing={() =>
-          setPhase({
-            kind: 'manual-connect',
-            initialPairingInput: null,
-            confirmReplacingSavedServer: false,
-            serverAuthStatus: phase.status
-          })
-        }
+        onUseManualPairing={() => setPhase(manualConnectPhase(phase.status))}
         onStatusReload={() => probeServerAuth()}
       />
     )
   }
-
   if (phase.kind === 'bootstrap-error') {
     return (
       <ServerBootstrapError
         status={phase.status}
         message={phase.message}
         onRetry={() => void bootstrapForStatus(phase.status, { force: true })}
-        onUseManualPairing={() =>
-          setPhase({
-            kind: 'manual-connect',
-            initialPairingInput: null,
-            confirmReplacingSavedServer: false,
-            serverAuthStatus: phase.status
-          })
-        }
+        onUseManualPairing={() => setPhase(manualConnectPhase(phase.status))}
         onLogout={() => void handleLogout()}
       />
     )
   }
-
   if (phase.kind === 'manual-connect') {
     const authStatus = phase.serverAuthStatus ?? serverAuthStatus
     return (
@@ -382,15 +399,18 @@ function WebRootBoundary(): React.JSX.Element {
 }
 
 // Why await: where a new pairing may be stored depends on what this browser can keep secret.
-void initWebDeviceKeySupport()
-  .catch((error: unknown) => console.warn('[web] Device key probe failed', error))
-  .finally(() => {
-    ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-      <I18nProvider>
-        <WebRootBoundary />
-      </I18nProvider>
-    )
-  })
+void Promise.allSettled([
+  initWebDeviceKeySupport().catch((error: unknown) =>
+    console.warn('[web] Device key probe failed', error)
+  ),
+  ensureWebClientDefaultLanguage()
+]).finally(() => {
+  ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+    <I18nProvider>
+      <WebRootBoundary />
+    </I18nProvider>
+  )
+})
 
 // Prime WebGL here because web hosts terminals too; dynamic import keeps the App/pane-manager graph out of startup.
 void import('../lib/pane-manager/terminal-rendering/pane-webgl-renderer')

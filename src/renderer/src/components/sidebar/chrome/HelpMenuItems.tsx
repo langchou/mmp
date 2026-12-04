@@ -7,6 +7,7 @@ import { showOnboardingFromRenderer } from '../../onboarding/show-onboarding-eve
 import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
 import { useTranslate } from '@/i18n/use-translate'
 import { isServerFirstWebClient } from '@/web/server-first/cluster-client'
+import { getMmpServerAuthHandle } from '@/web/server-first/server-bootstrap'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
 
 /** Help's Milestones row (opens the setup guide). `badge` shows done/total as text (the rail's account menu). */
@@ -77,9 +78,7 @@ export function HelpMenuItems({
   }
 
   const handleLogout = (): void => {
-    const auth = (window as { __MMP_SERVER_AUTH__?: { logout?: () => Promise<void> } })
-      .__MMP_SERVER_AUTH__
-    void auth?.logout?.()
+    void getMmpServerAuthHandle()?.logout()
   }
 
   const innerSeparator = dividers === 'default' ? <DropdownMenuSeparator /> : null
@@ -93,7 +92,7 @@ export function HelpMenuItems({
       {serverFirstWeb ? (
         <DropdownMenuItem onSelect={openClusterPage}>
           <Server className="size-3.5" />
-          集群节点
+          {t('mmp.sidebar.helpMenu.clusterNodes', 'Cluster Nodes')}
         </DropdownMenuItem>
       ) : null}
       {innerSeparator}
@@ -110,12 +109,12 @@ export function HelpMenuItems({
       {serverFirstWeb ? (
         <DropdownMenuItem onSelect={handleLogout}>
           <LogOut className="size-3.5" />
-          退出登录
+          {t('mmp.sidebar.helpMenu.signOut', 'Sign Out')}
         </DropdownMenuItem>
       ) : (
         <DropdownMenuItem onSelect={onRestartOrca} disabled={isRestartingOrca}>
           <RotateCw className="size-3.5" />
-          重启 MMP
+          {t('mmp.sidebar.helpMenu.restartMmp', 'Restart MMP')}
         </DropdownMenuItem>
       )}
     </>

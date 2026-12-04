@@ -94,7 +94,7 @@ function ProjectViewTab({
   }
   const message = t(
     'projectViews.unsupported.layoutNotSupported',
-    "Orca doesn't support {{layout}} project views yet.",
+    "MMP doesn't support {{layout}} project views yet.",
     { layout: layoutLabel }
   )
   return (

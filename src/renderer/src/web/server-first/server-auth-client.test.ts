@@ -7,7 +7,22 @@ import {
   ServerAuthClientError,
   setupServerAdmin
 } from './server-auth-client'
-import { parseBootstrapOfferUrl, storedEnvironmentMatchesOrigin } from './server-bootstrap'
+import {
+  clearMmpServerAuthHandle,
+  installMmpServerAuthHandle,
+  isServerFirstActive,
+  parseBootstrapOfferUrl,
+  storedEnvironmentMatchesOrigin,
+  subscribeMmpServerAuth,
+  subscribeMmpServerSessionExpired
+} from './server-bootstrap'
+import {
+  ClusterClientError,
+  executeClusterSchedule,
+  fetchClusterOverview,
+  isServerFirstWebClient
+} from './cluster-client'
+import { loadRendererUiLanguage } from '@/i18n/i18n'
 import type { StoredWebRuntimeEnvironment } from '../pairing/web-runtime-environment'
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -270,5 +285,125 @@ describe('server-bootstrap helpers', () => {
     expect(
       storedEnvironmentMatchesOrigin(null, { protocol: 'http:', host: '127.0.0.1:7625' })
     ).toBe(false)
+  })
+
+  it('distinguishes Server-First active state from manual-paired Web sessions and notifies subscribers', () => {
+    const prevWeb = (globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__
+    const onAuthChange = vi.fn()
+    const unsubscribe = subscribeMmpServerAuth(onAuthChange)
+    try {
+      clearMmpServerAuthHandle()
+      Reflect.set(globalThis, '__ORCA_WEB_CLIENT__', true)
+      expect(isServerFirstActive()).toBe(false)
+      expect(isServerFirstWebClient()).toBe(false)
+
+      installMmpServerAuthHandle({
+        status: {
+          enabled: false,
+          initialized: false,
+          authenticated: false,
+          devAutoAuth: false
+        },
+        logout: async () => undefined,
+        rebootstrap: async () => undefined
+      })
+      expect(isServerFirstActive()).toBe(false)
+
+      installMmpServerAuthHandle({
+        status: {
+          enabled: true,
+          initialized: true,
+          authenticated: true,
+          devAutoAuth: false,
+          username: 'admin',
+          serverName: 'MMP Server'
+        },
+        logout: async () => undefined,
+        rebootstrap: async () => undefined
+      })
+      expect(isServerFirstActive()).toBe(true)
+      expect(isServerFirstWebClient()).toBe(true)
+      expect(onAuthChange).toHaveBeenCalledTimes(3)
+    } finally {
+      unsubscribe()
+      clearMmpServerAuthHandle()
+      if (prevWeb === undefined) {
+        Reflect.deleteProperty(globalThis, '__ORCA_WEB_CLIENT__')
+      } else {
+        Reflect.set(globalThis, '__ORCA_WEB_CLIENT__', prevWeb)
+      }
+    }
+  })
+
+  it('preserves structured job error on HTTP 500 and emits session-expired on HTTP 401', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const onExpired = vi.fn()
+    const unsubscribe = subscribeMmpServerSessionExpired(onExpired)
+    try {
+      fetchSpy.mockResolvedValueOnce(
+        jsonResponse(
+          {
+            ok: false,
+            error: 'workspace_hydrate_failed',
+            job: {
+              id: 'job-1',
+              nodeId: 'worker-1',
+              nodeName: 'Worker 1',
+              kind: 'workspace-hydrate',
+              payload: {},
+              status: 'failed',
+              createdAt: 1,
+              startedAt: 2,
+              finishedAt: 3,
+              exitCode: 128,
+              error: 'git clone failed: repository not found',
+              result: null,
+              logs: ['fatal: repository not found']
+            }
+          },
+          500
+        )
+      )
+
+      await expect(
+        executeClusterSchedule({ gitUrl: 'https://example.com/missing.git' })
+      ).rejects.toSatisfy(
+        (error: unknown) =>
+          error instanceof ClusterClientError &&
+          error.status === 500 &&
+          error.code === 'workspace_hydrate_failed' &&
+          error.message === 'git clone failed: repository not found' &&
+          error.job?.id === 'job-1'
+      )
+      expect(onExpired).not.toHaveBeenCalled()
+
+      fetchSpy.mockResolvedValueOnce(
+        jsonResponse({ error: 'unauthorized', message: 'Session expired.' }, 401)
+      )
+      await expect(fetchClusterOverview()).rejects.toMatchObject({
+        name: 'ClusterClientError',
+        status: 401,
+        code: 'unauthorized'
+      })
+      expect(onExpired).toHaveBeenCalledTimes(1)
+    } finally {
+      unsubscribe()
+      fetchSpy.mockRestore()
+    }
+  })
+
+  it('defaults Server-First Web language to zh when uiLanguage is system and honors explicit en', async () => {
+    const prevWeb = (globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__
+    try {
+      Reflect.set(globalThis, '__ORCA_WEB_CLIENT__', true)
+      await expect(loadRendererUiLanguage('system')).resolves.toBe('zh')
+      await expect(loadRendererUiLanguage('en')).resolves.toBe('en')
+    } finally {
+      if (prevWeb === undefined) {
+        Reflect.deleteProperty(globalThis, '__ORCA_WEB_CLIENT__')
+      } else {
+        Reflect.set(globalThis, '__ORCA_WEB_CLIENT__', prevWeb)
+      }
+    }
   })
 })

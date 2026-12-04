@@ -26,7 +26,11 @@ export function PluginsHeroSummary({
               {t('auto.components.pluginCatalog.PluginCatalogLayout.title', 'Plugins')}
             </span>
             <span className="tabular-nums">
-              {updateCount > 0 ? `${updateCount} updates available` : 'Up to date'}
+              {updateCount > 0
+                ? t('mmp.plugins.hero.updatesAvailable', '{{count}} updates available', {
+                    count: updateCount
+                  })
+                : t('mmp.plugins.hero.upToDate', 'Up to date')}
             </span>
           </div>
           <div className="flex items-baseline justify-between gap-3">
@@ -71,9 +75,11 @@ export function PluginsHeroSummary({
             </div>
           </div>
           <div className="min-w-0">
-            <div className="truncate text-2xs text-muted-foreground">Sandbox</div>
+            <div className="truncate text-2xs text-muted-foreground">
+              {t('mmp.plugins.hero.sandbox', 'Sandbox')}
+            </div>
             <div className="mt-0.5 text-lg font-semibold tracking-tight text-foreground">
-              Isolated
+              {t('mmp.plugins.hero.isolated', 'Isolated')}
             </div>
           </div>
         </div>
@@ -82,9 +88,11 @@ export function PluginsHeroSummary({
       <div className="mmp-bento-card flex flex-col justify-between gap-3.5 rounded-2xl border border-border bg-card p-4 lg:col-span-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-2xs text-muted-foreground">Plugin Marketplace</div>
+            <div className="text-2xs text-muted-foreground">
+              {t('mmp.plugins.hero.marketplace', 'Plugin Marketplace')}
+            </div>
             <div className="mt-0.5 truncate text-base font-semibold tracking-tight text-foreground">
-              Obsidian Extension Host
+              {t('mmp.plugins.hero.extensionHost', 'Obsidian Extension Host')}
             </div>
           </div>
           <span className="inline-flex size-2.5 shrink-0 rounded-full border-2 border-status-success bg-status-success-background" />
@@ -95,9 +103,14 @@ export function PluginsHeroSummary({
             <Blocks className="size-4" />
           </div>
           <div className="min-w-0 text-right">
-            <div className="text-2xs text-muted-foreground">Status</div>
+            <div className="text-2xs text-muted-foreground">
+              {t('mmp.plugins.hero.status', 'Status')}
+            </div>
             <div className="mt-0.5 text-sm font-semibold tracking-tight text-foreground tabular-nums">
-              {healthyCount}/{installedCount} healthy
+              {t('mmp.plugins.hero.healthyCount', '{{healthy}}/{{total}} healthy', {
+                healthy: healthyCount,
+                total: installedCount
+              })}
             </div>
           </div>
         </div>

@@ -56,7 +56,7 @@ export function StatsPaneTopBar({
   const copy = getUsageDashboardCopy(intlLocale)
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3">
+    <header className="flex w-full flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
       <div className="flex min-w-0 items-center gap-3">
         {!isSettingsView ? (
           <button
@@ -142,7 +142,7 @@ export function StatsProviderCapsuleBar({
       role="tablist"
       aria-label={t('auto.components.stats.StatsPane.c79f073d4c', 'Usage Analytics')}
       data-testid="usage-provider-select"
-      className="flex flex-wrap items-center justify-between gap-2.5"
+      className="flex w-full flex-wrap items-center justify-between gap-2.5"
     >
       <button
         type="button"

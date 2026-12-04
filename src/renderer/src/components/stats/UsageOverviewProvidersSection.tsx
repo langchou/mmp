@@ -186,7 +186,7 @@ export function UsageOverviewProvidersSection({
         </Badge>
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         {overview.providers.map((provider) => (
           <ProviderUsageRow
             key={provider.id}

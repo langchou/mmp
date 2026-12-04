@@ -1,14 +1,10 @@
 import type { EventProps } from '../../../../shared/telemetry/telemetry-event-classification'
-import { track } from './telemetry'
 
+// Zero-telemetry invariant: browser extension banner and store events are strict no-ops.
 export function trackBrowserExtensionsBannerAction(
-  action: EventProps<'browser_extensions_banner_action'>['action']
-): void {
-  track('browser_extensions_banner_action', { action })
-}
+  _action: EventProps<'browser_extensions_banner_action'>['action']
+): void {}
 
 export function trackBrowserExtensionsWebStoreOpened(
-  source: EventProps<'browser_extensions_web_store_opened'>['source']
-): void {
-  track('browser_extensions_web_store_opened', { source })
-}
+  _source: EventProps<'browser_extensions_web_store_opened'>['source']
+): void {}

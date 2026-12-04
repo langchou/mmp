@@ -1,15 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export const WEB_CLIENT_FILES_FILENAME = '.orca-web-client-files.json'
 
-/** Limits HTTP access when desktop and browser assets share one installed directory. */
-export function readBundledWebClientFiles(root: string): ReadonlySet<string> | undefined {
-  const manifestPath = join(root, WEB_CLIENT_FILES_FILENAME)
-  if (!existsSync(manifestPath)) {
-    return undefined
-  }
-  const files: unknown = JSON.parse(readFileSync(manifestPath, 'utf8'))
+function parseBundledWebClientFiles(raw: string): ReadonlySet<string> {
+  const files: unknown = JSON.parse(raw)
   if (
     !Array.isArray(files) ||
     !files.every(
@@ -26,4 +22,30 @@ export function readBundledWebClientFiles(root: string): ReadonlySet<string> | u
     throw new Error('Invalid bundled web client file manifest')
   }
   return new Set(files)
+}
+
+/** Limits HTTP access when desktop and browser assets share one installed directory. */
+export function readBundledWebClientFiles(root: string): ReadonlySet<string> | undefined {
+  const manifestPath = join(root, WEB_CLIENT_FILES_FILENAME)
+  if (!existsSync(manifestPath)) {
+    return undefined
+  }
+  return parseBundledWebClientFiles(readFileSync(manifestPath, 'utf8'))
+}
+
+/** Async manifest loader for HTTP listeners so event-loop startup never reads synchronously. */
+export async function readBundledWebClientFilesAsync(
+  root: string
+): Promise<ReadonlySet<string> | undefined> {
+  const manifestPath = join(root, WEB_CLIENT_FILES_FILENAME)
+  let raw: string
+  try {
+    raw = await readFile(manifestPath, 'utf8')
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+      return undefined
+    }
+    throw error
+  }
+  return parseBundledWebClientFiles(raw)
 }

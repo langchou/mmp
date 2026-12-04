@@ -15,7 +15,7 @@ export function ClaudeUsageLoadingState({
 }: ClaudeUsageLoadingStateProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="@container space-y-6">
+    <div className="@container w-full space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1 space-y-2">
           <h3 className="text-base font-semibold tracking-tight text-foreground">
@@ -32,7 +32,7 @@ export function ClaudeUsageLoadingState({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(15.5rem,0.85fr)]">
+      <div className="grid w-full gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,0.9fr)] lg:gap-8">
         <div className="space-y-4">
           <div className="h-3 w-28 animate-pulse rounded-full bg-muted/70" />
           <div className="h-10 w-32 animate-pulse rounded-lg bg-muted/70" />

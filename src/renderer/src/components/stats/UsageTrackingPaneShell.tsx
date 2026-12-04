@@ -77,7 +77,7 @@ type UsageTrackingPaneShellProps = {
 export function UsageTrackingPaneShell(props: UsageTrackingPaneShellProps): React.JSX.Element {
   if (!props.enabled) {
     return (
-      <div className="mmp-bento-card rounded-2xl border border-border bg-card p-5">
+      <div className="mmp-bento-card w-full rounded-2xl border border-border bg-card p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2">
             <h3 className="text-base font-semibold tracking-tight text-foreground">
@@ -107,7 +107,7 @@ export function UsageTrackingPaneShell(props: UsageTrackingPaneShellProps): Reac
   }
 
   return (
-    <div className="@container space-y-6">
+    <div className="@container w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

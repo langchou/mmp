@@ -189,6 +189,17 @@ export async function callRuntimeResult<TResult>(
   return unwrapRuntimeRpcResult(await callRuntimeEnvelope<TResult>(method, params, timeoutMs))
 }
 
+export async function callEnvironmentResult<TResult>(
+  selector: string,
+  method: string,
+  params?: unknown,
+  timeoutMs?: number
+): Promise<TResult> {
+  return unwrapRuntimeRpcResult(
+    await callEnvironmentEnvelope<TResult>(selector, method, params, timeoutMs)
+  )
+}
+
 export async function callRuntimeResultWithOwner<TResult>(
   method: string,
   params?: unknown,

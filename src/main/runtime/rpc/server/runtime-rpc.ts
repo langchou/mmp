@@ -16,6 +16,11 @@ import {
   createServerFirstStoreForRuntime,
   isServerFirstEnabled
 } from '../../../server-first/server-auth-http-handler'
+import {
+  createWorkerRuntimeBootstrapHttpHandler,
+  readWorkerRuntimeSecret,
+  WORKER_BOOTSTRAP_OFFER_TTL_MS
+} from '../../../server-first/worker-runtime-bootstrap-handler'
 
 export type RuntimeRpcClientActivity = {
   openConnections: number
@@ -49,23 +54,51 @@ export class OrcaRuntimeRpcServer extends RuntimeRpcMobilePairing {
 
   protected override createServerFirstApiHandler(): WebSocketHttpApiHandler | undefined {
     const services = this.ensureServerFirstServices()
-    if (!services) {
+    if (services) {
+      return createServerFirstHttpHandler({
+        store: services.authStore,
+        clusterControlPlane: services.clusterControlPlane,
+        getRuntimeId: () => this.runtime.getRuntimeId(),
+        mintPairingOffer: (args) => {
+          const offer = this.createPairingOffer({
+            address: args.address,
+            name: args.name,
+            scope: 'runtime',
+            reach: args.reach,
+            grants: [],
+            freshDevice: true,
+            offerTtlMs: WORKER_BOOTSTRAP_OFFER_TTL_MS
+          })
+          return offer.available
+            ? { available: true, pairingUrl: offer.pairingUrl, endpoint: offer.endpoint }
+            : { available: false, reason: offer.reason, guidance: offer.guidance }
+        }
+      })
+    }
+    const workerSecret = readWorkerRuntimeSecret()
+    if (!workerSecret) {
       return undefined
     }
-    return createServerFirstHttpHandler({
-      store: services.authStore,
-      clusterControlPlane: services.clusterControlPlane,
+    return createWorkerRuntimeBootstrapHttpHandler({
+      secret: workerSecret,
       getRuntimeId: () => this.runtime.getRuntimeId(),
       mintPairingOffer: (args) => {
         const offer = this.createPairingOffer({
           address: args.address,
           name: args.name,
           scope: 'runtime',
-          reach: args.reach,
-          grants: []
+          reach: 'this-computer',
+          grants: [],
+          freshDevice: true,
+          offerTtlMs: WORKER_BOOTSTRAP_OFFER_TTL_MS
         })
         return offer.available
-          ? { available: true, pairingUrl: offer.pairingUrl, endpoint: offer.endpoint }
+          ? {
+              available: true,
+              pairingUrl: offer.pairingUrl,
+              endpoint: offer.endpoint,
+              deviceId: offer.deviceId
+            }
           : { available: false, reason: offer.reason, guidance: offer.guidance }
       }
     })

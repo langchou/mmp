@@ -144,7 +144,10 @@ export default function Landing(): React.JSX.Element {
 
         <p className="max-w-md text-center text-xs leading-relaxed text-muted-foreground">
           {isClusterWebMode && !hasProjects
-            ? '第一步：通过一行命令或 Docker 接入远程主机，或直接创建集群自动调度工作区。'
+            ? t(
+                'mmp.landing.clusterFirstStep',
+                'Step 1: Join a remote host with one command or Docker, or create an auto-scheduled cluster workspace.'
+              )
             : hasProjects
               ? t(
                   'auto.components.Landing.9c00bd4adf',
@@ -162,7 +165,7 @@ export default function Landing(): React.JSX.Element {
                 onClick={() => setJoinNodeOpen(true)}
               >
                 <Server className="size-3.5" />
-                <span>接入远程主机</span>
+                <span>{t('mmp.landing.joinRemoteHost', 'Join Remote Host')}</span>
               </button>
               <button
                 type="button"
@@ -178,7 +181,7 @@ export default function Landing(): React.JSX.Element {
                 onClick={openClusterPage}
               >
                 <FolderPlus className="size-3.5" />
-                <span>管理集群节点</span>
+                <span>{t('mmp.landing.manageClusterNodes', 'Manage Cluster Nodes')}</span>
               </button>
             </>
           ) : (

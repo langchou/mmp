@@ -325,9 +325,7 @@
     },
     "recoverableError": {
       "rootTitle": "Orca hit a renderer error.",
-      "rootDescription": "The app shell could not finish rendering. Retry to remount it, or relaunch Orca if the error persists.",
-      "webTitle": "Orca web hit a renderer error.",
-      "webDescription": "Retry the web client or reconnect to the paired runtime."
+      "rootDescription": "The app shell could not finish rendering. Retry to remount it, or relaunch Orca if the error persists."
     }
   },
   "browser": {
@@ -887,7 +885,6 @@
         "launchStandard": "Open Orca normally from the Windows Start menu.",
         "launchAdministrator": "In the Windows Start menu, right-click Orca and choose Run as administrator. Approve the Windows prompt using your usual account.",
         "retainedTerminalPermissions": "If new terminals still use the previous permissions, open Manage Sessions and choose Restart daemon. This closes local terminals and their running commands.",
-        "administratorDocumentation": "Read the guide",
         "cancelAdministratorRestart": "Cancel",
         "closeAdministratorHelp": "Close",
         "restartingAdministrator": "Restarting…",
@@ -1619,8 +1616,8 @@
         "title": "Tabs"
       },
       "about": {
-        "title": "Orca Updates",
-        "version": "Orca {{version}}"
+        "title": "MMP Updates",
+        "version": "MMP {{version}}"
       },
       "inlineBlameTitle": "Inline git blame",
       "diffFileEncoding": "File encoding",
@@ -1662,12 +1659,7 @@
         "expiredBeforeOpening": "review file has expired; create a new one before opening",
         "previewNotOpened": "open the review file before sending",
         "previewOpenFailed": "could not open review file",
-        "deleteNotConfigured": "diagnostic upload endpoint is not configured for this build",
-        "createFailed": "Could not create review file",
-        "openFailed": "Could not open review file",
-        "sendFailed": "Could not send diagnostics",
-        "discardFailed": "Could not discard review file",
-        "deleteFailed": "Could not delete sent diagnostics"
+        "deleteNotConfigured": "diagnostic upload endpoint is not configured for this build"
       }
     },
     "repository": {
@@ -2435,9 +2427,6 @@
       }
     },
     "about": {
-      "star": {
-        "starred": "Starred"
-      },
       "servers": {
         "readyCount": "{{value0}} ready",
         "updateAll": "Update all",
@@ -2490,7 +2479,6 @@
         "updateFailed": "Update failed",
         "checkFailed": "Check failed",
         "failed": "Failed",
-        "notes": "Notes",
         "hideDetails": "Hide details",
         "showDetails": "Show details",
         "hide": "Hide",
@@ -2744,9 +2732,6 @@
         "27393856e4": "orca://pair?code=...",
         "7a566540de": "Pairing URL or code",
         "cb4d287238": "Server name",
-        "3affe7de3a": "Paste a pairing URL from an Orca server that this browser can reach.",
-        "e3bcd082ac": "Connect to Orca",
-        "mobileScopeRejected": "This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.",
         "replaceSavedServer": "This link connects to a different server than \"{{name}}\" ({{endpoint}}). Connect only if you trust the endpoint below.",
         "keepSavedServer": "Keep saved server"
       },
@@ -3821,8 +3806,6 @@
         "3618579df6": "Privacy & Telemetry",
         "65ec7d1968": "macOS privacy access for terminal-launched developer tools.",
         "d91ae31fbd": "macOS Permissions",
-        "95a1886d94": "Control terminals and agents from your phone.",
-        "1cd25673df": "Mobile",
         "31e57d1c70": "Use existing machines over SSH for files, terminals, Git, and workspaces.",
         "94a5afe910": "SSH Hosts",
         "40d80bad8a": "Beta",
@@ -3855,11 +3838,11 @@
         "2cd4ea75da": "Workspace defaults, app setup, and maintenance.",
         "13241992bd": "General",
         "724c440e72": "getting started",
-        "0505d0df29": "get started with Orca",
+        "0505d0df29": "get started with MMP",
         "ea0b1bc7b8": "setup guide",
         "17005c73d4": "Open the onboarding checklist for setup and milestone steps.",
         "ded9e9032f": "Onboarding checklist",
-        "5f32ac08f3": "Finish the onboarding checklist for core Orca workflows.",
+        "5f32ac08f3": "Finish the onboarding checklist for core MMP workflows.",
         "8ac3de82f5": "Local speech-to-text dictation with on-device models.",
         "6a50cdcd7c": "Voice",
         "0059bd17f3": "Enable agents to control any app on your computer.",
@@ -3888,8 +3871,6 @@
         "tasksDescription": "Connect providers, install the Linear skill, and choose what appears in Tasks.",
         "artifactsTitle": "Artifacts",
         "artifactsDescription": "Share HTML and Markdown files with your team and manage their public links.",
-        "automationsTitle": "Automations",
-        "automationsDescription": "Schedule agent work and choose whether Automations appears in the sidebar.",
         "shareSkillsTitle": "Share Skills",
         "shareSkillsDescription": "Share your skills with an unlisted link. Anyone who has it can install them."
       },
@@ -3955,7 +3936,6 @@
         "b9e1b966c7": "Dismiss notice",
         "94cc673726": "Got it",
         "fc5cc29955": "Opt out",
-        "d1deebb050": "Privacy policy",
         "958d2cc31b": "Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings -> Privacy & Telemetry.",
         "9784b4d7bc": "Help us decide what to build next",
         "fcbee32f08": "Telemetry notice"
@@ -4255,9 +4235,6 @@
       },
       "Landing": {
         "f9eaa9e12d": "Add project",
-        "6ca6ff404e": "ORCA",
-        "520304a067": "Orca logo",
-        "c1cf168479": "Hide",
         "00cee697c1": "Run \"gh auth login\" in a terminal to connect your GitHub account.",
         "9f96d018b7": "GitHub CLI is not authenticated",
         "73e1ad4282": "Orca uses the GitHub CLI (gh) to show pull requests, issues, and checks.",
@@ -4266,9 +4243,6 @@
         "e5b7296d9d": "Git is not installed",
         "cd21242762": "Add a project to get started.",
         "9c00bd4adf": "Select a workspace from the sidebar to begin.",
-        "0d0ace8861": "Star on GitHub",
-        "ec43b38ba7": "Starred on GitHub",
-        "157bb5ecbb": "Open GitHub",
         "preflightDismiss": "Dismiss",
         "moveUpWorkspace": "Move up workspace",
         "moveDownWorkspace": "Move down workspace",
@@ -5263,9 +5237,6 @@
           "ProjectViewWrapper": {
             "463f1205c0": "Loading project view",
             "23b87ba9f7": "Open in GitHub",
-            "4d2a77a119": "File feature request",
-            "55de4fb57a": "{{value0}}. {{value1}} File a feature request at {{value2}}.",
-            "2edf5e7e77": "{{value0}} — Orca doesn't support {{value1}} project views yet. File a feature request at {{value2}}.",
             "7245c3d7ac": "Clear search",
             "c5bc7ec007": "View filter: {{value0}}",
             "840c268665": "Add repo",
@@ -5819,8 +5790,6 @@
             "retrying": "Retrying…",
             "retryUnavailable": "Retry could not reconnect yet. Try again shortly.",
             "openNewTerminal": "Open new terminal",
-            "a7e2fd2699": "file an issue",
-            "5c8ce20be6": "If this persists, please",
             "cc6d997c65": "Restart the terminal daemon from here to clear stale daemon state.",
             "ownerUnknown": "Orca couldn't verify this terminal's owner.",
             "42b283ecfc": "Orca couldn't safely reconnect this terminal because the host couldn't verify its saved session. Orca left the saved session unchanged. Click Retry to try reconnecting now. If it still cannot reconnect, open a new terminal.",
@@ -7070,7 +7039,6 @@
           "6adac63cfe": "turns"
         },
         "StatsPane": {
-          "42d3e0bdf7": "Usage analytics provider: {{value0}}",
           "c79f073d4c": "Usage Analytics",
           "a58aba506f": "PRs created",
           "1c96f433e2": "Time agents worked",
@@ -7079,15 +7047,11 @@
           "1e696db2f6": "OpenCode",
           "7d26110cea": "Codex",
           "85457c02fe": "Claude",
-          "b2cf4310ce": "Overview",
           "grokUsageTab": "Grok",
           "trackingSince": "Tracking since {{value0}}"
         },
         "UsageOverviewPane": {
           "33f7b043d2": "Providers",
-          "70f36452d4": "Cache share",
-          "327603fe8b": "Active days",
-          "0eaf937335": "Est. cost",
           "3887b94ce5": "Total tokens",
           "2d13e57f72": "Enable OpenCode",
           "2f1ee2878b": "Enable Codex",
@@ -7097,9 +7061,7 @@
           "ca6bc5fded": "Refresh",
           "e06d1baf5c": "Refresh usage overview",
           "c760c481c5": "Usage Overview",
-          "55c910f4f1": "- some model prices are unavailable",
           "enableMuse": "Enable Muse",
-          "noLocalUsageYet": "No local Claude, Codex, OpenCode, or Muse usage found yet. The overview will populate after the next agent session writes token logs.",
           "providersEnabledWithData": "{{enabled}} enabled - {{withData}} with data",
           "sessionCount_one": "{{formatted}} session",
           "sessionCount_other": "{{formatted}} sessions"
@@ -7107,7 +7069,6 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
               "d864fc5f98": "output",
               "5d66fdd7c2": "input",
               "7080aeaebb": "Reasoning",
@@ -7153,8 +7114,6 @@
             "sections": {
               "32330a6e66": "{{value0}}: {{value1}} tokens",
               "57d1448ef8": "Enable",
-              "f6df0d7d6d": "More",
-              "1dd166c920": "Less",
               "52d9221dc0": "Recent token activity heatmap",
               "c424eb3f8e": "Best:",
               "69e2b50427": "Daily intensity",
@@ -7189,9 +7148,7 @@
           "g8h9i0j1k2": "Grok usage",
           "b2d3e4f5c6": "Weekly subscription credits from Grok CLI OAuth (~/.grok/auth.json). Same source as the status bar.",
           "c3e4f5a6b7": "Set up in Accounts",
-          "h9i0j1k2l3": " • {{value0}}",
           "i0j1k2l3m4": "Refresh Grok usage",
-          "d4f5a6b7c8": "Refresh",
           "e5a6b7c8d9": "Weekly credits used",
           "f6b7c8d9e0": "Billing period reset",
           "a7b8c9d0e1": "Grok account settings"
@@ -7369,8 +7326,8 @@
           "66270286ac": "· You can retry safely.",
           "157de228b4": "Inspect skill",
           "69236de8d6": "Checking…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
-          "93eb0fe8c7": "Orca skill link",
+          "66cff7a804": "https://mmp.local/skills/share/…",
+          "93eb0fe8c7": "MMP skill link",
           "releaseNotes": "Release notes:",
           "targetHeader": "Installation Target",
           "placementsChecked_one": "{{count}} placement checked.",
@@ -8111,11 +8068,7 @@
           "5b120b9634": "Submit anonymously",
           "c9e5ea0791": "GitHub:",
           "d46ddd66fc": "What could we improve?",
-          "3460258a54": "Follow on X",
-          "26108d3699": "Join Discord",
-          "d245c4ef6c": "GitHub issues",
-          "9b33530b3d": "Other ways to reach us",
-          "a828fa4aee": "Share what's working, what's broken, or what Orca should do next.",
+          "a828fa4aee": "Share what's working, what's broken, or what MMP should do next.",
           "0eb643f07f": "Send Feedback",
           "60b721e857": "Failed to submit feedback. Please try again.",
           "7a46c228b8": "Thanks for the feedback.",
@@ -8157,7 +8110,6 @@
         "SidebarNav": {
           "80611a8b10": "Search",
           "0c3395fd32": "Search worktrees and browser tabs",
-          "c86d83b5c3": "New",
           "1b5c41caee": "Orca Mobile",
           "f323383e9a": "Automations",
           "e7ad3c540d": "Open Jira tasks",
@@ -8183,21 +8135,13 @@
           "selectedProjects_other": "{{count}} projects"
         },
         "SidebarSettingsHelpMenu": {
-          "ad3d3ed7f1": "Restart Orca",
-          "29c56f30ee": "Check for Updates",
-          "eb9884e55b": "Discord",
-          "5687ab246a": "GitHub",
-          "5f83d86d92": "Changelog",
-          "cdc87f897e": "Docs",
           "e565171a7c": "Keyboard Shortcuts",
-          "4cf5b868d7": "Send Feedback",
           "a428c25998": "Settings",
           "2991a0106c": "Help",
           "4e8f5710d3": "Couldn't restart Orca.",
           "5161eef55d": "Restarting Orca…",
           "f8a2c91d4e": "Milestones",
-          "b7e4d2a19c": "Onboarding",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Onboarding"
         },
         "SidebarToolbar": {
           "87d0064026": "Workspace board moved to the bottom bar",
@@ -9564,7 +9508,6 @@
         "AppearancePane": {
           "b707773a0d": "When enabled, closing the window keeps Orca running in the system tray instead of quitting.",
           "0cd9b8228f": "Choose the app icon shown in the Dock and window switcher.",
-          "61d842eca0": "Show the Orca Mobile shortcut in the sidebar. It remains available from Toolbox.",
           "dc29f3cc0d": "Sidebar",
           "ef89200c1f": "when not in a terminal pane.",
           "fd89b5487c": "Light",
@@ -9596,9 +9539,7 @@
           "907888cd09": "App icon",
           "8e374ce9a3": "File explorer",
           "3a5d06686d": "Status bar",
-          "7be0027489": "Show automations button",
           "8063dd3b6b": "Titlebar app name",
-          "d2b4ddbea0": "Show Orca Mobile button",
           "657a7230a2": "IDE font",
           "95a5581f66": "Minimize to tray on close",
           "e90c5d745a": "Window & sidebar"
@@ -10037,13 +9978,9 @@
           "confirm_running_work_close": "Confirm before closing active chats or terminals",
           "5cb5475664": "Confirm before closing pinned tabs"
         },
-        "GeneralSupportSection": {
-          "6922c1fa2b": "Star Orca on GitHub",
-          "964acc6bb4": "Star"
-        },
         "GeneralUpdateSettingsSection": {
           "02dc082e70": "Could not start the update download.",
-          "ceb579abaf": "Check for app updates and install a newer Orca version.",
+          "ceb579abaf": "Check for app updates and install a newer MMP version.",
           "6d27bd46e3": "Check for updates",
           "externallyManagedVersionAvailable": "Version {{version}} is available. Update Orca through your system package manager — Orca cannot install this release itself."
         },
@@ -10320,10 +10257,6 @@
           "5f539ff331": "Paired devices"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "Install Orca Mobile from the",
-          "installOutro": ", then pair below.",
-          "androidApkLabel": "Android APK",
           "e7a3ae8c4e": "Mobile",
           "174f4a3c6d": "Control terminals and agents from your phone.",
           "682293cadf": "Show the Orca Mobile button at the top of the left sidebar.",
@@ -10432,38 +10365,6 @@
           "fullCoverage_other": "All {{value0}} detected agents have the skill.",
           "noCoverage": "Install the skill above, then re-check.",
           "partialCoverage": "{{value0}} of {{value1}} detected agents have the skill."
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "Create diagnostic file",
-          "a5acaffdb6": "Discard",
-          "aca2c8a367": "Send to support",
-          "798b6f0be5": "Open review file",
-          "2ae9a6b63e": "Done",
-          "7f14a1733c": "Delete sent file",
-          "2801d4ce22": "Copy reference ID",
-          "d8be621237": "Open the review file first.",
-          "61676df223": "Diagnostics sent. Share this reference ID with support: {{value0}}.",
-          "fd7b3891af": "You opened the review file ({{value0}}). Send that file to support, or discard it.",
-          "62340d4439": "Your review file is ready ({{value0}}). Open it to see what would be sent, then choose whether to send it to support.",
-          "19ec5e29b3": "Collects recent app activity and errors into a redacted file you can review before sending. Nothing is uploaded until you choose to send it."
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Send app diagnostics to support",
-          "c18cbe45df": "Sent diagnostics deleted",
-          "7a4944595b": "Could not copy reference ID",
-          "13eb2c65a1": "Reference ID copied",
-          "860bca9ec9": "Review file discarded",
-          "49fc6c80e8": "Diagnostics sent",
-          "db3228e01a": "Review file opened",
-          "a2b3505c77": "Review file created"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "environment variable. Unset it and restart to re-enable.",
-          "79a0f3c16c": "Telemetry is disabled by the",
-          "e3970bbbf5": "Telemetry is disabled because a CI environment variable is set. Unset it and restart.",
-          "fe904ac984": "Share anonymous usage data",
-          "77410e0566": "Privacy policy",
-          "8bfdd23a88": "Help us figure out what to build next. Orca sends anonymous counts of which features you use and where things break."
         },
         "QuickCommandsList": {
           "noSearchMatches": "No commands match this search."
@@ -10922,7 +10823,8 @@
           "742ca66ea6": "Privacy & telemetry",
           "c2bb9fc528": "Floating workspace",
           "f1fddf7764": "Input & editing",
-          "d60b7f0e58": "Quick commands"
+          "d60b7f0e58": "Quick commands",
+          "close": "Close settings"
         },
         "SettingsFormControls": {
           "42a4d15a30": "No matching fonts.",
@@ -11656,18 +11558,10 @@
             "1f2880a9d5": "orca",
             "2cfb3420c0": "app icon",
             "e80c2af428": "Choose the app icon shown in the Dock and window switcher.",
-            "839fb1e3ed": "toolbox",
             "ac79fe4a04": "show",
             "648eeada79": "hide",
             "6cf5f54ce1": "button",
             "5bff6a2ef0": "sidebar",
-            "5e5b8878bf": "phone",
-            "74618577c7": "mobile",
-            "682293cadf": "Show the Orca Mobile button at the top of the left sidebar.",
-            "4c920ab2d1": "schedule",
-            "58f4e22fa2": "automation",
-            "b186f3cefb": "automations",
-            "ae13a0d340": "Show the Automations button at the top of the left sidebar.",
             "6b846424cc": "linear",
             "2ee4810f38": "github",
             "0d5a74b606": "tasks",
@@ -11810,12 +11704,10 @@
             },
             "37e6b58b0e": "UI zoom",
             "931c53cd16": "Claude usage",
-            "1b404ee6ad": "Show Orca Mobile button",
             "183e6b8ef9": "ZCode usage",
             "d408ece868": "Minimize to tray on close",
             "20e7d30150": "OpenCode Go usage",
             "ca64c95969": "Grok usage",
-            "7f5d534f81": "Show automations button",
             "fb2353b8dd": "Titlebar app name",
             "4af9002a0c": "Show Git-ignored files",
             "b8dc238d07": "Resource manager",
@@ -12686,33 +12578,13 @@
         "privacy": {
           "search": {
             "3922051573": "data",
-            "e8bc614a18": "disable",
-            "d8191ae5ca": "environment variable",
-            "94e04427f6": "env",
-            "664f1a8984": "continuous integration",
-            "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "do not track",
-            "f7a2d9f137": "Environment variables that disable telemetry transmission.",
-            "e058a3c98d": "Telemetry environment variables",
-            "1686c07fee": "support",
             "c0494ff48a": "diagnostics",
-            "8b08f32366": "App diagnostics and support sharing controls.",
-            "6d258d2ed6": "Diagnostics",
             "ead1deded2": "share",
-            "27a27b2f63": "opt out",
-            "4d4bb76bf4": "opt in",
-            "b021b9cb81": "anonymous",
             "79c319948b": "usage",
             "77d3180def": "telemetry",
-            "b707cc3981": "Help improve Orca by sending anonymous feature-usage events.",
             "2b5a5c312f": "posthog",
             "4104f6f0f3": "analytics",
-            "10124159f1": "privacy",
-            "aa3b794c17": "Anonymous product usage data, diagnostics, and telemetry controls.",
-            "a966af0840": "Privacy & telemetry",
-            "6776226be7": "Share anonymous usage data"
+            "10124159f1": "privacy"
           }
         },
         "quick": {
@@ -13557,13 +13429,6 @@
           "pendingRuntimeChange": "Runtime change pending. New project work will use the selected runtime after you apply.",
           "cancel": "Cancel",
           "applyRuntimeChange": "Apply runtime change"
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 is set — creating and sending diagnostic files is disabled.",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 is set — creating and sending diagnostic files is disabled.",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 is set — app diagnostics are off.",
-          "5ebb31e1fb": "Running in CI — diagnostics are off.",
-          "e27c8d45bf": "Diagnostics are disabled by an environment variable."
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "Press another shortcut, or Esc to cancel.",
@@ -17630,8 +17495,8 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "Download APK",
-              "openAppStore": "Open App Store"
+              "downloadApk": "Open Web App",
+              "openAppStore": "Open Web App"
             }
           }
         },
@@ -21596,14 +21461,12 @@
         },
         "looks": {
           "activeNow": "now",
-          "browsePlugins": "Browse plugins",
           "browseThemePlugins": "Browse theme plugins",
           "colorMode": "Color mode",
           "darkLook": "Dark look",
           "darkLooks": "Dark looks",
           "lightLook": "Light look",
           "lightLooks": "Light looks",
-          "moreThemes": "More themes",
           "next": "More looks",
           "orcaDark": "Orca Dark",
           "orcaLight": "Orca Light",
@@ -22172,9 +22035,6 @@
         "showFullOutput": "Show full output",
         "fullOutputFailed": "Couldn't load the full output.",
         "fullOutputPartial": "Showing {{shown}} of {{total}}.",
-        "copyDiff": "Copy diff",
-        "diffGap": "Lines not shown",
-        "diffTruncated": "Diff truncated",
         "row": {
           "running": "Running",
           "reading": "Reading",
@@ -24429,7 +24289,7 @@
       },
       "workspaceCleanup": {
         "title": "Workspace Cleanup",
-        "description": "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work.",
+        "description": "Remove workspaces you're done with. Before removing anything, MMP checks again for unsaved work.",
         "unsupportedHost": "This host runs an Orca version without automatic cleanup. Update Orca on it to use these settings.",
         "previewFailed": "Couldn't check which workspaces this change matches.",
         "pinFailed": "Couldn't keep {{name}}.",
@@ -26498,9 +26358,9 @@
       "table": "Table"
     },
     "unsupported": {
-      "switchLayout": "Switch to a Table, Board, or Roadmap view to work with this project in Orca.",
+      "switchLayout": "Switch to a Table, Board, or Roadmap view to work with this project in MMP.",
       "description": "Orca renders table, board, and roadmap project views. This view uses a layout it cannot render yet.",
-      "layoutNotSupported": "Orca doesn't support {{layout}} project views yet."
+      "layoutNotSupported": "MMP doesn't support {{layout}} project views yet."
     },
     "authHelp": {
       "hostSignedOut": "`gh` is not signed in to {{host}}.",
@@ -26746,7 +26606,7 @@
     "installOnQuit": {
       "title": "Update ready to install",
       "summary": "Quit Orca. Reopen after installation.",
-      "quit": "Quit Orca",
+      "quit": "Quit MMP",
       "later": "Later"
     },
     "installBlock": {
@@ -30656,7 +30516,7 @@
         "origin": "From {{who}}'s link",
         "originAnonymous": "From a shared link",
         "back": "Back",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://mmp.local/bots/share/…"
       },
       "review": {
         "reviewAgain": "Review again",
@@ -31949,9 +31809,7 @@
     "suggestionTitle": "Orca in <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Install",
-    "suggestionUse": "Use",
-    "browseOnline": "Browse",
-    "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)"
+    "suggestionUse": "Use"
   },
   "files": {
     "changedFile": {
@@ -32251,6 +32109,381 @@
   "workspaceCleanup": {
     "removal": {
       "replacementCheckoutKept": "A new checkout now uses this folder, so it was kept"
+    }
+  },
+  "mmp": {
+    "auth": {
+      "confirmPassword": "Confirm password",
+      "confirmPasswordPlaceholder": "Re-enter admin password",
+      "error": {
+        "alreadyInitialized": "Admin account is already initialized. Please sign in.",
+        "invalidCredentials": "Incorrect username or password.",
+        "loginFailed": "Sign-in failed. Please try again.",
+        "setupFailed": "Admin initialization failed. Please try again.",
+        "unreachable": "Unable to reach the MMP server. Check whether the service is online."
+      },
+      "loginTitle": "Sign in to Workbench",
+      "manualPairingDescription": "Switch to manual pairing mode to paste a pairing link for another remote runtime.",
+      "manualPairingToggle": "Connect with manual pairing code",
+      "modeBadge": "Server-First",
+      "password": "Password",
+      "passwordHint": "At least {{minLength}} characters to protect access to this self-hosted server.",
+      "passwordPlaceholderLogin": "Enter password",
+      "passwordPlaceholderSetup": "Set admin password",
+      "setupTitle": "Initialize admin account",
+      "statusControlPlaneOnline": "Control plane online",
+      "statusPendingSetup": "Pending setup",
+      "submitLogin": "Sign in to Workbench",
+      "submitSetup": "Create admin and enter Workbench",
+      "submittingLogin": "Signing in…",
+      "submittingSetup": "Initializing…",
+      "switchToManualPairing": "Switch to manual pairing",
+      "username": "Username",
+      "validation": {
+        "passwordMismatch": "Passwords do not match.",
+        "passwordRequired": "Please enter a password.",
+        "passwordTooShort": "Password must be at least {{minLength}} characters.",
+        "usernameRequired": "Please enter a username."
+      }
+    },
+    "bootstrapError": {
+      "badge": "Connection error",
+      "description": "{{serverName}} verified your session, but could not obtain runtime connection credentials.",
+      "logout": "Sign out",
+      "retry": "Retry connection",
+      "title": "Unable to connect runtime automatically"
+    },
+    "brand": {
+      "workbench": "MMP Workbench",
+      "name": "MMP"
+    },
+    "cluster": {
+      "capsule": {
+        "freeMemory": "· Free RAM {{memory}}",
+        "headroom": "Headroom",
+        "onlineNodes": "{{online}}/{{total}} online",
+        "refreshTitle": "Click to refresh live cluster telemetry"
+      },
+      "composer": {
+        "description": "Automatically schedule onto the best cluster node and create an isolated Git worktree.",
+        "modeClassic": "Classic create",
+        "modeCluster": "Cluster auto-schedule",
+        "title": "Create Cluster Workspace"
+      },
+      "filter": {
+        "all": "All"
+      },
+      "hero": {
+        "availableSuffix": "available",
+        "awaitingTelemetry": "Awaiting node telemetry",
+        "computeHeadroom": "Cluster Compute Headroom",
+        "controlPlaneTopology": "Control Plane Topology",
+        "coreCount": "{{count}} Core",
+        "freeStorage": "Free Storage",
+        "memoryPool": "Available Memory Pool",
+        "memoryTotal": "Total {{total}}",
+        "onlineWeighted": "{{count}} online weighted",
+        "schedulableSummary": "Schedulable {{schedulable}}/{{total}} · {{cores}} vCPU",
+        "statusBreakdownLabel": "Online / Cordoned / Offline",
+        "storageDetail": "Used {{usedPct}}% · Cached {{repos}}",
+        "usedPct": "Used {{pct}}",
+        "vcpuTitle": "Cluster vCPU Cores",
+        "workloadsPoolCount": "{{workspaces}} workspaces · {{projects}} projects",
+        "workloadsPoolLabel": "Active Workspaces / Projects"
+      },
+      "jobs": {
+        "awaitingLogs": "Waiting for job output logs…",
+        "cliInstall": "Install {{agent}}",
+        "cliUpgrade": "Upgrade {{agent}}",
+        "cliUpgradeAll": "Upgrade all installed CLIs",
+        "sectionTitle": "Remote Provisioning & Update Jobs",
+        "workerSelfUpdate": "Worker probe self-update",
+        "workspaceHydrate": "Hydrate workspace {{project}}"
+      },
+      "join": {
+        "copiedSuccess": "Join command copied. Run it on the target machine to connect automatically.",
+        "copyError": "Unable to write to clipboard. Please copy manually.",
+        "description": "Run one command on any macOS / Linux host or container. The probe connects outbound over an encrypted tunnel to Master and reports telemetry and installed Agent CLIs without SSH or inbound ports.",
+        "dockerHintPrefix": "Ideal for Linux servers or isolated compute nodes. Build the image first with",
+        "dockerTab": "Docker container",
+        "hostHint": "Reuses host-installed Claude / Codex / Agy, Git credentials, and GPU. Supports remote Agent CLI provisioning and 1-click probe self-updates.",
+        "hostTab": "Host one-liner (recommended)",
+        "mintFailed": "Failed to generate join token",
+        "onlineCount": "{{count}} online",
+        "regenerate": "Regenerate command",
+        "singleUse": "Single-use token (revoked after one join)",
+        "tagsLabel": "Scheduling labels (comma-separated, optional)",
+        "tagsPlaceholder": "e.g. gpu,mac,home",
+        "title": "Join Cluster Node (Worker Probe)",
+        "tokenLabel": "Token note",
+        "tokenLabelPlaceholder": "e.g. GPU Server / Mac Studio"
+      },
+      "metrics": {
+        "activeWorkspaces": "Workspaces",
+        "available": "Available",
+        "bridgeMode": "Mode",
+        "cachedRepos": "Cached Repos",
+        "cpuLoad": "CPU Load",
+        "dataDir": "Mount",
+        "freeSpace": "Free",
+        "loadTriplet": "Load 1/5/15",
+        "memory": "Memory Usage",
+        "platform": "Platform",
+        "storage": "Storage",
+        "uptime": "Uptime"
+      },
+      "nav": {
+        "title": "Cluster Nodes"
+      },
+      "node": {
+        "addLabel": "Label",
+        "addLabelError": "Failed to add label",
+        "agentCliCount": "Agent CLI ({{count}})",
+        "awaitingProbe": "Awaiting probe report",
+        "awaitingTelemetry": "Waiting for probe telemetry (CPU, memory, disk, and installed Agent CLIs)…",
+        "bridgeFull": "Full Runtime Bridge",
+        "bridgeProbe": "Probe Only",
+        "cordon": "Cordon",
+        "cordonError": "Failed to toggle scheduling state",
+        "cordonSuccess": "{{name}} cordoned (existing workloads preserved)",
+        "cordonTitle": "Pause scheduling (keep active workspaces)",
+        "heartbeatInline": "Heartbeat {{age}}",
+        "labelPlaceholder": "gpu / prod",
+        "manageAgents": "Agents",
+        "masterBuiltin": "Master Built-in",
+        "noInstalledClis": "No installed CLI detected",
+        "removeAria": "Remove node {{name}}",
+        "removeError": "Failed to remove node",
+        "removeLabel": "Remove label {{tag}}",
+        "removeLabelError": "Failed to remove label",
+        "removedSuccess": "Removed node {{name}}",
+        "selfUpdate": "Self-update",
+        "selfUpdateDispatched": "Dispatched probe self-update to {{name}}",
+        "selfUpdateError": "Failed to trigger probe self-update",
+        "selfUpdateTitle": "Fetch latest worker script from Master and restart smoothly",
+        "uncordon": "Uncordon",
+        "uncordonSuccess": "{{name}} resumed scheduling",
+        "uncordonTitle": "Resume scheduling new workspaces",
+        "upgradeToVersion": "Upgrade v{{version}}",
+        "uptimeInline": "Uptime {{uptime}}",
+        "workerProbe": "Worker Probe",
+        "workerVersion": "Worker v{{version}}",
+        "workloadsSummary": "Cached repositories & worktrees ({{repos}} repos · {{worktrees}} worktrees)"
+      },
+      "page": {
+        "emptyFiltered": "No cluster nodes match the current filters.",
+        "joinNode": "Join Node",
+        "loadError": "Unable to load cluster status: {{error}}",
+        "loading": "Loading cluster node telemetry…",
+        "manageAllAgents": "Cluster Agent Management",
+        "refresh": "Refresh cluster status",
+        "searchPlaceholder": "Search node name, host, label, or CLI…",
+        "updatedAt": "Updated {{time}}"
+      },
+      "projects": {
+        "addButton": "Add to Cluster",
+        "addError": "Failed to add cluster project",
+        "addedSuccess": "Cluster project {{name}} registered for automatic scheduling",
+        "defaultBranchPlaceholder": "Default branch",
+        "description": "Register a Git repository once so Master can automatically schedule isolated worktrees onto the best node.",
+        "gitUrlPlaceholder": "Paste Git URL (https://github.com/org/repo.git or git@...)",
+        "labelsPlaceholder": "Labels (e.g. gpu)",
+        "removeAria": "Remove project {{name}}",
+        "removeError": "Failed to delete cluster project",
+        "removedSuccess": "Removed {{name}} from cluster project pool",
+        "title": "Cluster Project Pool"
+      },
+      "provision": {
+        "broadcastSuccess": "Broadcast to {{count}} online nodes: {{action}}",
+        "clusterDescription": "Upgrade installed CLIs across {{count}} online nodes or broadcast new coding agent and probe updates.",
+        "clusterTitle": "Cluster Agent CLI Provisioning & Upgrades",
+        "dispatchFailed": "Failed to dispatch job",
+        "dispatchedNode": "Dispatched to {{nodeName}}: {{action}}",
+        "install": "Install",
+        "installed": "Installed",
+        "installedVersion": "Installed v{{version}}",
+        "nodeDescription": "Remotely upgrade installed CLIs such as claude, codex, or agy, or install additional coding agents on this node.",
+        "nodeTitle": "Manage Node Agents · {{name}}",
+        "primaryBadge": "Primary",
+        "reinstall": "Reinstall",
+        "searchPlaceholder": "Search claude / codex / agy…",
+        "updateClusterProbes": "Self-update all probes",
+        "updateNodeProbe": "Update node probe",
+        "upgrade": "Upgrade",
+        "upgradeAllButton": "Upgrade all installed CLIs"
+      },
+      "schedule": {
+        "noMatchingNode": "No eligible online node matches the requirements"
+      },
+      "scheduler": {
+        "agentCliLabel": "Coding Agent CLI",
+        "autoBalancing": "Automatic Master load balancing",
+        "autoInstallCli": "Automatically install the selected CLI if missing on the target node",
+        "autoTarget": "Auto-select best node (cache & capacity)",
+        "baseBranchLabel": "Base branch",
+        "baseBranchPlaceholder": "main",
+        "branchLabel": "Worktree branch (optional)",
+        "branchPlaceholder": "Leave empty to auto-generate",
+        "candidatePoints": "{{score}} pts",
+        "classicLocalPath": "Classic local path",
+        "ecosystemClis": "Ecosystem Agents",
+        "gitUrlPlaceholder": "https://github.com/org/repo.git or git@github.com:org/repo.git",
+        "joinHost": "Join host",
+        "launchFailed": "Failed to schedule workspace",
+        "launchSuccess": "Scheduled on {{nodeName}} with worktree {{branch}}",
+        "manageCluster": "Manage cluster",
+        "masterOnly": "Master built-in node only",
+        "missingGitUrl": "Select a cluster project or enter a Git repository URL first",
+        "onlineSummary": "Cluster online {{online}}/{{total}}",
+        "pasteNewRepoUrl": "+ Paste new repo URL",
+        "predictedTarget": "Scheduled target",
+        "primaryClis": "Primary Agents",
+        "projectRepoLabel": "Project repository (shared across all cluster nodes)",
+        "scoreBadge": "Score {{score}}",
+        "selectAgentCli": "Select coding agent CLI",
+        "selectExistingProject": "Select cluster project",
+        "submit": "Auto-schedule & create",
+        "submitting": "Scheduling & creating worktree…",
+        "targetNodeLabel": "Target node",
+        "unavailable": "Unavailable",
+        "willPreinstallCli": "Will auto-install required CLI"
+      },
+      "status": {
+        "cordoned": "Cordoned",
+        "offline": "Offline",
+        "online": "Online",
+        "updating": "Updating"
+      },
+      "time": {
+        "daysAgo": "{{count}}d ago",
+        "hoursAgo": "{{count}}h ago",
+        "justNow": "just now",
+        "minutesAgo": "{{count}}m ago",
+        "secondsAgo": "{{count}}s ago",
+        "uptimeDaysHours": "{{days}}d {{hours}}h",
+        "uptimeHoursMinutes": "{{hours}}h {{minutes}}m",
+        "uptimeMinutes": "{{minutes}}m"
+      }
+    },
+    "common": {
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "copied": "Copied",
+      "copy": "Copy"
+    },
+    "privacy": {
+      "analyticsBadge": "Disabled · 0 Requests",
+      "analyticsDescription": "Analytics SDKs such as PostHog are permanently disabled at build and runtime. Saved settings or environment flags cannot re-enable tracking.",
+      "analyticsTitle": "Usage analytics & telemetry",
+      "crashBadge": "Local only",
+      "crashDescription": "Crash recovery files and diagnostic traces stay strictly on this host for local troubleshooting. External upload endpoints are disabled.",
+      "crashTitle": "Crash dumps & diagnostic logs",
+      "guaranteeAnalyticsDescription": "PostHog and product analytics transports are stripped from runtime execution. Zero heartbeats, usage pings, or tracking beacons.",
+      "guaranteeAnalyticsTitle": "No external analytics",
+      "guaranteeCrashDescription": "Minidumps, traces, and diagnostic bundles never leave your machine. Outbound crash and support uploads are blocked.",
+      "guaranteeCrashTitle": "No crash or log uploads",
+      "guaranteeLocalDescription": "Prompts, repositories, credentials, and cluster metadata remain exclusively within your own Master and Worker nodes.",
+      "guaranteeLocalTitle": "Self-hosted data sovereignty",
+      "heroBadge": "Zero Telemetry · Active",
+      "heroDescription": "MMP runs strictly in self-hosted, local-only mode. No usage analytics, telemetry pings, or crash reports are ever transmitted to external servers.",
+      "heroTitle": "Zero Telemetry Enforced",
+      "policyGroupDescription": "Runtime privacy invariants enforced across desktop, server, and worker processes.",
+      "policyGroupTitle": "Privacy & Data Boundary",
+      "searchZeroTelemetry": "zero telemetry",
+      "selfHostedBadge": "Self-hosted · Local-only",
+      "selfHostedDescription": "All runtime state, settings, and workspace sessions are stored locally on your infrastructure with zero third-party cloud dependency.",
+      "selfHostedTitle": "Local-first storage & control plane"
+    },
+    "web": {
+      "WebConnect": {
+        "mobileScopeRejected": "This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this MMP Server → New Link.",
+        "subtitle": "Paste a pairing URL from an MMP Server that this browser can reach.",
+        "title": "Connect to MMP Workbench",
+        "backToSignIn": "Back to sign in",
+        "connecting": "Connecting…",
+        "defaultServerName": "MMP Server",
+        "manualPairingBadge": "Manual Pairing",
+        "pastePairingLink": "Paste pairing link",
+        "readyToPair": "Ready to pair"
+      },
+      "bootstrap": {
+        "connecting": "Connecting to {{serverName}}…",
+        "failedFallback": "Automatic runtime bootstrap failed. Please try again."
+      },
+      "recoverableError": {
+        "description": "Retry the web client or reconnect to the paired MMP Server.",
+        "title": "MMP Workbench hit a renderer error."
+      }
+    },
+    "artifacts": {
+      "hero": {
+        "docsAndHtml": "Docs & HTML",
+        "gallery": "Artifact Gallery",
+        "mediaAndFiles": "Media & Files",
+        "published": "Published",
+        "sharedPreviews": "Shared Previews",
+        "storage": "Storage",
+        "total": "Total",
+        "totalSize": "{{size}} total"
+      }
+    },
+    "landing": {
+      "clusterFirstStep": "Step 1: Join a remote host with one command or Docker, or create an auto-scheduled cluster workspace.",
+      "joinRemoteHost": "Join Remote Host",
+      "manageClusterNodes": "Manage Cluster Nodes",
+      "tagline": "Server-First Multi-Node IDE"
+    },
+    "plugins": {
+      "hero": {
+        "extensionHost": "Obsidian Extension Host",
+        "healthyCount": "{{healthy}}/{{total}} healthy",
+        "isolated": "Isolated",
+        "marketplace": "Plugin Marketplace",
+        "sandbox": "Sandbox",
+        "status": "Status",
+        "updatesAvailable": "{{count}} updates available",
+        "upToDate": "Up to date"
+      }
+    },
+    "settings": {
+      "mobile": {
+        "directBrowserTip": "Open your MMP Server URL directly in a mobile browser to control terminals and agents remotely."
+      },
+      "runtimeEnvironments": {
+        "keywordMmp": "MMP",
+        "keywordRemoteNode": "remote node"
+      },
+      "runtimeServers": {
+        "kpi": {
+          "connected": "Connected",
+          "defaultTarget": "Default Target",
+          "pairedNodes": "Paired Nodes"
+        }
+      }
+    },
+    "sidebar": {
+      "helpMenu": {
+        "clusterNodes": "Cluster Nodes",
+        "restartMmp": "Restart MMP",
+        "signOut": "Sign Out"
+      }
+    },
+    "skills": {
+      "hero": {
+        "bundledAndPlugin": "Bundled · Plugin",
+        "home": "Home",
+        "linksAndRoots": "{{links}} links · {{roots}} roots",
+        "localRuntime": "Local Runtime",
+        "project": "Project",
+        "registry": "Skill Registry",
+        "sourcesScanned": "{{count}} sources scanned"
+      }
+    },
+    "tasks": {
+      "hero": {
+        "activeAndScopes": "{{active}} active · {{scopes}} scopes",
+        "source": "Source"
+      }
     }
   }
 }

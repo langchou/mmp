@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { ChevronDown, ChevronRight, FolderGit2, GitBranch, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { ClusterNodeSummary } from '@/web/server-first/cluster-client'
 import { formatBytesGiB } from './ClusterResourceTiles'
@@ -19,6 +20,7 @@ export function ClusterNodeFooterBar({
   onAddLabel,
   onRemoveLabel
 }: ClusterNodeFooterBarProps): React.JSX.Element {
+  const t = useTranslate()
   const [addingLabel, setAddingLabel] = useState(false)
   const [labelDraft, setLabelDraft] = useState('')
   const [workloadsExpanded, setWorkloadsExpanded] = useState(false)
@@ -46,7 +48,9 @@ export function ClusterNodeFooterBar({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-2xs font-medium text-muted-foreground">
-            Agent CLI ({installedClis.length})
+            {t('mmp.cluster.node.agentCliCount', 'Agent CLI ({{count}})', {
+              count: installedClis.length
+            })}
           </span>
           {installedClis.length > 0 ? (
             installedClis.map((cli) => (
@@ -65,7 +69,9 @@ export function ClusterNodeFooterBar({
               </span>
             ))
           ) : (
-            <span className="text-2xs text-muted-foreground">未检测到已装 CLI</span>
+            <span className="text-2xs text-muted-foreground">
+              {t('mmp.cluster.node.noInstalledClis', 'No installed CLI detected')}
+            </span>
           )}
         </div>
 
@@ -79,7 +85,7 @@ export function ClusterNodeFooterBar({
               <button
                 type="button"
                 disabled={busy}
-                aria-label={`删除标签 ${tag}`}
+                aria-label={t('mmp.cluster.node.removeLabel', 'Remove label {{tag}}', { tag })}
                 className="cursor-pointer rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
                 onClick={() => void onRemoveLabel(tag)}
               >
@@ -94,12 +100,12 @@ export function ClusterNodeFooterBar({
                   density="compact"
                   value={labelDraft}
                   onChange={(e) => setLabelDraft(e.target.value)}
-                  placeholder="gpu / prod"
+                  placeholder={t('mmp.cluster.node.labelPlaceholder', 'gpu / prod')}
                   autoFocus
                 />
               </div>
               <Button type="submit" size="xs" variant="secondary" disabled={busy}>
-                确定
+                {t('mmp.common.confirm', 'Confirm')}
               </Button>
             </form>
           ) : (
@@ -110,7 +116,7 @@ export function ClusterNodeFooterBar({
               className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-secondary/50 px-2.5 py-0.5 text-2xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:opacity-50"
             >
               <Plus className="size-3" />
-              <span>标签</span>
+              <span>{t('mmp.cluster.node.addLabel', 'Label')}</span>
             </button>
           )}
         </div>
@@ -129,7 +135,11 @@ export function ClusterNodeFooterBar({
               <ChevronRight className="size-3.5" />
             )}
             <span>
-              节点仓库与 Worktree 明细 ({cachedRepos.length} 仓库 · {worktrees.length} Worktree)
+              {t(
+                'mmp.cluster.node.workloadsSummary',
+                'Cached repositories & worktrees ({{repos}} repos · {{worktrees}} worktrees)',
+                { repos: cachedRepos.length, worktrees: worktrees.length }
+              )}
             </span>
           </button>
           {workloadsExpanded ? (
@@ -185,6 +195,7 @@ export function ClusterFloatingStatusCapsule({
   memAvailBytes: number
   onRefresh: () => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const cpuHeadroomPct =
     avgCpuPct !== null
       ? Math.max(0, Math.min(100, Math.round(100 - avgCpuPct)))
@@ -197,7 +208,7 @@ export function ClusterFloatingStatusCapsule({
     <button
       type="button"
       onClick={onRefresh}
-      title="点击刷新集群实时遥测状态"
+      title={t('mmp.cluster.capsule.refreshTitle', 'Click to refresh live cluster telemetry')}
       className="mmp-status-capsule inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card/90 px-4 py-2 text-xs transition-colors hover:bg-accent"
     >
       <span
@@ -209,14 +220,19 @@ export function ClusterFloatingStatusCapsule({
             : 'border-status-warning bg-status-warning-background'
         )}
       />
-      <span className="text-muted-foreground">算力余量</span>
+      <span className="text-muted-foreground">{t('mmp.cluster.capsule.headroom', 'Headroom')}</span>
       <span className="font-semibold text-foreground tabular-nums">{cpuHeadroomPct}%</span>
       <span className="text-muted-foreground tabular-nums">
-        {onlineCount}/{totalCount} 节点在线
+        {t('mmp.cluster.capsule.onlineNodes', '{{online}}/{{total}} online', {
+          online: onlineCount,
+          total: totalCount
+        })}
       </span>
       {memAvailBytes > 0 ? (
         <span className="hidden text-muted-foreground tabular-nums sm:inline">
-          · 内存余量 {formatBytesGiB(memAvailBytes)}
+          {t('mmp.cluster.capsule.freeMemory', '· Free RAM {{memory}}', {
+            memory: formatBytesGiB(memAvailBytes)
+          })}
         </span>
       ) : null}
     </button>

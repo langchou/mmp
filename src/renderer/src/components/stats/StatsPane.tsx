@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Bot, Clock, GitPullRequest } from 'lucide-react'
+import { cn } from '@/lib/class-names'
 import { useAppStore } from '../../store'
 import { StatCard } from './StatCard'
 import { ClaudeUsagePane } from './ClaudeUsagePane'
@@ -128,7 +129,12 @@ function StatsPaneContent({
   }
 
   return (
-    <div className="mmp-glass-shell relative space-y-6 rounded-2xl border border-border bg-background/90 p-5 sm:p-6">
+    <div
+      className={cn(
+        'relative w-full space-y-6',
+        !isSettingsView && 'mmp-glass-shell px-6 py-5 lg:px-8'
+      )}
+    >
       <StatsPaneTopBar
         isSettingsView={isSettingsView}
         hostName={hostName}
@@ -186,7 +192,7 @@ function StatsPaneContent({
         onSelectTab={setActiveUsageTab}
       />
 
-      <div key={view} className="pt-1">
+      <div key={view} className="w-full pt-1">
         {usageSupport === 'checking' ? (
           <ClaudeUsageLoadingState title={resolveUsageTabLabel(activeTab, t, intlLocale)} />
         ) : usageSupport === 'unsupported' && hostName ? (

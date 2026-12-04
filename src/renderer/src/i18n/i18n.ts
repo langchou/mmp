@@ -18,7 +18,7 @@ import {
 } from './translation-resource-version'
 import { resolveUiLocale } from './supported-languages'
 import { DEFAULT_UI_LOCALE, type SupportedUiLocale } from '../../../shared/i18n/ui-locale'
-import type { UiLanguage } from '../../../shared/i18n/ui-language'
+import { normalizeUiLanguage, type UiLanguage } from '../../../shared/i18n/ui-language'
 import type { PluginLanguagePackRegistration } from '../../../shared/plugins/artifacts/plugin-language-pack-artifact'
 import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
 import { supportedIntlLocale } from './intl-locale-support'
@@ -136,10 +136,38 @@ function normalizeBrandCopy(text: string): string {
     .replace(/(?<![A-Za-z0-9_.-])Orca(?![A-Za-z0-9_.-])/g, 'MMP')
 }
 
-export function translate(key: string, fallback: string, options?: TOptions): string {
-  const shouldNormalize =
+const WEB_SETTINGS_STORAGE_KEY = 'orca.web.settings.v1'
+let webDefaultLanguageLoaded = false
+
+function isWebClientRuntime(): boolean {
+  return (
     typeof globalThis !== 'undefined' &&
     Boolean((globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__)
+  )
+}
+
+function readStoredWebExplicitUiLanguage(): UiLanguage | null {
+  if (typeof window === 'undefined') {
+    return null
+  }
+  try {
+    const raw = window.localStorage.getItem(WEB_SETTINGS_STORAGE_KEY)
+    if (!raw) {
+      return null
+    }
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || !('uiLanguage' in parsed)) {
+      return null
+    }
+    const normalized = normalizeUiLanguage(parsed.uiLanguage)
+    return normalized !== 'system' ? normalized : null
+  } catch {
+    return null
+  }
+}
+
+export function translate(key: string, fallback: string, options?: TOptions): string {
+  const shouldNormalize = isWebClientRuntime()
   if (options !== undefined) {
     const raw = orcaI18n.translate(key, fallback, options)
     return shouldNormalize ? normalizeBrandCopy(raw) : raw
@@ -170,7 +198,10 @@ export class RendererLanguageLoadError extends Error {
 }
 
 export async function loadRendererUiLanguage(language: UiLanguage): Promise<string> {
-  const locale = orcaI18n.resolveResourceLanguage(resolveUiLocale(language))
+  // Server-First Web defaults to Simplified Chinese when the user has not explicitly picked another language.
+  const resolvedLocale =
+    language === 'system' && isWebClientRuntime() ? 'zh' : resolveUiLocale(language)
+  const locale = orcaI18n.resolveResourceLanguage(resolvedLocale)
   const request = i18n.hasResourceBundle(locale, 'translation')
     ? undefined
     : loadLocaleCatalog(locale)
@@ -192,6 +223,18 @@ export async function loadRendererUiLanguage(language: UiLanguage): Promise<stri
     }
   }
   return locale
+}
+
+export async function ensureWebClientDefaultLanguage(): Promise<void> {
+  if (webDefaultLanguageLoaded || !isWebClientRuntime()) {
+    return
+  }
+  webDefaultLanguageLoaded = true
+  const target: UiLanguage = readStoredWebExplicitUiLanguage() ?? 'zh'
+  if (target === 'en') {
+    return
+  }
+  await setRendererUiLanguage(target).catch(() => undefined)
 }
 
 /** Test entry point: load the locale catalog, then switch the renderer language. */

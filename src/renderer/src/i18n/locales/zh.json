@@ -21,9 +21,7 @@
     },
     "recoverableError": {
       "rootTitle": "Orca 遇到渲染器错误",
-      "rootDescription": "应用 shell 无法完成渲染，重试以重新挂载，如果错误仍然存在，请重新启动 Orca",
-      "webTitle": "Orca Web 遇到渲染器错误",
-      "webDescription": "重试 Web 客户端或重新连接到配对的运行时"
+      "rootDescription": "应用 shell 无法完成渲染，重试以重新挂载，如果错误仍然存在，请重新启动 Orca"
     }
   },
   "githubChecks": {
@@ -90,7 +88,6 @@
       "optionShortcutHint": "选择“两个都”使用 Option 快捷键，选择“关”输入重音字符和符号，或选择“左边”/“右边”让两个 Option 键各司其职",
       "windows": {
         "administratorDialogScope": "这会更改整个应用的权限，SSH 和 WSL 保留各自的权限",
-        "administratorDocumentation": "阅读指南",
         "administratorLabel": "管理员模式",
         "administratorScope": "Orca 应用的权限，现有终端可能有所不同",
         "administratorSearchDescription": "查看 Orca 的 Windows 权限，或通过管理员批准进行重启",
@@ -732,12 +729,7 @@
         "expiredBeforeOpening": "查看文件已过期；请在打开前创建新文件",
         "previewNotOpened": "请在发送前打开查看文件",
         "previewOpenFailed": "无法打开查看文件",
-        "deleteNotConfigured": "此构建版本未配置诊断信息上传端点",
-        "createFailed": "无法创建查看文件",
-        "openFailed": "无法打开查看文件",
-        "sendFailed": "无法发送诊断信息",
-        "discardFailed": "无法丢弃查看文件",
-        "deleteFailed": "无法删除已发送的诊断信息"
+        "deleteNotConfigured": "此构建版本未配置诊断信息上传端点"
       }
     },
     "repository": {
@@ -996,8 +988,8 @@
         "title": "标签页"
       },
       "about": {
-        "title": "Orca 更新",
-        "version": "Orca {{version}}"
+        "title": "MMP 更新",
+        "version": "MMP {{version}}"
       },
       "inlineBlameTitle": "行内 Git blame",
       "inlineBlameDescription": "在行尾显示光标所在行的最后修改者和修改时间",
@@ -1521,9 +1513,6 @@
       }
     },
     "about": {
-      "star": {
-        "starred": "已加星标"
-      },
       "servers": {
         "readyCount": "{{value0}} 个就绪",
         "updateAll": "全部更新",
@@ -1550,7 +1539,6 @@
         "browserBlockGuidanceMany": "结束浏览器进程（PID {{pids}}）后重试。这些服务器会继续运行。",
         "blocked": "已阻止",
         "heldNarrow": "{{version}} {{date}}起",
-        "notes": "说明",
         "checking": "正在检查…",
         "upToDate": "已是最新",
         "heldUntil": "{{version}} 暂缓至 {{date}}",
@@ -1749,9 +1737,6 @@
         "27393856e4": "orca://pair?code=...",
         "7a566540de": "配对 URL 或代码",
         "cb4d287238": "服务器名称",
-        "3affe7de3a": "粘贴来自该浏览器可以访问的 Orca 服务器的配对 URL",
-        "e3bcd082ac": "连接到 Orca",
-        "mobileScopeRejected": "此二维码仅授予受限(移动端)访问权限，若要使用完整 Web 应用，请从设置 → 远程 Orca 服务器 → 分享此 Orca 服务器 → 新链接打开浏览器访问链接",
         "replaceSavedServer": "此链接会连接到与“{{name}}”({{endpoint}}) 不同的服务器。只有在你信任下方端点时才连接",
         "keepSavedServer": "保留已保存的服务器"
       },
@@ -2789,8 +2774,6 @@
         "3618579df6": "隐私与遥测",
         "65ec7d1968": "终端启动的开发者工具所需的 macOS 隐私权限",
         "d91ae31fbd": "macOS 权限",
-        "95a1886d94": "用手机控制终端和代理",
-        "1cd25673df": "移动端",
         "31e57d1c70": "通过 SSH 在已有机器上处理文件、终端、Git 和工作区",
         "94a5afe910": "SSH 主机",
         "40d80bad8a": "测试版",
@@ -2823,11 +2806,11 @@
         "2cd4ea75da": "工作区默认值、应用设置与维护",
         "13241992bd": "通用",
         "724c440e72": "入门",
-        "0505d0df29": "开始使用 Orca",
+        "0505d0df29": "开始使用 MMP",
         "ea0b1bc7b8": "设置指南",
         "17005c73d4": "打开入门清单，查看设置与里程碑",
         "ded9e9032f": "入门清单",
-        "5f32ac08f3": "完成 Orca 核心工作流的入门清单",
+        "5f32ac08f3": "完成核心 MMP 工作流的新手引导清单。",
         "8ac3de82f5": "设备端模型本地语音转文字",
         "6a50cdcd7c": "语音",
         "0059bd17f3": "让代理控制本机应用",
@@ -2856,8 +2839,6 @@
         "tasksDescription": "连接提供商、安装 Linear 技能，并选择任务中显示的内容",
         "artifactsTitle": "产物",
         "artifactsDescription": "与团队分享 HTML 和 Markdown 文件，并管理其公开链接",
-        "automationsTitle": "自动化",
-        "automationsDescription": "安排代理工作，并控制侧边栏是否显示自动化",
         "shareSkillsTitle": "分享技能",
         "shareSkillsDescription": "通过非公开链接分享技能，任何拥有链接的人都可以安装"
       },
@@ -2919,7 +2900,6 @@
         "b9e1b966c7": "关闭通知",
         "94cc673726": "知道了",
         "fc5cc29955": "退出",
-        "d1deebb050": "隐私政策",
         "958d2cc31b": "你使用的功能的匿名计数有助于我们确定要构建的内容的优先级，没有文件内容、提示、终端输出或任何可以识别你身份的内容，随时在“设置”->“隐私和遥测”中进行更改",
         "9784b4d7bc": "帮助我们决定下一步要构建什么",
         "fcbee32f08": "遥测通知"
@@ -3215,9 +3195,6 @@
       },
       "Landing": {
         "f9eaa9e12d": "添加项目",
-        "6ca6ff404e": "ORCA",
-        "520304a067": "Orca 标志",
-        "c1cf168479": "隐藏",
         "00cee697c1": "在终端中运行\"gh auth login\"以连接你的 GitHub 账户",
         "9f96d018b7": "GitHub CLI 未经过身份验证",
         "73e1ad4282": "Orca 使用 GitHub CLI (gh) 来显示 PR、议题和检查",
@@ -3226,9 +3203,6 @@
         "e5b7296d9d": "未安装 Git",
         "cd21242762": "添加一个项目即可开始",
         "9c00bd4adf": "从侧边栏中选择一个工作区开始",
-        "0d0ace8861": "在 GitHub 上 Star",
-        "ec43b38ba7": "感谢你的 Star",
-        "157bb5ecbb": "打开 GitHub",
         "preflightDismiss": "关闭",
         "moveUpWorkspace": "上移工作区",
         "moveDownWorkspace": "下移工作区",
@@ -4181,9 +4155,6 @@
           "ProjectViewWrapper": {
             "463f1205c0": "加载项目视图",
             "23b87ba9f7": "在 GitHub 中打开",
-            "4d2a77a119": "提交功能请求",
-            "55de4fb57a": "{{value0}}，{{value1}} 在 {{value2}} 提交功能请求",
-            "2edf5e7e77": "{{value0}} — Orca 尚不支持 {{value1}} 项目视图，在 {{value2}} 提交功能请求",
             "7245c3d7ac": "清除搜索",
             "c5bc7ec007": "视图筛选条件：{{value0}}",
             "840c268665": "添加仓库",
@@ -4731,8 +4702,6 @@
             "title": "终端问题",
             "errorTitle": "终端错误",
             "e4aa243f8c": "重新启动守护进程",
-            "a7e2fd2699": "提交议题",
-            "5c8ce20be6": "如果这种情况持续存在，请",
             "cc6d997c65": "从此处重新启动终端守护进程以清除失效的守护进程状态",
             "remoteTerminalClosed": "远程终端已关闭",
             "retry": "重试",
@@ -5950,7 +5919,6 @@
           "6adac63cfe": "轮次"
         },
         "StatsPane": {
-          "42d3e0bdf7": "使用情况分析提供商：{{value0}}",
           "c79f073d4c": "使用情况分析",
           "a58aba506f": "已创建 PR",
           "1c96f433e2": "代理工作时间",
@@ -5959,15 +5927,11 @@
           "1e696db2f6": "OpenCode",
           "7d26110cea": "Codex",
           "85457c02fe": "Claude",
-          "b2cf4310ce": "概览",
           "grokUsageTab": "Grok",
           "trackingSince": "自 {{value0}} 起跟踪"
         },
         "UsageOverviewPane": {
           "33f7b043d2": "供应商",
-          "70f36452d4": "缓存共享",
-          "327603fe8b": "活跃天数",
-          "0eaf937335": "预计成本",
           "3887b94ce5": "Token 总数",
           "2d13e57f72": "启用 OpenCode",
           "2f1ee2878b": "启用 Codex",
@@ -5977,16 +5941,13 @@
           "ca6bc5fded": "刷新",
           "e06d1baf5c": "刷新使用概览",
           "c760c481c5": "使用概述",
-          "55c910f4f1": "- 部分型号价格不详",
           "enableMuse": "启用 Muse",
-          "noLocalUsageYet": "尚未找到本地 Claude、Codex、OpenCode 或 Muse 使用情况，概览将在下一个智能体会话写入token日志后填充",
           "providersEnabledWithData": "{{enabled}} 个已启用 - {{withData}} 个有数据",
           "sessionCount_other": "{{formatted}} 个会话"
         },
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
               "d864fc5f98": "输出",
               "5d66fdd7c2": "输入",
               "7080aeaebb": "推理",
@@ -6032,8 +5993,6 @@
             "sections": {
               "32330a6e66": "{{value0}}：{{value1}} Token",
               "57d1448ef8": "启用",
-              "f6df0d7d6d": "多",
-              "1dd166c920": "少",
               "52d9221dc0": "近期 Token 活动热图",
               "c424eb3f8e": "最好的：",
               "69e2b50427": "每日强度",
@@ -6065,9 +6024,7 @@
           "g8h9i0j1k2": "Grok 使用量",
           "b2d3e4f5c6": "来自 Grok CLI OAuth(~/.grok/auth.json)的每周订阅额度，与状态栏使用同一来源",
           "c3e4f5a6b7": "在账户中设置",
-          "h9i0j1k2l3": " • {{value0}}",
           "i0j1k2l3m4": "刷新 Grok 使用量",
-          "d4f5a6b7c8": "刷新",
           "e5a6b7c8d9": "已用每周额度",
           "f6b7c8d9e0": "计费周期重置",
           "a7b8c9d0e1": "Grok 账户设置"
@@ -6336,8 +6293,8 @@
           "66270286ac": "· 可以安全重试",
           "157de228b4": "查看技能",
           "69236de8d6": "正在检查…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
-          "93eb0fe8c7": "Orca 技能链接",
+          "66cff7a804": "https://mmp.local/skills/share/…",
+          "93eb0fe8c7": "MMP 技能链接",
           "releaseNotes": "发行说明：",
           "targetHeader": "安装目标",
           "placementsChecked_one": "已检查 {{count}} 个安装位置",
@@ -6912,11 +6869,7 @@
           "5b120b9634": "匿名提交",
           "c9e5ea0791": "GitHub：",
           "d46ddd66fc": "我们可以改进什么？",
-          "3460258a54": "关注 X",
-          "26108d3699": "加入 Discord",
-          "d245c4ef6c": "GitHub 议题",
-          "9b33530b3d": "其他联系我们的方式",
-          "a828fa4aee": "分享什么是有效的、什么是有问题的，或者 Orca 接下来应该做什么",
+          "a828fa4aee": "分享哪些体验好用、哪些存在问题，或 MMP 下一步应该做什么。",
           "0eb643f07f": "发送反馈",
           "60b721e857": "提交反馈失败，请再试一次",
           "7a46c228b8": "感谢你的反馈",
@@ -6958,7 +6911,6 @@
         "SidebarNav": {
           "80611a8b10": "搜索",
           "0c3395fd32": "搜索工作树和浏览器标签页",
-          "c86d83b5c3": "新功能",
           "1b5c41caee": "Orca 手机端",
           "f323383e9a": "自动化",
           "e7ad3c540d": "打开 Jira 任务",
@@ -6983,21 +6935,13 @@
           "selectedProjects_other": "{{count}} 个项目"
         },
         "SidebarSettingsHelpMenu": {
-          "ad3d3ed7f1": "重启 Orca",
-          "29c56f30ee": "检查更新",
-          "eb9884e55b": "Discord",
-          "5687ab246a": "GitHub",
-          "5f83d86d92": "变更日志",
-          "cdc87f897e": "文档",
           "e565171a7c": "键盘快捷键",
-          "4cf5b868d7": "发送反馈",
           "a428c25998": "设置",
           "2991a0106c": "帮助",
           "4e8f5710d3": "无法重新启动 Orca",
           "5161eef55d": "正在重启 Orca…",
           "f8a2c91d4e": "里程碑",
-          "b7e4d2a19c": "入门引导",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "入门引导"
         },
         "SidebarToolbar": {
           "87d0064026": "工作区板已移到底部栏",
@@ -8357,7 +8301,6 @@
         },
         "AppearancePane": {
           "0cd9b8228f": "选择 Dock 和窗口切换器中显示的应用程序图标",
-          "61d842eca0": "在侧边栏中显示 Orca 手机端 快捷方式，它仍然可以从工具箱中获取",
           "dc29f3cc0d": "侧边栏",
           "ef89200c1f": "当不在终端窗格中时",
           "fd89b5487c": "浅色",
@@ -8390,9 +8333,7 @@
           "907888cd09": "应用程序图标",
           "8e374ce9a3": "文件浏览器",
           "3a5d06686d": "状态栏",
-          "7be0027489": "显示自动化按钮",
           "8063dd3b6b": "标题栏应用程序名称",
-          "d2b4ddbea0": "显示 Orca 手机端按钮",
           "657a7230a2": "IDE字体",
           "95a5581f66": "关闭时最小化到托盘",
           "e90c5d745a": "窗口和侧边栏"
@@ -8829,13 +8770,9 @@
           "editor_preview_tabs": "浏览文件时复用预览标签页",
           "confirm_running_work_close": "关闭活动聊天或终端前确认"
         },
-        "GeneralSupportSection": {
-          "6922c1fa2b": "点击 Orca Star 支持项目",
-          "964acc6bb4": "加星标"
-        },
         "GeneralUpdateSettingsSection": {
           "02dc082e70": "无法开始更新下载",
-          "ceb579abaf": "检查应用程序更新并安装较新的 Orca 版本",
+          "ceb579abaf": "检查应用更新并安装更新的 MMP 版本。",
           "6d27bd46e3": "检查更新",
           "externallyManagedVersionAvailable": "版本 {{version}} 已可用。Orca 无法自行安装此版本，请通过系统软件包管理器更新"
         },
@@ -9073,14 +9010,10 @@
           "5f539ff331": "配对设备"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "Apple Store",
           "e7a3ae8c4e": "移动端",
           "174f4a3c6d": "用手机控制终端和代理",
           "682293cadf": "在左侧边栏顶部显示 Orca 手机端按钮",
           "d4f2b65f30": "在边栏中显示 Orca 手机端 快捷入口",
-          "installIntro": "从",
-          "installOutro": " 安装 Orca Mobile，然后在下方配对",
-          "androidApkLabel": "Android APK",
           "49089c92b3": "显示 Orca 手机端按钮"
         },
         "NotificationsPane": {
@@ -9185,38 +9118,6 @@
           "fullCoverage_other": "检测到的 {{value0}} 个代理均已具备该技能",
           "noCoverage": "请先安装上方技能，然后重新检查",
           "partialCoverage": "检测到的 {{value1}} 个代理中有 {{value0}} 个已具备该技能"
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "创建诊断文件",
-          "a5acaffdb6": "放弃",
-          "aca2c8a367": "发送给支持团队",
-          "798b6f0be5": "打开查看文件",
-          "2ae9a6b63e": "完成",
-          "7f14a1733c": "删除已发送文件",
-          "2801d4ce22": "复制参考 ID",
-          "d8be621237": "请先打开查看文件",
-          "61676df223": "诊断信息已发送，请将此参考 ID 分享给支持团队：{{value0}}",
-          "fd7b3891af": "你已打开查看文件({{value0}})，可以将此文件发送给支持团队，或将其丢弃",
-          "62340d4439": "查看文件已准备好({{value0}})，打开它查看将发送的内容，然后选择是否发送给支持团队",
-          "19ec5e29b3": "将最近的应用活动和错误收集到一个已编辑的文件中，供你在发送前查看，只有在你选择发送后才会上传"
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "将应用诊断信息发送给支持团队",
-          "c18cbe45df": "已删除发送的诊断信息",
-          "7a4944595b": "无法复制参考 ID",
-          "13eb2c65a1": "已复制参考 ID",
-          "860bca9ec9": "已丢弃查看文件",
-          "49fc6c80e8": "诊断信息已发送",
-          "db3228e01a": "已打开查看文件",
-          "a2b3505c77": "已创建查看文件"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "环境变量，取消设置并重新启动以重新启用",
-          "79a0f3c16c": "遥测被禁用",
-          "e3970bbbf5": "由于设置了 CI 环境变量，遥测被禁用，取消设置并重新启动",
-          "fe904ac984": "共享匿名使用数据",
-          "77410e0566": "隐私政策",
-          "8bfdd23a88": "帮助我们弄清楚下一步要构建什么，Orca 会发送匿名计数，记录你使用的功能以及出现故障的位置"
         },
         "QuickCommandsPane": {
           "8764c6e9e4": "删除 {{value0}}",
@@ -9666,7 +9567,8 @@
           "742ca66ea6": "隐私与遥测",
           "c2bb9fc528": "浮动工作区",
           "f1fddf7764": "输入与编辑",
-          "d60b7f0e58": "快捷命令"
+          "d60b7f0e58": "快捷命令",
+          "close": "关闭设置"
         },
         "SettingsFormControls": {
           "42a4d15a30": "没有匹配的字体",
@@ -10395,18 +10297,10 @@
             "1f2880a9d5": "orca",
             "2cfb3420c0": "应用程序图标",
             "e80c2af428": "选择 Dock 和窗口切换器中显示的应用程序图标",
-            "839fb1e3ed": "工具箱",
             "ac79fe4a04": "显示",
             "648eeada79": "隐藏",
             "6cf5f54ce1": "按钮",
             "5bff6a2ef0": "侧边栏",
-            "5e5b8878bf": "手机",
-            "74618577c7": "移动端",
-            "682293cadf": "在左侧边栏顶部显示 Orca 手机端按钮",
-            "4c920ab2d1": "日程",
-            "58f4e22fa2": "自动化",
-            "b186f3cefb": "自动化",
-            "ae13a0d340": "在左侧边栏顶部显示“自动化”按钮",
             "6b846424cc": "Linear",
             "2ee4810f38": "GitHub",
             "0d5a74b606": "任务",
@@ -10540,12 +10434,10 @@
             "matchTerminal": "匹配终端",
             "37e6b58b0e": "用户界面缩放",
             "931c53cd16": "Claude 使用情况",
-            "1b404ee6ad": "显示 Orca 手机端按钮",
             "183e6b8ef9": "Z代码使用",
             "d408ece868": "关闭时最小化到托盘",
             "20e7d30150": "OpenCode Go 使用情况",
             "ca64c95969": "Grok 使用情况",
-            "7f5d534f81": "显示自动化按钮",
             "fb2353b8dd": "标题栏应用程序名称",
             "4af9002a0c": "显示 Git 忽略的文件",
             "b8dc238d07": "资源管理器",
@@ -11426,33 +11318,13 @@
         "privacy": {
           "search": {
             "3922051573": "数据",
-            "e8bc614a18": "禁用",
-            "d8191ae5ca": "环境变量",
-            "94e04427f6": "环境",
-            "664f1a8984": "持续集成",
-            "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "不跟踪",
-            "83a6cd79b3": "不跟踪",
-            "f7a2d9f137": "禁用遥测传输的环境变量",
-            "e058a3c98d": "遥测环境变量",
-            "1686c07fee": "支持",
             "c0494ff48a": "诊断",
-            "8b08f32366": "应用诊断和支持共享控件",
-            "6d258d2ed6": "诊断",
             "ead1deded2": "分享",
-            "27a27b2f63": "选择退出",
-            "4d4bb76bf4": "选择加入",
-            "b021b9cb81": "匿名",
             "79c319948b": "用量",
             "77d3180def": "遥测",
-            "b707cc3981": "通过发送匿名功能使用事件来帮助改进 Orca",
             "2b5a5c312f": "邮差",
             "4104f6f0f3": "分析",
-            "10124159f1": "隐私",
-            "aa3b794c17": "匿名产品使用数据、诊断和遥测控制",
-            "a966af0840": "隐私与遥测",
-            "6776226be7": "共享匿名使用数据"
+            "10124159f1": "隐私"
           }
         },
         "quick": {
@@ -12376,13 +12248,6 @@
           "pendingRuntimeChange": "运行时更改待处理，应用后，新项目工作将使用所选运行时",
           "cancel": "取消",
           "applyRuntimeChange": "应用运行时更改"
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "已设置 DO_NOT_TRACK=1，创建和发送诊断文件已停用",
-          "63d03261d1": "已设置 ORCA_TELEMETRY_DISABLED=1，创建和发送诊断文件已停用",
-          "d37e92a06b": "已设置 ORCA_DIAGNOSTICS_DISABLED=1，应用诊断已关闭",
-          "5ebb31e1fb": "正在 CI 中运行，诊断已关闭",
-          "e27c8d45bf": "诊断已被环境变量停用"
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "按下其他快捷键，或按 Esc 取消",
@@ -16372,8 +16237,8 @@
         "mobile": {
           "platform": {
             "copy": {
-              "downloadApk": "下载 APK",
-              "openAppStore": "打开 App Store"
+              "downloadApk": "打开 Web 应用",
+              "openAppStore": "打开 Web 应用"
             }
           }
         },
@@ -20631,9 +20496,6 @@
         "showFullOutput": "显示完整输出",
         "fullOutputFailed": "无法加载完整输出",
         "fullOutputPartial": "正在显示 {{total}} 中的 {{shown}}",
-        "copyDiff": "复制差异",
-        "diffGap": "未显示的行",
-        "diffTruncated": "差异已截断",
         "row": {
           "running": "正在运行",
           "reading": "正在读取",
@@ -22549,14 +22411,12 @@
         },
         "looks": {
           "activeNow": "当前",
-          "browsePlugins": "浏览插件",
           "browseThemePlugins": "浏览主题插件",
           "colorMode": "颜色模式",
           "darkLook": "深色外观",
           "darkLooks": "深色外观",
           "lightLook": "浅色外观",
           "lightLooks": "浅色外观",
-          "moreThemes": "更多主题",
           "next": "更多外观",
           "orcaDark": "Orca 深色",
           "orcaLight": "Orca 浅色",
@@ -22970,7 +22830,7 @@
       },
       "workspaceCleanup": {
         "title": "工作区清理",
-        "description": "移除你已不再需要的工作区。在移除任何内容之前，Orca 会再次检查是否有未保存的工作",
+        "description": "移除已完成的工作区。在移除任何内容之前，MMP 会再次检查未保存的工作。",
         "unsupportedHost": "此主机上的 Orca 版本不支持自动清理，请更新该主机上的 Orca 以使用这些设置",
         "previewFailed": "无法检查此更改会匹配哪些工作区",
         "pinFailed": "无法保留 {{name}}",
@@ -25693,9 +25553,9 @@
       "table": "表格"
     },
     "unsupported": {
-      "switchLayout": "切换到表格、看板或路线图视图以在 Orca 中处理此项目",
+      "switchLayout": "请切换到表格、看板或路线图视图以在 MMP 中处理此项目。",
       "description": "Orca 可渲染表格、看板和路线图项目视图，此视图使用的布局尚无法渲染",
-      "layoutNotSupported": "Orca 尚不支持{{layout}}项目视图"
+      "layoutNotSupported": "MMP 暂不支持 {{layout}} 项目视图。"
     },
     "authHelp": {
       "hostSignedOut": "`gh` 尚未登录 {{host}}",
@@ -26040,7 +25900,7 @@
     "installOnQuit": {
       "title": "更新已准备就绪，可安装",
       "summary": "退出 Orca，安装完成后重新打开",
-      "quit": "退出 Orca",
+      "quit": "退出 MMP",
       "later": "稍后"
     },
     "installBlock": {
@@ -29382,7 +29242,7 @@
         "origin": "来自 {{who}} 的链接",
         "originAnonymous": "来自分享链接",
         "back": "返回",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "https://mmp.local/bots/share/…"
       },
       "review": {
         "reviewAgain": "重新检查",
@@ -31076,9 +30936,7 @@
     "suggestionTitle": "<lang>{{language}}</lang> 版 Orca",
     "systemResolved": "{{system}}（{{language}}）",
     "suggestionInstall": "安装",
-    "suggestionUse": "使用",
-    "browseOnline": "浏览",
-    "browseOnlineLabel": "在 orca.dev 上浏览社区翻译（在浏览器中打开）"
+    "suggestionUse": "使用"
   },
   "agentCliUpdate": {
     "updating": "正在更新…",
@@ -31221,5 +31079,380 @@
     "itemNeedsYou": "需要你",
     "accessContextExpires": "访问请求 · {{source}} · {{left}} 后过期",
     "toDo": "待办"
+  },
+  "mmp": {
+    "auth": {
+      "confirmPassword": "确认密码",
+      "confirmPasswordPlaceholder": "再次输入管理员密码",
+      "error": {
+        "alreadyInitialized": "管理员账号已初始化，请切换至登录。",
+        "invalidCredentials": "用户名或密码不正确。",
+        "loginFailed": "登录失败，请稍后重试。",
+        "setupFailed": "初始化管理员账号失败，请稍后重试。",
+        "unreachable": "无法连接到 MMP 服务端，请检查服务是否在线。"
+      },
+      "loginTitle": "登录工作台",
+      "manualPairingDescription": "如需连接其他远程运行时，可切换至手动配对码模式并粘贴配对链接。",
+      "manualPairingToggle": "使用手动配对码连接",
+      "modeBadge": "Server-First",
+      "password": "密码",
+      "passwordHint": "至少 {{minLength}} 位字符，用于保护此自托管服务端访问。",
+      "passwordPlaceholderLogin": "输入密码",
+      "passwordPlaceholderSetup": "设置管理员密码",
+      "setupTitle": "初始化管理员账号",
+      "statusControlPlaneOnline": "控制面在线",
+      "statusPendingSetup": "待初始化",
+      "submitLogin": "登录工作台",
+      "submitSetup": "创建管理员并进入工作台",
+      "submittingLogin": "正在登录…",
+      "submittingSetup": "正在初始化…",
+      "switchToManualPairing": "切换至手动配对",
+      "username": "用户名",
+      "validation": {
+        "passwordMismatch": "两次输入的密码不一致。",
+        "passwordRequired": "请输入密码。",
+        "passwordTooShort": "密码长度至少为 {{minLength}} 位字符。",
+        "usernameRequired": "请输入用户名。"
+      }
+    },
+    "bootstrapError": {
+      "badge": "连接异常",
+      "description": "{{serverName}} 已完成身份校验，但未能获取运行时连接凭据。",
+      "logout": "退出当前账号",
+      "retry": "重试连接",
+      "title": "无法自动连接运行时"
+    },
+    "brand": {
+      "workbench": "MMP Workbench",
+      "name": "MMP"
+    },
+    "cluster": {
+      "capsule": {
+        "freeMemory": "· 内存余量 {{memory}}",
+        "headroom": "算力余量",
+        "onlineNodes": "{{online}}/{{total}} 节点在线",
+        "refreshTitle": "点击刷新集群实时遥测状态"
+      },
+      "composer": {
+        "description": "通过 Master 自动调度到最优节点并创建独立 Git Worktree。",
+        "modeClassic": "经典创建",
+        "modeCluster": "集群自动调度",
+        "title": "创建集群工作区"
+      },
+      "filter": {
+        "all": "全部"
+      },
+      "hero": {
+        "availableSuffix": "剩余可用",
+        "awaitingTelemetry": "等待节点上报",
+        "computeHeadroom": "集群算力余量",
+        "controlPlaneTopology": "控制面拓扑",
+        "coreCount": "{{count}} Core",
+        "freeStorage": "空闲存储空间",
+        "memoryPool": "可用内存池",
+        "memoryTotal": "总计 {{total}}",
+        "onlineWeighted": "{{count}} 台在线加权",
+        "schedulableSummary": "可调度 {{schedulable}}/{{total}} 台 · {{cores}} vCPU",
+        "statusBreakdownLabel": "在线 / 暂停 / 离线",
+        "storageDetail": "已用 {{usedPct}}% · 缓存 {{repos}}",
+        "usedPct": "已用 {{pct}}",
+        "vcpuTitle": "集群 vCPU 核心",
+        "workloadsPoolCount": "{{workspaces}} 工作区 · {{projects}} 项目",
+        "workloadsPoolLabel": "活跃工作区 / 项目池"
+      },
+      "jobs": {
+        "awaitingLogs": "等待任务输出日志…",
+        "cliInstall": "下发安装 {{agent}}",
+        "cliUpgrade": "升级 {{agent}}",
+        "cliUpgradeAll": "升级全部已装 CLI",
+        "sectionTitle": "远程下发与更新任务",
+        "workerSelfUpdate": "Worker 探针自更新",
+        "workspaceHydrate": "调度拉取工作区 {{project}}"
+      },
+      "join": {
+        "copiedSuccess": "已复制接入命令，在目标机器终端运行即可自动上线",
+        "copyError": "无法写入剪贴板，请手动复制命令",
+        "description": "在任意 macOS / Linux 主机或容器里运行一行命令，探针会主动加密反连 Master 并上报算力与已装 Agent CLI，无需 SSH 或开放入站端口。",
+        "dockerHintPrefix": "适合纯 Linux 服务器或隔离算力节点。首次使用前可在仓库根目录执行",
+        "dockerTab": "Docker 容器接入",
+        "hostHint": "直接复用宿主机已登录的 Claude / Codex / Agy、Git 凭证和 GPU，支持在控制台远程下发新 Agent 和一键自更新探针。",
+        "hostTab": "宿主机一行命令（推荐）",
+        "mintFailed": "生成接入令牌失败",
+        "onlineCount": "当前在线 {{count}} 台",
+        "regenerate": "重新生成命令",
+        "singleUse": "仅限单次接入（用完即失效）",
+        "tagsLabel": "节点调度标签（逗号分隔，可选）",
+        "tagsPlaceholder": "例如：gpu,mac,home",
+        "title": "接入集群节点（Worker 探针）",
+        "tokenLabel": "令牌备注",
+        "tokenLabelPlaceholder": "例如：公司 GPU 服务器 / Mac Studio"
+      },
+      "metrics": {
+        "activeWorkspaces": "活跃工作区",
+        "available": "真实可用",
+        "bridgeMode": "连接模式",
+        "cachedRepos": "缓存仓库",
+        "cpuLoad": "CPU 负载",
+        "dataDir": "数据目录",
+        "freeSpace": "可用空间",
+        "loadTriplet": "Load 1/5/15",
+        "memory": "内存占用",
+        "platform": "架构平台",
+        "storage": "存储空间",
+        "uptime": "运行时长"
+      },
+      "nav": {
+        "title": "集群节点"
+      },
+      "node": {
+        "addLabel": "标签",
+        "addLabelError": "添加标签失败",
+        "agentCliCount": "Agent CLI ({{count}})",
+        "awaitingProbe": "等待探针上报",
+        "awaitingTelemetry": "等待该主机探针上报 CPU、内存、磁盘与 Agent CLI 画像…",
+        "bridgeFull": "全隧道桥接",
+        "bridgeProbe": "轻量探针",
+        "cordon": "暂停调度",
+        "cordonError": "切换调度状态失败",
+        "cordonSuccess": "{{name}} 已暂停调度（保持现有任务）",
+        "cordonTitle": "暂停调度（保持现有工作区不受影响）",
+        "heartbeatInline": "心跳 {{age}}",
+        "labelPlaceholder": "gpu / prod",
+        "manageAgents": "Agent 管理",
+        "masterBuiltin": "Master 内置",
+        "noInstalledClis": "未检测到已装 CLI",
+        "removeAria": "移除节点 {{name}}",
+        "removeError": "移除节点失败",
+        "removeLabel": "删除标签 {{tag}}",
+        "removeLabelError": "移除标签失败",
+        "removedSuccess": "已移除节点 {{name}}",
+        "selfUpdate": "自更新",
+        "selfUpdateDispatched": "已向 {{name}} 下发探针自更新",
+        "selfUpdateError": "触发自更新失败",
+        "selfUpdateTitle": "从 Master 拉取最新探针版本并自动平滑重启",
+        "uncordon": "恢复调度",
+        "uncordonSuccess": "{{name}} 已恢复调度",
+        "uncordonTitle": "恢复接收新工作区调度",
+        "upgradeToVersion": "升级 v{{version}}",
+        "uptimeInline": "运行 {{uptime}}",
+        "workerProbe": "Worker 探针",
+        "workerVersion": "Worker v{{version}}",
+        "workloadsSummary": "节点仓库与 Worktree 明细 ({{repos}} 仓库 · {{worktrees}} Worktree)"
+      },
+      "page": {
+        "emptyFiltered": "没有匹配当前筛选条件的集群节点。",
+        "joinNode": "接入节点",
+        "loadError": "无法加载集群状态：{{error}}",
+        "loading": "正在读取集群节点资源状态…",
+        "manageAllAgents": "全集群 Agent 管理",
+        "refresh": "刷新集群状态",
+        "searchPlaceholder": "搜索节点名、主机、标签或 CLI…",
+        "updatedAt": "更新于 {{time}}"
+      },
+      "projects": {
+        "addButton": "添加到集群",
+        "addError": "添加集群项目失败",
+        "addedSuccess": "集群项目 {{name}} 已注册，全集群节点均可自动调度",
+        "defaultBranchPlaceholder": "默认分支",
+        "description": "注册一次 Git 仓库，创建工作区时由 Master 自动挑选最空闲或已缓存节点拉取独立 Worktree。",
+        "gitUrlPlaceholder": "粘贴 Git 仓库地址（https://github.com/org/repo.git 或 git@...）",
+        "labelsPlaceholder": "标签约束 (如 gpu)",
+        "removeAria": "移除项目 {{name}}",
+        "removeError": "删除集群项目失败",
+        "removedSuccess": "已从集群项目池移除 {{name}}",
+        "title": "集群项目池"
+      },
+      "provision": {
+        "broadcastSuccess": "已向 {{count}} 台在线节点广播：{{action}}",
+        "clusterDescription": "对当前 {{count}} 台在线节点统一升级已装 CLI，或批量安装新的编码 Agent 与探针更新。",
+        "clusterTitle": "全集群下发与升级 Agent CLI",
+        "dispatchFailed": "下发任务失败",
+        "dispatchedNode": "已下发至 {{nodeName}}：{{action}}",
+        "install": "下发安装",
+        "installed": "已装",
+        "installedVersion": "已装 v{{version}}",
+        "nodeDescription": "远程升级该节点已安装的 claude / codex / agy 等官方 CLI，或按需下发安装新的编码 Agent。",
+        "nodeTitle": "管理节点 Agent · {{name}}",
+        "primaryBadge": "主力",
+        "reinstall": "重装",
+        "searchPlaceholder": "搜索 claude / codex / agy…",
+        "updateClusterProbes": "全集群探针自更新",
+        "updateNodeProbe": "更新该节点探针",
+        "upgrade": "升级",
+        "upgradeAllButton": "一键升级全部已装 CLI"
+      },
+      "schedule": {
+        "noMatchingNode": "无法匹配满足条件的在线节点"
+      },
+      "scheduler": {
+        "agentCliLabel": "编码 Agent CLI",
+        "autoBalancing": "Master 自动负载均衡",
+        "autoInstallCli": "节点缺失所需 CLI 时自动远程下发安装",
+        "autoTarget": "自动择优（按缓存与算力）",
+        "baseBranchLabel": "基础分支",
+        "baseBranchPlaceholder": "main",
+        "branchLabel": "Worktree 分支名（可选）",
+        "branchPlaceholder": "留空自动生成独立分支",
+        "candidatePoints": "{{score}} 分",
+        "classicLocalPath": "经典本机路径",
+        "ecosystemClis": "生态 Agent",
+        "gitUrlPlaceholder": "https://github.com/org/repo.git 或 git@github.com:org/repo.git",
+        "joinHost": "接入主机",
+        "launchFailed": "调度创建工作区失败",
+        "launchSuccess": "已由 Master 调度至 {{nodeName}} 并建好独立 Worktree ({{branch}})",
+        "manageCluster": "管理集群",
+        "masterOnly": "仅 Master 内置节点",
+        "missingGitUrl": "请先选择集群项目或输入 Git 仓库地址",
+        "onlineSummary": "集群在线 {{online}}/{{total}}",
+        "pasteNewRepoUrl": "+ 粘贴新仓库 URL",
+        "predictedTarget": "预计调度至",
+        "primaryClis": "主力 Agent",
+        "projectRepoLabel": "项目仓库（集群共享，添加一次全节点可用）",
+        "scoreBadge": "评分 {{score}}",
+        "selectAgentCli": "选择编码 Agent CLI",
+        "selectExistingProject": "选择已有集群项目",
+        "submit": "自动调度并创建",
+        "submitting": "正在调度并建 Worktree…",
+        "targetNodeLabel": "调度目标节点",
+        "unavailable": "不可用",
+        "willPreinstallCli": "自动预装所需 CLI"
+      },
+      "status": {
+        "cordoned": "暂停调度",
+        "offline": "离线",
+        "online": "在线",
+        "updating": "自更新中"
+      },
+      "time": {
+        "daysAgo": "{{count}}天前",
+        "hoursAgo": "{{count}}小时前",
+        "justNow": "刚刚",
+        "minutesAgo": "{{count}}分钟前",
+        "secondsAgo": "{{count}}秒前",
+        "uptimeDaysHours": "{{days}}天 {{hours}}时",
+        "uptimeHoursMinutes": "{{hours}}时 {{minutes}}分",
+        "uptimeMinutes": "{{minutes}}分钟"
+      }
+    },
+    "common": {
+      "cancel": "取消",
+      "confirm": "确定",
+      "copied": "已复制",
+      "copy": "复制"
+    },
+    "privacy": {
+      "analyticsBadge": "已禁用 · 0 外连",
+      "analyticsDescription": "PostHog 等统计分析 SDK 已在编译与运行时永久禁用，任何本地配置或环境变量均无法重新开启外发遥测。",
+      "analyticsTitle": "使用统计与遥测上报",
+      "crashBadge": "仅限本地",
+      "crashDescription": "崩溃恢复记录与诊断追踪仅保留在当前主机本地供排查，所有外部上传接口均已永久关闭。",
+      "crashTitle": "崩溃转储与诊断日志",
+      "guaranteeAnalyticsDescription": "已彻底移除 PostHog 与产品埋点传输，零心跳、零使用量统计、零外连信标。",
+      "guaranteeAnalyticsTitle": "无外部统计分析",
+      "guaranteeCrashDescription": "崩溃转储、追踪日志与诊断包绝不离开本机，所有外部崩溃与诊断上传通道均已阻断。",
+      "guaranteeCrashTitle": "无崩溃与日志上传",
+      "guaranteeLocalDescription": "提示词、代码仓库、凭据与集群元数据仅在您自托管的 Master 与 Worker 节点内流转。",
+      "guaranteeLocalTitle": "自托管数据主权",
+      "heroBadge": "零遥测 · 已生效",
+      "heroDescription": "MMP 严格以自托管本地模式运行，绝不向任何外部服务器发送使用分析、遥测心跳或崩溃报告。",
+      "heroTitle": "零遥测已永久启用",
+      "policyGroupDescription": "桌面端、服务端与 Worker 节点全局强制执行的运行时隐私边界。",
+      "policyGroupTitle": "隐私与数据边界",
+      "searchZeroTelemetry": "零遥测",
+      "selfHostedBadge": "自托管 · 仅本地",
+      "selfHostedDescription": "所有运行状态、偏好设置与工作区会话均保存在您自己的基础设施本地，零第三方云端依赖。",
+      "selfHostedTitle": "本地优先存储与控制平面"
+    },
+    "web": {
+      "WebConnect": {
+        "mobileScopeRejected": "此二维码仅授予受限的移动端访问权限。如需使用完整 Web 工作台，请前往 设置 → 运行时环境 → 共享此 MMP 服务端 → 新建链接。",
+        "subtitle": "粘贴此浏览器可访问的 MMP 服务端配对链接或配对码。",
+        "title": "连接到 MMP 工作台",
+        "backToSignIn": "返回登录",
+        "connecting": "正在连接…",
+        "defaultServerName": "MMP Server",
+        "manualPairingBadge": "手动配对",
+        "pastePairingLink": "等待配对链接",
+        "readyToPair": "配对就绪"
+      },
+      "bootstrap": {
+        "connecting": "正在连接 {{serverName}}…",
+        "failedFallback": "运行时自动引导失败，请重试。"
+      },
+      "recoverableError": {
+        "description": "请重试 Web 客户端或重新连接到已配对的 MMP 服务端。",
+        "title": "MMP 工作台遇到渲染错误。"
+      }
+    },
+    "artifacts": {
+      "hero": {
+        "docsAndHtml": "文档与 HTML",
+        "gallery": "制品画廊",
+        "mediaAndFiles": "媒体与文件",
+        "published": "已发布",
+        "sharedPreviews": "共享预览",
+        "storage": "存储占用",
+        "total": "总数",
+        "totalSize": "共 {{size}}"
+      }
+    },
+    "landing": {
+      "clusterFirstStep": "第一步：通过一行命令或 Docker 接入远程主机，或直接创建集群自动调度工作区。",
+      "joinRemoteHost": "接入远程主机",
+      "manageClusterNodes": "管理集群节点",
+      "tagline": "Server-First 多节点工作台"
+    },
+    "plugins": {
+      "hero": {
+        "extensionHost": "Obsidian 扩展宿主",
+        "healthyCount": "{{healthy}}/{{total}} 健康",
+        "isolated": "已隔离",
+        "marketplace": "插件市场",
+        "sandbox": "沙箱",
+        "status": "状态",
+        "updatesAvailable": "{{count}} 个可用更新",
+        "upToDate": "已是最新"
+      }
+    },
+    "settings": {
+      "mobile": {
+        "directBrowserTip": "直接使用手机浏览器访问您的 MMP 服务地址即可远程控制终端与 Agent。"
+      },
+      "runtimeEnvironments": {
+        "keywordMmp": "MMP",
+        "keywordRemoteNode": "远程节点"
+      },
+      "runtimeServers": {
+        "kpi": {
+          "connected": "在线连接",
+          "defaultTarget": "默认目标",
+          "pairedNodes": "已配对节点"
+        }
+      }
+    },
+    "sidebar": {
+      "helpMenu": {
+        "clusterNodes": "集群节点",
+        "restartMmp": "重启 MMP",
+        "signOut": "退出登录"
+      }
+    },
+    "skills": {
+      "hero": {
+        "bundledAndPlugin": "内置 · 插件",
+        "home": "主目录",
+        "linksAndRoots": "{{links}} 条链接 · {{roots}} 个根目录",
+        "localRuntime": "本地运行时",
+        "project": "项目",
+        "registry": "技能注册表",
+        "sourcesScanned": "已扫描 {{count}} 个来源"
+      }
+    },
+    "tasks": {
+      "hero": {
+        "activeAndScopes": "{{active}} 个活跃 · {{scopes}} 个作用域",
+        "source": "来源"
+      }
+    }
   }
 }

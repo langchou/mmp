@@ -1,5 +1,4 @@
 // Windows-only daily usage; gather registry/WSL state only while transmission is enabled. Reuse confirmed running distros, otherwise share one probe when user distros exist.
-import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Store } from '../persistence/loading-store/store'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
@@ -25,9 +24,7 @@ import {
   wslHostsGateState
 } from '../wsl/host-lifecycle/wsl-host-gate'
 import { isForeignLink, readWorktreeLinks } from '../git/worktrees/removal/worktree-prune-guard'
-import { isTelemetryEnabled, track } from './client'
 import {
-  buildWslUsageSnapshot,
   classifyLocalWslProject,
   classifyWslHostProject,
   type WslUsageProject,
@@ -35,9 +32,6 @@ import {
 } from './wsl-usage-snapshot'
 
 export const WSL_USAGE_SNAPSHOT_INTERVAL_MS = 24 * 60 * 60 * 1000
-// Hourly ticks compare time only; gathering stays at most daily.
-const RECHECK_MS = 60 * 60 * 1000
-const STAMP_FILE = 'wsl-usage-telemetry.json'
 const WSL_MSI_KEY = 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Lxss\\MSI'
 
 /** The WSL package version the MSI installer records; null for inbox/Store WSL or no addon. */
@@ -195,17 +189,6 @@ export async function gatherWslUsageSnapshotInput(
   }
 }
 
-async function readLastSentAt(file: string): Promise<number | null> {
-  try {
-    const parsed: unknown = JSON.parse(await readFile(file, 'utf8'))
-    const value =
-      parsed && typeof parsed === 'object' && 'lastSentAt' in parsed ? parsed.lastSentAt : null
-    return typeof value === 'number' && Number.isFinite(value) ? value : null
-  } catch {
-    return null
-  }
-}
-
 export type WslUsageReporterDeps = {
   now?: () => number
   platform?: NodeJS.Platform
@@ -214,67 +197,14 @@ export type WslUsageReporterDeps = {
 }
 
 export class WslUsageReporter {
-  private lastSentAt: number | null | undefined
-  private running = false
-  private timer: ReturnType<typeof setInterval> | null = null
-  private readonly stampFile: string
+  constructor(_store: WslUsageStore, _userDataPath: string, _deps: WslUsageReporterDeps = {}) {}
 
-  constructor(
-    private readonly store: WslUsageStore,
-    private readonly userDataPath: string,
-    private readonly deps: WslUsageReporterDeps = {}
-  ) {
-    this.stampFile = join(userDataPath, STAMP_FILE)
-  }
+  start(): void {}
 
-  start(): void {
-    if ((this.deps.platform ?? process.platform) !== 'win32' || this.timer) {
-      return
-    }
-    void this.reportIfDue()
-    this.timer = setInterval(() => void this.reportIfDue(), RECHECK_MS)
-    this.timer.unref?.()
-  }
+  stop(): void {}
 
-  stop(): void {
-    if (this.timer) {
-      clearInterval(this.timer)
-      this.timer = null
-    }
-  }
-
-  /** Returns whether a snapshot was sent. Never throws. */
+  /** Zero-telemetry invariant: never gather or transmit WSL usage snapshots. */
   async reportIfDue(): Promise<boolean> {
-    if ((this.deps.platform ?? process.platform) !== 'win32' || this.running) {
-      return false
-    }
-    // Gate before gathering so opted-out installs pay no registry/wsl.exe read.
-    if (!(this.deps.telemetryEnabled ?? isTelemetryEnabled)()) {
-      return false
-    }
-    this.running = true
-    try {
-      const now = (this.deps.now ?? Date.now)()
-      if (this.lastSentAt === undefined) {
-        this.lastSentAt = await readLastSentAt(this.stampFile)
-      }
-      // A stamp from the future (clock moved back) counts as due rather than blocking for months.
-      const elapsed = this.lastSentAt === null ? Infinity : now - this.lastSentAt
-      if (elapsed >= 0 && elapsed < WSL_USAGE_SNAPSHOT_INTERVAL_MS) {
-        return false
-      }
-      // Stamp attempts before gathering so failed/dropped sends do not repeat the cost hourly.
-      this.lastSentAt = now
-      await writeFile(this.stampFile, JSON.stringify({ lastSentAt: now })).catch(() => {})
-      const input = await (
-        this.deps.gather ?? (() => gatherWslUsageSnapshotInput(this.store, this.userDataPath))
-      )()
-      return track('wsl_usage_snapshot', buildWslUsageSnapshot(input))
-    } catch (error) {
-      console.warn('[telemetry] wsl usage snapshot failed:', error)
-      return false
-    } finally {
-      this.running = false
-    }
+    return false
   }
 }

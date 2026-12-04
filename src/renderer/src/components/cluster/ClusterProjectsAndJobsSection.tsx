@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   deleteClusterProject,
@@ -38,19 +39,21 @@ async function runSavingProjectTask(
   }
 }
 
-function formatJobTitle(job: ClusterJobRecord): string {
-  const agentId = typeof job.payload.agentId === 'string' ? job.payload.agentId : ''
+function formatJobTitle(job: ClusterJobRecord, t: Translate): string {
+  const agent = typeof job.payload.agentId === 'string' ? job.payload.agentId : ''
   switch (job.kind) {
     case 'cli-install':
-      return `下发安装 ${agentId}`
+      return t('mmp.cluster.jobs.cliInstall', 'Install {{agent}}', { agent })
     case 'cli-upgrade':
-      return `升级 ${agentId}`
+      return t('mmp.cluster.jobs.cliUpgrade', 'Upgrade {{agent}}', { agent })
     case 'cli-upgrade-all':
-      return '升级全部已装 CLI'
+      return t('mmp.cluster.jobs.cliUpgradeAll', 'Upgrade all installed CLIs')
     case 'worker-self-update':
-      return '探针自更新'
+      return t('mmp.cluster.jobs.workerSelfUpdate', 'Worker probe self-update')
     case 'workspace-hydrate':
-      return `调度拉取工作区 ${typeof job.payload.projectName === 'string' ? job.payload.projectName : ''}`
+      return t('mmp.cluster.jobs.workspaceHydrate', 'Hydrate workspace {{project}}', {
+        project: typeof job.payload.projectName === 'string' ? job.payload.projectName : ''
+      })
     default:
       return job.kind
   }
@@ -62,6 +65,7 @@ export function ClusterProjectsAndJobsSection({
   selectedJobId,
   onSelectJobId
 }: ClusterProjectsAndJobsSectionProps): React.JSX.Element {
+  const t = useTranslate()
   const [gitUrl, setGitUrl] = useState('')
   const [defaultBranch, setDefaultBranch] = useState('main')
   const [requiredLabels, setRequiredLabels] = useState('')
@@ -88,12 +92,22 @@ export function ClusterProjectsAndJobsSection({
           defaultBranch: defaultBranch.trim() || 'main',
           requiredLabels: labels
         })
-        toast.success(`集群项目 ${res.project.name} 已注册，全集群节点均可自动调度`)
+        toast.success(
+          t(
+            'mmp.cluster.projects.addedSuccess',
+            'Cluster project {{name}} registered for automatic scheduling',
+            { name: res.project.name }
+          )
+        )
         setGitUrl('')
         setRequiredLabels('')
         void refreshSharedClusterOverview()
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : '添加集群项目失败')
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : t('mmp.cluster.projects.addError', 'Failed to add cluster project')
+        )
       }
     })
   }
@@ -101,10 +115,18 @@ export function ClusterProjectsAndJobsSection({
   const handleDeleteProject = async (projectId: string, name: string) => {
     try {
       await deleteClusterProject(projectId)
-      toast.success(`已从集群项目池移除 ${name}`)
+      toast.success(
+        t('mmp.cluster.projects.removedSuccess', 'Removed {{name}} from cluster project pool', {
+          name
+        })
+      )
       void refreshSharedClusterOverview()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : '删除集群项目失败')
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : t('mmp.cluster.projects.removeError', 'Failed to delete cluster project')
+      )
     }
   }
 
@@ -114,13 +136,18 @@ export function ClusterProjectsAndJobsSection({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold tracking-tight text-foreground">集群项目池</h2>
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">
+                {t('mmp.cluster.projects.title', 'Cluster Project Pool')}
+              </h2>
               <span className="inline-flex items-center rounded-full border border-border bg-secondary/70 px-2 py-0.5 font-mono text-2xs text-muted-foreground tabular-nums">
                 {projects.length}
               </span>
             </div>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              注册一次 Git 仓库，创建工作区时由 Master 自动挑选最空闲或已缓存节点拉取独立 Worktree。
+              {t(
+                'mmp.cluster.projects.description',
+                'Register a Git repository once so Master can automatically schedule isolated worktrees onto the best node.'
+              )}
             </p>
           </div>
         </div>
@@ -133,19 +160,22 @@ export function ClusterProjectsAndJobsSection({
             density="compact"
             value={gitUrl}
             onChange={(e) => setGitUrl(e.target.value)}
-            placeholder="粘贴 Git 仓库地址（https://github.com/org/repo.git 或 git@...）"
+            placeholder={t(
+              'mmp.cluster.projects.gitUrlPlaceholder',
+              'Paste Git URL (https://github.com/org/repo.git or git@...)'
+            )}
           />
           <Input
             density="compact"
             value={defaultBranch}
             onChange={(e) => setDefaultBranch(e.target.value)}
-            placeholder="默认分支"
+            placeholder={t('mmp.cluster.projects.defaultBranchPlaceholder', 'Default branch')}
           />
           <Input
             density="compact"
             value={requiredLabels}
             onChange={(e) => setRequiredLabels(e.target.value)}
-            placeholder="标签约束 (如 gpu)"
+            placeholder={t('mmp.cluster.projects.labelsPlaceholder', 'Labels (e.g. gpu)')}
           />
           <button
             type="submit"
@@ -157,7 +187,7 @@ export function ClusterProjectsAndJobsSection({
             ) : (
               <Plus className="size-3.5" />
             )}
-            <span>添加到集群</span>
+            <span>{t('mmp.cluster.projects.addButton', 'Add to Cluster')}</span>
           </button>
         </form>
 
@@ -192,7 +222,9 @@ export function ClusterProjectsAndJobsSection({
                 </div>
                 <button
                   type="button"
-                  aria-label={`移除项目 ${project.name}`}
+                  aria-label={t('mmp.cluster.projects.removeAria', 'Remove project {{name}}', {
+                    name: project.name
+                  })}
                   onClick={() => void handleDeleteProject(project.id, project.name)}
                   className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive"
                 >
@@ -208,7 +240,7 @@ export function ClusterProjectsAndJobsSection({
         <section className="mmp-bento-card space-y-4 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold tracking-tight text-foreground">
-              远程下发与更新任务
+              {t('mmp.cluster.jobs.sectionTitle', 'Remote Provisioning & Update Jobs')}
             </h2>
             <span className="inline-flex items-center rounded-full border border-border bg-secondary/70 px-2 py-0.5 font-mono text-2xs text-muted-foreground tabular-nums">
               {jobs.length}
@@ -216,7 +248,7 @@ export function ClusterProjectsAndJobsSection({
           </div>
           <div className="grid gap-3.5 lg:grid-cols-[280px_1fr]">
             <div className="scrollbar-sleek max-h-60 space-y-1.5 overflow-y-auto pr-1">
-              {jobs.slice(0, 15).map((job) => {
+              {jobs.slice(0, 25).map((job) => {
                 const selected = activeJob?.id === job.id
                 return (
                   <button
@@ -232,7 +264,7 @@ export function ClusterProjectsAndJobsSection({
                   >
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-medium text-foreground">
-                        {formatJobTitle(job)}
+                        {formatJobTitle(job, t)}
                       </div>
                       <div className="truncate text-2xs text-muted-foreground">{job.nodeName}</div>
                     </div>
@@ -254,7 +286,7 @@ export function ClusterProjectsAndJobsSection({
                   <div className="flex items-center gap-1.5 font-medium text-foreground">
                     <TerminalSquare className="size-3.5 text-muted-foreground" />
                     <span>
-                      {formatJobTitle(activeJob)} · {activeJob.nodeName}
+                      {formatJobTitle(activeJob, t)} · {activeJob.nodeName}
                     </span>
                   </div>
                   <span
@@ -274,7 +306,9 @@ export function ClusterProjectsAndJobsSection({
                   <p className="mb-2 text-xs text-destructive">{activeJob.error}</p>
                 ) : null}
                 <pre className="scrollbar-sleek max-h-48 flex-1 overflow-auto font-mono text-2xs leading-relaxed whitespace-pre-wrap text-foreground/90">
-                  {activeJob.logs.length > 0 ? activeJob.logs.join('\n') : '等待任务输出日志…'}
+                  {activeJob.logs.length > 0
+                    ? activeJob.logs.join('\n')
+                    : t('mmp.cluster.jobs.awaitingLogs', 'Waiting for job output logs…')}
                 </pre>
               </div>
             ) : null}

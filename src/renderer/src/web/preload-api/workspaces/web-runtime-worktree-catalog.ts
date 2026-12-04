@@ -2,7 +2,11 @@ import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import type { DetectedWorktreeListResult, Worktree } from '../../../../../shared/worktree/types'
+import { useAppStore } from '@/store/index'
+import { selectDetectedWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import {
+  callEnvironmentEnvelope,
+  callEnvironmentResult,
   callRuntimeEnvelope,
   callRuntimeResult,
   withRuntimeWorktreeOwner
@@ -12,37 +16,73 @@ import type {
   WebRuntimeResultCaller
 } from '../../runtime/client/web-runtime-calls'
 import {
-  assertActiveEnvironment,
+  assertKnownEnvironment,
   requireActiveEnvironment,
+  requireActiveEnvironmentOrNull,
   webRuntimeState
 } from '../../runtime/client/web-runtime-session'
 
 const WEB_RUNTIME_WORKTREE_LIST_LIMIT = 10_000
 
+function resolveEnvironmentCallers(
+  expectedEnvironmentId: string,
+  callResult?: WebRuntimeResultCaller,
+  callEnvelope?: WebRuntimeEnvelopeCaller
+): { callResult: WebRuntimeResultCaller; callEnvelope: WebRuntimeEnvelopeCaller } {
+  const activeId = requireActiveEnvironmentOrNull()?.id
+  if (callResult && callEnvelope) {
+    return { callResult, callEnvelope }
+  }
+  if (activeId && expectedEnvironmentId === activeId) {
+    return {
+      callResult: callResult ?? callRuntimeResult,
+      callEnvelope: callEnvelope ?? callRuntimeEnvelope
+    }
+  }
+  return {
+    callResult:
+      callResult ??
+      ((method, params, timeoutMs) =>
+        callEnvironmentResult(expectedEnvironmentId, method, params, timeoutMs)),
+    callEnvelope:
+      callEnvelope ??
+      ((method, params, timeoutMs) =>
+        callEnvironmentEnvelope(expectedEnvironmentId, method, params, timeoutMs))
+  }
+}
+
 export async function listAllRuntimeDetectedWorktrees(
-  callResult: WebRuntimeResultCaller = callRuntimeResult,
-  callEnvelope: WebRuntimeEnvelopeCaller = callRuntimeEnvelope,
+  callResult?: WebRuntimeResultCaller,
+  callEnvelope?: WebRuntimeEnvelopeCaller,
   useCache = true,
   expectedEnvironmentId = requireActiveEnvironment().id
 ): Promise<Worktree[]> {
+  const isPrimary = expectedEnvironmentId === requireActiveEnvironmentOrNull()?.id
   if (
     useCache &&
+    isPrimary &&
     webRuntimeState.cachedDetectedWorktrees &&
     Date.now() - webRuntimeState.cachedDetectedWorktrees.loadedAt < 5_000
   ) {
     return webRuntimeState.cachedDetectedWorktrees.worktrees
   }
 
-  assertActiveEnvironment(expectedEnvironmentId)
-  const repos = (await callResult<{ repos: Repo[] }>('repo.list')).repos
+  assertKnownEnvironment(expectedEnvironmentId)
+  const callers = resolveEnvironmentCallers(expectedEnvironmentId, callResult, callEnvelope)
+  const repos = (await callers.callResult<{ repos: Repo[] }>('repo.list')).repos
   const detectedLists = await Promise.all(
     repos.map((repo) =>
-      callRuntimeDetectedWorktrees(repo.id, expectedEnvironmentId, callResult, callEnvelope)
+      callRuntimeDetectedWorktrees(
+        repo.id,
+        expectedEnvironmentId,
+        callers.callResult,
+        callers.callEnvelope
+      )
     )
   )
   const worktrees = detectedLists.flatMap((result) => result.worktrees)
-  assertActiveEnvironment(expectedEnvironmentId)
-  if (useCache) {
+  assertKnownEnvironment(expectedEnvironmentId)
+  if (useCache && isPrimary) {
     webRuntimeState.cachedDetectedWorktrees = { loadedAt: Date.now(), worktrees }
   }
   return worktrees
@@ -51,12 +91,13 @@ export async function listAllRuntimeDetectedWorktrees(
 export async function callRuntimeDetectedWorktrees(
   repoId: string,
   expectedEnvironmentId = requireActiveEnvironment().id,
-  callResult: WebRuntimeResultCaller = callRuntimeResult,
-  callEnvelope: WebRuntimeEnvelopeCaller = callRuntimeEnvelope
+  callResult?: WebRuntimeResultCaller,
+  callEnvelope?: WebRuntimeEnvelopeCaller
 ): Promise<DetectedWorktreeListResult> {
-  assertActiveEnvironment(expectedEnvironmentId)
+  assertKnownEnvironment(expectedEnvironmentId)
+  const callers = resolveEnvironmentCallers(expectedEnvironmentId, callResult, callEnvelope)
   const hostId = toRuntimeExecutionHostId(expectedEnvironmentId)
-  const response = await callEnvelope<DetectedWorktreeListResult>(
+  const response = await callers.callEnvelope<DetectedWorktreeListResult>(
     'worktree.detectedList',
     { repo: repoId, acceptRepoCatalogKind: true },
     15_000
@@ -73,8 +114,8 @@ export async function callRuntimeDetectedWorktrees(
     throw new Error(response.error.message)
   }
 
-  assertActiveEnvironment(expectedEnvironmentId)
-  const legacy = await callResult<{ worktrees: Worktree[] }>(
+  assertKnownEnvironment(expectedEnvironmentId)
+  const legacy = await callers.callResult<{ worktrees: Worktree[] }>(
     'worktree.list',
     { repo: repoId, limit: WEB_RUNTIME_WORKTREE_LIST_LIMIT },
     15_000
@@ -109,13 +150,40 @@ export function isMissingPathError(error: unknown): boolean {
   return /\bENOENT\b|not found|no such file/i.test(error.message)
 }
 
+function findStoreWorktreeByPath(worktreePath: string): Worktree | null {
+  try {
+    const state = useAppStore.getState()
+    const candidates: Worktree[] = [...state.allWorktrees()]
+    for (const detected of Object.values(selectDetectedWorktreesByRepo(state))) {
+      candidates.push(...detected.worktrees)
+    }
+    const match = candidates
+      .filter((worktree) => Boolean(worktree.runtimeOwnerEnvironmentId))
+      .map((worktree) => ({
+        worktree,
+        relativePath: relativePathInsideRoot(worktree.path, worktreePath)
+      }))
+      .filter((entry) => entry.relativePath !== null)
+      .sort((a, b) => b.worktree.path.length - a.worktree.path.length)[0]
+    return match?.worktree ?? null
+  } catch {
+    return null
+  }
+}
+
 export async function resolveRuntimeWorktreeByPath(
   worktreePath: string,
-  callResult: WebRuntimeResultCaller = callRuntimeResult,
-  callEnvelope: WebRuntimeEnvelopeCaller = callRuntimeEnvelope,
+  callResult?: WebRuntimeResultCaller,
+  callEnvelope?: WebRuntimeEnvelopeCaller,
   useDetectedWorktreeCache = true,
   expectedEnvironmentId = requireActiveEnvironment().id
 ): Promise<Worktree> {
+  if (!callResult && !callEnvelope) {
+    const storeMatch = findStoreWorktreeByPath(worktreePath)
+    if (storeMatch) {
+      return storeMatch
+    }
+  }
   // Why: hidden-but-open worktrees must still resolve, but `worktree.list` is sidebar-visible only — resolve via detected rows.
   const worktrees = await listAllRuntimeDetectedWorktrees(
     callResult,
@@ -139,8 +207,8 @@ export async function resolveRuntimeWorktreeByPath(
 export async function resolveRuntimeFilePath(
   filePath: string,
   preferredWorktreePath?: string,
-  callResult: WebRuntimeResultCaller = callRuntimeResult,
-  callEnvelope: WebRuntimeEnvelopeCaller = callRuntimeEnvelope,
+  callResult?: WebRuntimeResultCaller,
+  callEnvelope?: WebRuntimeEnvelopeCaller,
   useDetectedWorktreeCache = true,
   expectedEnvironmentId = requireActiveEnvironment().id
 ): Promise<{ worktree: Worktree; relativePath: string }> {

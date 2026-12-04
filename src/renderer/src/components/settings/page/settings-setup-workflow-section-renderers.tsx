@@ -296,7 +296,7 @@ export function renderWorkspaceCleanupSettingsSection(
       title={t('components.settings.workspaceCleanup.title', 'Workspace Cleanup')}
       description={t(
         'components.settings.workspaceCleanup.description',
-        "Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work."
+        "Remove workspaces you're done with. Before removing anything, MMP checks again for unsaved work."
       )}
       searchEntries={navigation.getSectionSearchEntries('workspace-cleanup')}
     >

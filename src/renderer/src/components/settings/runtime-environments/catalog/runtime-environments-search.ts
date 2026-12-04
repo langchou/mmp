@@ -21,8 +21,11 @@ export const getRuntimeEnvironmentsSearchEntry = createLocalizedCatalog((): Sett
     title: resolveRemoteRuntimeServersTitle(legacyTitle),
     description: resolveRemoteRuntimeServersDescription(false, legacyDescription),
     keywords: [
-      'MMP',
-      '远程节点',
+      ...translateSearchKeyword('mmp.settings.runtimeEnvironments.keywordMmp', 'MMP'),
+      ...translateSearchKeyword(
+        'mmp.settings.runtimeEnvironments.keywordRemoteNode',
+        'remote node'
+      ),
       ...translateSearchKeyword(
         'auto.components.settings.runtime.environments.search.d198440ce3',
         'runtime'
@@ -122,8 +125,11 @@ export const getWebRuntimeEnvironmentsSearchEntry = createLocalizedCatalog(
       title: resolveRemoteRuntimeServersTitle(legacyTitle),
       description: resolveRemoteRuntimeServersDescription(true, legacyDescription),
       keywords: [
-        'MMP',
-        '远程节点',
+        ...translateSearchKeyword('mmp.settings.runtimeEnvironments.keywordMmp', 'MMP'),
+        ...translateSearchKeyword(
+          'mmp.settings.runtimeEnvironments.keywordRemoteNode',
+          'remote node'
+        ),
         ...translateSearchKeyword(
           'auto.components.settings.runtime.environments.search.d198440ce3',
           'runtime'

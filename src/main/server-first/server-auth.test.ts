@@ -9,6 +9,7 @@ import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { STATUS_METHODS } from '../runtime/rpc/methods/host-management/status'
 import { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { WebSocketTransport } from '../runtime/rpc/transports/websocket/ws-transport'
+import { resolveServeConfig } from '../../../deploy/server-first/mmp-serve-config.mjs'
 import { createServerFirstHttpHandler } from './server-auth-http-handler'
 import {
   SERVER_AUTH_SESSION_COOKIE,
@@ -87,7 +88,7 @@ afterEach(() => {
 })
 
 describe('ServerAuthStore', () => {
-  it('persists scrypt password hashes and SHA-256 session hashes with mode 0600, surviving reload and enforcing expiry', () => {
+  it('persists scrypt password hashes and SHA-256 session hashes with mode 0600, surviving reload and enforcing expiry', async () => {
     const userDataPath = makeTempDir('mmp-server-auth-store-')
     let clock = 1_700_000_000_000
     const store = new ServerAuthStore({
@@ -95,27 +96,34 @@ describe('ServerAuthStore', () => {
       env: { MMP_SERVER_NAME: 'Studio MMP' },
       now: () => clock
     })
+    await store.ready()
 
     expect(store.isInitialized()).toBe(false)
     expect(store.getServerName()).toBe('Studio MMP')
-    expect(store.login({ username: 'admin', password: 'secret-password' })).toMatchObject({
+    expect(await store.login({ username: 'admin', password: 'secret-password' })).toMatchObject({
       ok: false,
       code: 'not_initialized'
     })
-    expect(store.setupAdmin({ username: 'owner', password: 'short' })).toMatchObject({
+    expect(await store.setupAdmin({ username: 'owner', password: 'short' })).toMatchObject({
       ok: false,
       code: 'invalid_request'
     })
 
-    const setup = store.setupAdmin({ username: 'owner', password: 'correct-horse-password' })
+    const [setup, concurrentSetup] = await Promise.all([
+      store.setupAdmin({ username: 'owner', password: 'correct-horse-password' }),
+      store.setupAdmin({ username: 'racer', password: 'racer-password-123' })
+    ])
     expect(setup.ok).toBe(true)
+    expect(concurrentSetup).toMatchObject({ ok: false, code: 'already_initialized' })
     if (!setup.ok) {
       return
     }
     expect(setup.username).toBe('owner')
     expect(setup.token).toMatch(/^[0-9a-f]{64}$/u)
 
-    expect(store.setupAdmin({ username: 'other', password: 'another-password' })).toMatchObject({
+    expect(
+      await store.setupAdmin({ username: 'other', password: 'another-password' })
+    ).toMatchObject({
       ok: false,
       code: 'already_initialized'
     })
@@ -128,23 +136,24 @@ describe('ServerAuthStore', () => {
     }
 
     const reloaded = new ServerAuthStore({ userDataPath, env: {}, now: () => clock })
+    await reloaded.ready()
     expect(reloaded.isInitialized()).toBe(true)
     expect(reloaded.authenticate([setup.token])).toEqual({
       username: 'owner',
       devAutoAuth: false
     })
-    expect(reloaded.login({ username: 'owner', password: 'wrong-password' })).toMatchObject({
+    expect(await reloaded.login({ username: 'owner', password: 'wrong-password' })).toMatchObject({
       ok: false,
       code: 'invalid_credentials'
     })
     expect(
-      reloaded.login({ username: 'nobody', password: 'correct-horse-password' })
+      await reloaded.login({ username: 'nobody', password: 'correct-horse-password' })
     ).toMatchObject({
       ok: false,
       code: 'invalid_credentials'
     })
 
-    const login = reloaded.login({ username: 'owner', password: 'correct-horse-password' })
+    const login = await reloaded.login({ username: 'owner', password: 'correct-horse-password' })
     expect(login.ok).toBe(true)
     if (!login.ok) {
       return
@@ -154,7 +163,7 @@ describe('ServerAuthStore', () => {
       devAutoAuth: false
     })
 
-    expect(reloaded.revokeSessions([setup.token])).toBe(true)
+    expect(await reloaded.revokeSessions([setup.token])).toBe(true)
     expect(reloaded.authenticate([setup.token])).toBeNull()
     expect(reloaded.authenticate([login.token])).toEqual({
       username: 'owner',
@@ -163,9 +172,10 @@ describe('ServerAuthStore', () => {
 
     clock += SERVER_AUTH_SESSION_TTL_MS + 1
     expect(reloaded.authenticate([login.token])).toBeNull()
+    await reloaded.flush()
   })
 
-  it('auto-seeds admin credentials from MMP_ADMIN_PASSWORD without overwriting existing admin', () => {
+  it('auto-seeds admin credentials from MMP_ADMIN_PASSWORD without overwriting existing admin', async () => {
     const userDataPath = makeTempDir('mmp-server-auth-seed-')
     const seeded = new ServerAuthStore({
       userDataPath,
@@ -174,9 +184,10 @@ describe('ServerAuthStore', () => {
         MMP_ADMIN_PASSWORD: 'seed-password-123'
       }
     })
+    await seeded.ready()
 
     expect(seeded.isInitialized()).toBe(true)
-    const login = seeded.login({ username: 'ops-admin', password: 'seed-password-123' })
+    const login = await seeded.login({ username: 'ops-admin', password: 'seed-password-123' })
     expect(login.ok).toBe(true)
 
     const restarted = new ServerAuthStore({
@@ -186,29 +197,74 @@ describe('ServerAuthStore', () => {
         MMP_ADMIN_PASSWORD: 'different-password-456'
       }
     })
+    await restarted.ready()
     expect(
-      restarted.login({ username: 'different-user', password: 'different-password-456' })
+      await restarted.login({ username: 'different-user', password: 'different-password-456' })
     ).toMatchObject({
       ok: false,
       code: 'invalid_credentials'
     })
-    expect(restarted.login({ username: 'ops-admin', password: 'seed-password-123' })).toMatchObject(
-      {
-        ok: true,
-        username: 'ops-admin'
-      }
-    )
+    expect(
+      await restarted.login({ username: 'ops-admin', password: 'seed-password-123' })
+    ).toMatchObject({
+      ok: true,
+      username: 'ops-admin'
+    })
   })
 
-  it('treats requests as authenticated dev when MMP_DEV_AUTO_AUTH=1', () => {
+  it('treats requests as authenticated dev when MMP_DEV_AUTO_AUTH=1', async () => {
     const userDataPath = makeTempDir('mmp-server-auth-dev-')
     const store = new ServerAuthStore({
       userDataPath,
       env: { MMP_DEV_AUTO_AUTH: '1' }
     })
+    await store.ready()
 
     expect(store.isDevAutoAuth()).toBe(true)
     expect(store.authenticate([])).toEqual({ username: 'dev', devAutoAuth: true })
+  })
+
+  it('refuses MMP_DEV_AUTO_AUTH on non-loopback binds in mmp-serve-config unless explicitly overridden', () => {
+    expect(() =>
+      resolveServeConfig({
+        argv: ['--dev-auto-auth'],
+        env: {},
+        cwd: '/work/run',
+        repoRoot: '/repo/mmp'
+      })
+    ).toThrow(/non-loopback/i)
+
+    expect(() =>
+      resolveServeConfig({
+        argv: ['--bind', '10.0.0.8'],
+        env: { MMP_DEV_AUTO_AUTH: '1' },
+        cwd: '/work/run',
+        repoRoot: '/repo/mmp'
+      })
+    ).toThrow(/non-loopback/i)
+
+    const localCfg = resolveServeConfig({
+      argv: ['--local', '--dev-auto-auth'],
+      env: {},
+      cwd: '/work/run',
+      repoRoot: '/repo/mmp'
+    })
+    expect(localCfg.help).toBe(false)
+    if (!localCfg.help) {
+      expect(localCfg.bind).toBe('127.0.0.1')
+      expect(localCfg.devAutoAuth).toBe(true)
+    }
+
+    const unsafeCfg = resolveServeConfig({
+      argv: ['--bind', '0.0.0.0', '--dev-auto-auth'],
+      env: { MMP_UNSAFE_PUBLIC_DEV_AUTH: '1' },
+      cwd: '/work/run',
+      repoRoot: '/repo/mmp'
+    })
+    expect(unsafeCfg.help).toBe(false)
+    if (!unsafeCfg.help) {
+      expect(unsafeCfg.devAutoAuth).toBe(true)
+    }
   })
 })
 

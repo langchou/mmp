@@ -69,7 +69,7 @@ export function SettingsSection({
       id={id}
       data-settings-section={id}
       className={cn(
-        'scroll-mt-8 space-y-6',
+        'w-full scroll-mt-8 space-y-6',
         fullWidthDescriptionOnNarrow && '@container/settings-section',
         className
       )}
@@ -108,7 +108,7 @@ export function SettingsSection({
           </h2>
           <p
             className={cn(
-              'max-w-3xl text-sm leading-6 text-muted-foreground',
+              'text-sm leading-6 text-muted-foreground',
               fullWidthDescriptionOnNarrow &&
                 '@max-lg/settings-section:col-span-2 @max-lg/settings-section:row-start-2 @max-xs/settings-section:truncate @max-xs/settings-section:text-settings-detail'
             )}
@@ -129,7 +129,7 @@ export function SettingsSection({
         ) : null}
       </div>
       {/* Panes are built from SettingsGroup cards; the body draws no card of its own. */}
-      <div className={cn('flex flex-col gap-7', bodyClassName)}>{children}</div>
+      <div className={cn('flex w-full flex-col gap-7', bodyClassName)}>{children}</div>
     </section>
   )
 }

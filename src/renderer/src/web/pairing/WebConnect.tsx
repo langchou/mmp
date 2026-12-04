@@ -14,8 +14,7 @@ import {
 } from './web-runtime-environment'
 import { parseWebPairingInput, type WebPairingOffer } from './web-pairing'
 import { WebRuntimeClient } from '../runtime/client/web-runtime-client'
-import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import { readWebDeviceKeySupport } from '../runtime/security/web-device-key-support'
 import { webSessionPairingGuidance } from './web-pairing-security-guidance'
 
@@ -49,7 +48,12 @@ async function probeAndSavePairedServer({
     if (!response.ok) {
       throw new Error(response.error.message)
     }
-    if ((response.result as RuntimeStatus | null)?.deviceScope === 'mobile') {
+    if (
+      response.result &&
+      typeof response.result === 'object' &&
+      'deviceScope' in response.result &&
+      response.result.deviceScope === 'mobile'
+    ) {
       setError(mobileScopeMessage)
       return
     }
@@ -74,8 +78,6 @@ export default function WebConnect({
   onBackToServerAuth
 }: WebConnectProps): React.JSX.Element {
   const t = useTranslate()
-  const intlLocale = useIntlLocale()
-  const isZh = intlLocale.toLowerCase().startsWith('zh')
   const existingEnvironment = readStoredWebRuntimeEnvironment()
   const [name, setName] = useState(
     (!confirmReplacingSavedServer && existingEnvironment?.name) || 'MMP Server'
@@ -158,7 +160,7 @@ export default function WebConnect({
               className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/80 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronLeft className="size-3.5 text-muted-foreground" aria-hidden />
-              <span>{isZh ? '返回登录' : 'Back to sign in'}</span>
+              <span>{t('mmp.web.WebConnect.backToSignIn', 'Back to sign in')}</span>
             </button>
           ) : (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3 py-1 text-2xs font-medium text-muted-foreground">
@@ -166,25 +168,23 @@ export default function WebConnect({
                 aria-hidden="true"
                 className="size-2.5 rounded-full border-2 border-status-success bg-status-success-background"
               />
-              <span>Manual Pairing</span>
+              <span>{t('mmp.web.WebConnect.manualPairingBadge', 'Manual Pairing')}</span>
             </span>
           )}
         </div>
 
         <div className="mt-5">
           <p className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
-            MMP Workbench
+            {t('mmp.brand.workbench', 'MMP Workbench')}
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
-            {isZh ? '连接到 MMP 工作台' : t('mmp.web.WebConnect.title', 'Connect to MMP Workbench')}
+            {t('mmp.web.WebConnect.title', 'Connect to MMP Workbench')}
           </h1>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            {isZh
-              ? '粘贴此浏览器可访问的 MMP 服务端配对链接或配对码。'
-              : t(
-                  'mmp.web.WebConnect.subtitle',
-                  'Paste a pairing URL from an MMP Server that this browser can reach.'
-                )}
+            {t(
+              'mmp.web.WebConnect.subtitle',
+              'Paste a pairing URL from an MMP Server that this browser can reach.'
+            )}
           </p>
         </div>
 
@@ -310,20 +310,14 @@ export default function WebConnect({
           }
         />
         <span className="max-w-44 truncate text-muted-foreground">
-          {name.trim() || 'MMP Server'}
+          {name.trim() || t('mmp.web.WebConnect.defaultServerName', 'MMP Server')}
         </span>
         <span className="shrink-0 font-semibold text-foreground">
           {connecting
-            ? isZh
-              ? '正在连接…'
-              : 'Connecting…'
+            ? t('mmp.web.WebConnect.connecting', 'Connecting…')
             : parsedOffer
-              ? isZh
-                ? '配对就绪'
-                : 'Ready to pair'
-              : isZh
-                ? '等待配对链接'
-                : 'Paste pairing link'}
+              ? t('mmp.web.WebConnect.readyToPair', 'Ready to pair')
+              : t('mmp.web.WebConnect.pastePairingLink', 'Paste pairing link')}
         </span>
       </div>
     </div>

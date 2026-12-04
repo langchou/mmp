@@ -27,13 +27,14 @@ import {
 } from '../../runtime/client/web-runtime-calls'
 import {
   closeActiveRuntimeClients,
+  closeRuntimeClientForEnvironment,
   subscribeWebRuntimeStatus,
   readWebRuntimeStatusSnapshots,
-  disconnectActiveRuntimeEnvironment,
   getClientForEnvironment,
+  listAllStoredWebRuntimeEnvironments,
   manuallyDisconnectedEnvironmentIds,
   removeActiveRuntimeEnvironment,
-  requireActiveEnvironmentOrNull,
+  removeSecondaryWebRuntimeEnvironment,
   resolveEnvironment,
   webRuntimeState
 } from '../../runtime/client/web-runtime-session'
@@ -41,10 +42,7 @@ export function createRuntimeEnvironmentsApi(): PreloadApi['runtimeEnvironments'
   return {
     onStatusChanged: subscribeWebRuntimeStatus,
     getStatusSnapshots: async () => readWebRuntimeStatusSnapshots(),
-    list: async () => {
-      const environment = requireActiveEnvironmentOrNull()
-      return environment ? [redactStoredWebRuntimeEnvironment(environment)] : []
-    },
+    list: async () => listAllStoredWebRuntimeEnvironments().map(redactStoredWebRuntimeEnvironment),
     addFromPairingCode: async ({ name, pairingCode }) => {
       const offer = parseWebPairingInput(pairingCode)
       if (!offer) {
@@ -185,22 +183,22 @@ export function createRuntimeEnvironmentsApi(): PreloadApi['runtimeEnvironments'
       const environment = resolveEnvironment(selector)
       if (webRuntimeState.activeEnvironment?.id === environment.id) {
         removeActiveRuntimeEnvironment()
+      } else {
+        removeSecondaryWebRuntimeEnvironment(environment.id)
       }
       manuallyDisconnectedEnvironmentIds.delete(environment.id)
       return { removed: redactStoredWebRuntimeEnvironment(environment) }
     },
     disconnect: async ({ selector }) => {
       const environment = resolveEnvironment(selector)
-      if (webRuntimeState.activeEnvironment?.id === environment.id) {
-        manuallyDisconnectedEnvironmentIds.add(environment.id)
-        disconnectActiveRuntimeEnvironment()
-      }
+      manuallyDisconnectedEnvironmentIds.add(environment.id)
+      closeRuntimeClientForEnvironment(environment.id)
       return { disconnected: redactStoredWebRuntimeEnvironment(environment) }
     },
     connect: ({ selector, timeoutMs }) => {
       const environment = resolveEnvironment(selector)
       manuallyDisconnectedEnvironmentIds.delete(environment.id)
-      closeActiveRuntimeClients()
+      closeRuntimeClientForEnvironment(environment.id)
       return callEnvironmentEnvelope<RuntimeStatus>(
         environment.id,
         'status.get',

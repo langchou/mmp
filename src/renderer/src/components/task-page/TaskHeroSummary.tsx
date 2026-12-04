@@ -130,7 +130,7 @@ export function TaskHeroSummary({
             </div>
             <div className="min-w-0">
               <div className="truncate text-2xs text-muted-foreground">
-                {activeProvider?.label ?? 'Source'}
+                {activeProvider?.label ?? t('mmp.tasks.hero.source', 'Source')}
               </div>
               <div className="mt-0.5 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {scopeCount}
@@ -143,7 +143,7 @@ export function TaskHeroSummary({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="text-2xs text-muted-foreground">
-                {activeProvider?.label ?? 'Source'}
+                {activeProvider?.label ?? t('mmp.tasks.hero.source', 'Source')}
               </div>
               <div className="mt-0.5 truncate text-base font-semibold tracking-tight text-foreground">
                 {categoryLabel}
@@ -167,7 +167,10 @@ export function TaskHeroSummary({
                 {t('auto.components.TaskPage.linearWorktreesColumn', 'Workspaces')}
               </div>
               <div className="mt-0.5 text-sm font-semibold tracking-tight text-foreground tabular-nums">
-                {allWorktrees.length} active · {scopeCount} scopes
+                {t('mmp.tasks.hero.activeAndScopes', '{{active}} active · {{scopes}} scopes', {
+                  active: allWorktrees.length,
+                  scopes: scopeCount
+                })}
               </div>
             </div>
           </div>

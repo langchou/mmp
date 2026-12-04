@@ -3,7 +3,7 @@ import {
   getRuntimeServerConnectionState,
   type RuntimeHostDetails
 } from './runtime-environment-host-details'
-import { useIntlLocale } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 
 export function RuntimeServersKpiSummary({
   environments,
@@ -14,8 +14,7 @@ export function RuntimeServersKpiSummary({
   detailsByEnvironmentId: Readonly<Record<string, RuntimeHostDetails>>
   defaultHostLabel: string
 }): React.JSX.Element {
-  const intlLocale = useIntlLocale()
-  const isZh = intlLocale.toLowerCase().startsWith('zh')
+  const t = useTranslate()
 
   let connectedCount = 0
   for (const environment of environments) {
@@ -27,7 +26,9 @@ export function RuntimeServersKpiSummary({
   return (
     <div className="grid grid-cols-3 gap-6 px-1 pt-1 pb-2">
       <div className="min-w-0 space-y-1">
-        <p className="text-xs text-muted-foreground">{isZh ? '已配对节点' : 'Paired Nodes'}</p>
+        <p className="text-xs text-muted-foreground">
+          {t('mmp.settings.runtimeServers.kpi.pairedNodes', 'Paired Nodes')}
+        </p>
         <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
           {environments.length}
         </p>
@@ -42,14 +43,16 @@ export function RuntimeServersKpiSummary({
                 : 'size-2 shrink-0 rounded-full bg-muted-foreground/50'
             }
           />
-          <span>{isZh ? '在线连接' : 'Connected'}</span>
+          <span>{t('mmp.settings.runtimeServers.kpi.connected', 'Connected')}</span>
         </p>
         <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
           {connectedCount}
         </p>
       </div>
       <div className="min-w-0 space-y-1">
-        <p className="text-xs text-muted-foreground">{isZh ? '默认目标' : 'Default Target'}</p>
+        <p className="text-xs text-muted-foreground">
+          {t('mmp.settings.runtimeServers.kpi.defaultTarget', 'Default Target')}
+        </p>
         <p
           className="truncate text-lg font-semibold tracking-tight text-foreground"
           title={defaultHostLabel}

@@ -249,11 +249,11 @@ function createRuntimeNativeChatTransport(environmentId: string): NativeChatSess
   }
 }
 
-/** Only desktop runtime-owned panes need this adapter; web and local/SSH panes keep the IPC bridge. */
+/** Route every runtime-owned pane through its owning runtime environment (Master or cluster worker). */
 export function getNativeChatSessionTransport(
   runtimeEnvironmentId: string | null
 ): NativeChatSessionTransport {
-  if (runtimeEnvironmentId && !isWebClientLocation()) {
+  if (runtimeEnvironmentId) {
     return createRuntimeNativeChatTransport(runtimeEnvironmentId)
   }
   // The web client's IPC is its paired runtime's RPC, which keeps that route's reread depth.

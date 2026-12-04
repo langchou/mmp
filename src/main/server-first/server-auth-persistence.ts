@@ -1,13 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  unlinkSync,
-  writeFileSync
-} from 'node:fs'
+import { chmod, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { isHex, type StoredAdminRecord, type StoredSessionRecord } from './server-auth-crypto'
 
@@ -17,14 +9,18 @@ export type StoredServerAuthState = {
   sessions: StoredSessionRecord[]
 }
 
-export function readServerAuthState(filePath: string, now: number): StoredServerAuthState {
-  if (!existsSync(filePath)) {
-    return { version: 1, admin: null, sessions: [] }
-  }
+export async function readServerAuthState(
+  filePath: string,
+  now: number
+): Promise<StoredServerAuthState> {
   try {
-    const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8'))
+    const raw = await readFile(filePath, 'utf8')
+    const parsed: unknown = JSON.parse(raw)
     return sanitizeStoredState(parsed, now)
   } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+      return { version: 1, admin: null, sessions: [] }
+    }
     console.warn(
       '[server-auth] Could not read server-auth state; treating as uninitialized:',
       error
@@ -33,22 +29,21 @@ export function readServerAuthState(filePath: string, now: number): StoredServer
   }
 }
 
-export function writeServerAuthStateAtomic(filePath: string, state: StoredServerAuthState): void {
-  mkdirSync(dirname(filePath), { recursive: true, mode: 0o700 })
+export async function writeServerAuthStateAtomic(
+  filePath: string,
+  state: StoredServerAuthState
+): Promise<void> {
+  await mkdir(dirname(filePath), { recursive: true, mode: 0o700 })
   const tmpPath = `${filePath}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`
   const serialized = `${JSON.stringify(state, null, 2)}\n`
   try {
-    writeFileSync(tmpPath, serialized, { encoding: 'utf8', mode: 0o600 })
+    await writeFile(tmpPath, serialized, { encoding: 'utf8', mode: 0o600 })
     if (process.platform !== 'win32') {
-      chmodSync(tmpPath, 0o600)
+      await chmod(tmpPath, 0o600)
     }
-    renameSync(tmpPath, filePath)
+    await rename(tmpPath, filePath)
   } catch (error) {
-    try {
-      unlinkSync(tmpPath)
-    } catch {
-      // Ignore cleanup errors for partial temp files.
-    }
+    await unlink(tmpPath).catch(() => {})
     throw error
   }
 }

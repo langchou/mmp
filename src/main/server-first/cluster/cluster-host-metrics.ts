@@ -1,10 +1,7 @@
-import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { readFile, statfs } from 'node:fs/promises'
+import { runProcess } from '@orca/process-host'
+import { access, readFile, statfs } from 'node:fs/promises'
 import os from 'node:os'
-import { promisify } from 'node:util'
 
-const execFileAsync = promisify(execFile)
 const CPU_SAMPLE_WINDOW_MS = 200
 
 function readCpuTotals(): { idle: number; total: number } {
@@ -69,8 +66,11 @@ export async function readMemoryMetrics(): Promise<{
 
   if (process.platform === 'darwin') {
     try {
-      const { stdout } = await execFileAsync('vm_stat', [], { timeout: 2_000 })
-      const parsed = parseDarwinVmStatAvailableBytes(stdout)
+      const result = await runProcess({ program: 'vm_stat', args: [], timeoutMs: 2_000 })
+      const parsed =
+        result.code === 0 && !result.timedOut
+          ? parseDarwinVmStatAvailableBytes(result.stdout)
+          : null
       if (parsed !== null) {
         availableBytes = Math.min(totalBytes, Math.max(availableBytes, parsed))
       }
@@ -103,7 +103,10 @@ export async function readDiskMetrics(targetDir: string): Promise<{
   usedBytes: number | null
   mountPath: string
 }> {
-  const probePath = existsSync(targetDir) ? targetDir : os.homedir()
+  const probePath = await access(targetDir).then(
+    () => targetDir,
+    () => os.homedir()
+  )
   try {
     const stats = await statfs(probePath)
     const blockSize = Number(stats.bsize)

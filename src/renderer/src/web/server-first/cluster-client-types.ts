@@ -169,6 +169,8 @@ export type ClusterScheduleDecision =
 
 export type ClusterScheduleExecuteResponse = {
   ok: boolean
+  error?: string
+  message?: string
   decision: ClusterScheduleDecision
   job: ClusterJobRecord
   cliInstallJob?: ClusterJobRecord
@@ -178,4 +180,73 @@ export type ClusterScheduleExecuteResponse = {
     branchName?: string
     baseBranch?: string
   } | null
+}
+
+export type ClusterNodeJobActionPayload =
+  | { kind: 'cli-install'; agentId: string }
+  | { kind: 'cli-upgrade'; agentId: string }
+  | { kind: 'cli-upgrade-all' }
+  | { kind: 'worker-self-update' }
+
+export type ClusterJoinTokenCreateInput = {
+  label?: string
+  defaultLabels?: string[]
+  ttlSeconds?: number
+  singleUse?: boolean
+}
+
+export type ClusterNodePatchInput = {
+  name?: string
+  cordoned?: boolean
+  labels?: string[]
+}
+
+export type ClusterProjectUpsertInput = {
+  gitUrl: string
+  name?: string
+  defaultBranch?: string
+  requiredLabels?: string[]
+  preferredCli?: string | null
+}
+
+export type ClusterSchedulePreviewInput = {
+  projectId?: string
+  gitUrl?: string
+  requiredCli?: string | null
+  requiredLabels?: string[]
+  preferredNodeId?: string | null
+  autoInstallMissingCli?: boolean
+}
+
+export type ClusterScheduleExecuteInput = ClusterSchedulePreviewInput & {
+  projectName?: string
+  baseBranch?: string
+  branchName?: string
+}
+
+export class ClusterClientError extends Error {
+  readonly status: number
+  readonly code?: string
+  readonly job?: ClusterJobRecord
+  readonly decision?: ClusterScheduleDecision
+  readonly payload?: unknown
+
+  constructor(
+    message: string,
+    options: {
+      status: number
+      code?: string
+      job?: ClusterJobRecord
+      decision?: ClusterScheduleDecision
+      payload?: unknown
+    }
+  ) {
+    super(message)
+    this.name = 'ClusterClientError'
+    this.status = options.status
+    this.code = options.code
+    this.job = options.job
+    this.decision = options.decision
+    this.payload = options.payload
+  }
 }

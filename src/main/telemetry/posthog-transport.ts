@@ -1,11 +1,9 @@
 import { arch as osArch, platform as osPlatform, release as osRelease } from 'node:os'
 import type * as PostHogSdk from 'posthog-node'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { getMainHttpClient } from '../network/http-client'
 import type { CommonProps, EventName } from '../../shared/telemetry/telemetry-event-classification'
 import type { ConsentState } from './consent'
 
-const OPT_OUT_CAPTURE_ENQUEUE_TIMEOUT_MS = 1_000
 export const POSTHOG_FLUSH_AT = 20
 export const POSTHOG_FLUSH_INTERVAL_MS = 10_000
 
@@ -14,7 +12,6 @@ export function buildCommonProps(
   sid: string,
   channel: 'stable' | 'rc'
 ): CommonProps {
-  // Let authoritative max(64) validation drop overlong versions; truncation would hide invalid data.
   return {
     app_version: getAppEnvironment().getVersion(),
     platform: osPlatform(),
@@ -27,82 +24,24 @@ export function buildCommonProps(
 }
 
 export function waitForCaptureEnqueue(
-  client: PostHogSdk.PostHog,
-  event: EventName,
-  uuid: string
+  _client: PostHogSdk.PostHog,
+  _event: EventName,
+  _uuid: string
 ): Promise<boolean> {
-  return new Promise((resolve) => {
-    let settled = false
-    let stopListening: (() => void) | null = null
-    let timeout: ReturnType<typeof setTimeout> | null = null
-
-    const settle = (enqueued: boolean): void => {
-      if (settled) {
-        return
-      }
-      settled = true
-      if (timeout) {
-        clearTimeout(timeout)
-      }
-      stopListening?.()
-      resolve(enqueued)
-    }
-
-    // Node SDK capture enqueues asynchronously; observe its event before opting out.
-    stopListening = client.on('capture', (payload: unknown) => {
-      if (!payload || typeof payload !== 'object') {
-        return
-      }
-      if (
-        'event' in payload &&
-        payload.event === event &&
-        'uuid' in payload &&
-        payload.uuid === uuid
-      ) {
-        settle(true)
-      }
-    })
-
-    timeout = setTimeout(() => settle(false), OPT_OUT_CAPTURE_ENQUEUE_TIMEOUT_MS)
-  })
+  return Promise.resolve(false)
 }
 
-/** Reapply SDK opt-out each boot for disabled users. Keep pending-banner SDK enabled so the direct Turn Off capture can enqueue before optOut. */
-export function shouldOptOutSdkAtInit(consent: ConsentState): boolean {
-  return consent.effective === 'disabled'
+export function shouldOptOutSdkAtInit(_consent: ConsentState): boolean {
+  return true
 }
 
-let sdk: typeof PostHogSdk | null = null
-let sdkLoad: Promise<void> | null = null
-
-// The SDK is bundled into its own lazy chunk; loading it at startup costs ~58ms before any window (#35752).
+// Zero-telemetry invariant: never import or initialize the PostHog SDK.
 export function loadPostHogSdk(): Promise<void> {
-  return (sdkLoad ??= import('posthog-node').then((module) => {
-    sdk = module
-  }))
+  return Promise.resolve()
 }
 
-export const isPostHogSdkLoaded = (): boolean => sdk !== null
+export const isPostHogSdkLoaded = (): boolean => false
 
-export function createPostHogClient(writeKey: string, consent: ConsentState): PostHogSdk.PostHog {
-  if (!sdk) {
-    throw new Error('PostHog SDK is not loaded')
-  }
-  const client = new sdk.PostHog(writeKey, {
-    host: 'https://us.i.posthog.com',
-    flushAt: POSTHOG_FLUSH_AT,
-    flushInterval: POSTHOG_FLUSH_INTERVAL_MS,
-    // Disable SDK GeoIP/IP enrichment to keep the wire inside the declared allow-list.
-    disableGeoip: true,
-    // Increase offline buffer from 1000 to 5000; overflow drops oldest events.
-    maxQueueSize: 5000,
-    // The SDK's default global fetch skips the desktop session's proxy; resolved per send.
-    // Omit credentials so the desktop session never attaches its cookies to telemetry.
-    fetch: (url, options) => getMainHttpClient().fetch(url, { ...options, credentials: 'omit' })
-  })
-
-  if (shouldOptOutSdkAtInit(consent)) {
-    client.optOut()
-  }
-  return client
+export function createPostHogClient(_writeKey: string, _consent: ConsentState): PostHogSdk.PostHog {
+  throw new Error('Telemetry transport is permanently disabled (Zero Telemetry)')
 }

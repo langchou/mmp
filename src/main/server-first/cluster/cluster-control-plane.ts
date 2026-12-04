@@ -174,6 +174,10 @@ export class ClusterControlPlane {
     return this.store.removeWorkerNode(nodeId)
   }
 
+  flush(): Promise<void> {
+    return this.store.flush()
+  }
+
   stop(): void {
     this.stopped = true
     clearInterval(this.telemetryTimer)

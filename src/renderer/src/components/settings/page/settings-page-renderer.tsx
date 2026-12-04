@@ -158,14 +158,9 @@ export function renderSettingsPage(
         >
           <div
             className={cn(
-              'mx-auto flex w-full flex-col gap-6 px-8',
-              showHeader ? 'pt-5' : 'pt-6',
-              view.isFocusedShortcutsPane ? 'h-full pb-6' : 'pb-24',
-              view.isFocusedSetupGuidePane || view.isWidePluginsPane
-                ? 'max-w-6xl'
-                : view.isFocusedStatsPane
-                  ? 'max-w-[880px]'
-                  : 'max-w-[784px]'
+              'flex w-full flex-col gap-6 px-6 lg:px-8',
+              showHeader ? 'pt-5' : view.isFocusedStatsPane ? 'pt-4' : 'pt-6',
+              view.isFocusedShortcutsPane ? 'h-full pb-6' : 'pb-24'
             )}
           >
             {navigation.visibleNavSections.length === 0 ? (

@@ -158,8 +158,15 @@ export async function handleClusterProjectsAndScheduleRoute(
   const completedJob =
     (await controlPlane.waitForJobCompletion(hydrateDispatch.job.id, 180_000)) ??
     hydrateDispatch.job
-  sendJson(response, completedJob.status === 'failed' ? 500 : 200, {
+  const failed = completedJob.status === 'failed'
+  sendJson(response, failed ? 500 : 200, {
     ok: completedJob.status === 'succeeded',
+    ...(failed
+      ? {
+          error: 'workspace_hydrate_failed',
+          message: completedJob.error || 'Failed to hydrate workspace on scheduled node.'
+        }
+      : {}),
     decision,
     job: completedJob,
     ...(cliInstallJob ? { cliInstallJob } : {}),

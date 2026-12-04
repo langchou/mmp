@@ -1,50 +1,89 @@
 import { useCallback, useEffect, useState } from 'react'
-import type {
-  ClusterJobRecord,
-  ClusterJoinTokenCreated,
-  ClusterNodeSummary,
-  ClusterOverviewResponse,
-  ClusterProjectRecord,
-  ClusterScheduleCandidate,
-  ClusterScheduleDecision,
-  ClusterScheduleExecuteResponse
+import { translate } from '@/i18n/i18n'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
+import {
+  isServerFirstActive,
+  notifyMmpServerSessionExpired,
+  useMmpServerAuth
+} from './server-bootstrap'
+import {
+  ClusterClientError,
+  type ClusterJobRecord,
+  type ClusterJoinTokenCreated,
+  type ClusterJoinTokenCreateInput,
+  type ClusterNodeJobActionPayload,
+  type ClusterNodePatchInput,
+  type ClusterNodeSummary,
+  type ClusterOverviewResponse,
+  type ClusterProjectRecord,
+  type ClusterProjectUpsertInput,
+  type ClusterScheduleCandidate,
+  type ClusterScheduleDecision,
+  type ClusterScheduleExecuteInput,
+  type ClusterScheduleExecuteResponse,
+  type ClusterSchedulePreviewInput
 } from './cluster-client-types'
 
+export { ClusterClientError } from './cluster-client-types'
 export type * from './cluster-client-types'
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export function isServerFirstWebClient(): boolean {
-  return Boolean((globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__)
+  return isServerFirstActive()
+}
+
+function isClusterJobRecord(value: unknown): value is ClusterJobRecord {
+  return isRecord(value) && typeof value.id === 'string' && typeof value.status === 'string'
+}
+
+function isClusterScheduleDecision(value: unknown): value is ClusterScheduleDecision {
+  return isRecord(value) && typeof value.ok === 'boolean' && Array.isArray(value.candidates)
 }
 
 async function clusterFetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     credentials: 'same-origin',
-    headers: {
-      'Content-Type': 'application/json',
-      ...init?.headers
-    },
+    headers: { 'Content-Type': 'application/json', ...init?.headers },
     ...init
   })
-  const payload = (await response.json().catch(() => ({}))) as T & {
-    error?: string
-    message?: string
+  const rawPayload: unknown = await response.json().catch(() => null)
+  const payload = isRecord(rawPayload) ? rawPayload : null
+  if (response.status === 401) {
+    resetSharedClusterOverview()
+    notifyMmpServerSessionExpired()
   }
   if (!response.ok) {
-    throw new Error(payload.message || payload.error || `Request failed (${response.status})`)
+    const job = isClusterJobRecord(payload?.job) ? payload.job : undefined
+    const decision = isClusterScheduleDecision(payload?.decision) ? payload.decision : undefined
+    const code =
+      typeof payload?.error === 'string' && payload.error.trim() ? payload.error.trim() : undefined
+    const message =
+      (typeof job?.error === 'string' && job.error.trim()) ||
+      (typeof payload?.message === 'string' && payload.message.trim()) ||
+      code ||
+      `Request failed (${response.status})`
+    throw new ClusterClientError(message, {
+      status: response.status,
+      code,
+      job,
+      decision,
+      payload
+    })
   }
-  return payload
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every caller invokes clusterFetchJson<T> against its typed Master /api/cluster/* HTTP response schema.
+  return (payload ?? {}) as T
 }
 
 export function fetchClusterOverview(): Promise<ClusterOverviewResponse> {
   return clusterFetchJson<ClusterOverviewResponse>('/api/cluster/overview')
 }
 
-export function createClusterJoinToken(input: {
-  label?: string
-  defaultLabels?: string[]
-  ttlSeconds?: number
-  singleUse?: boolean
-}): Promise<ClusterJoinTokenCreated> {
+export function createClusterJoinToken(
+  input: ClusterJoinTokenCreateInput
+): Promise<ClusterJoinTokenCreated> {
   return clusterFetchJson<ClusterJoinTokenCreated>('/api/cluster/join-tokens', {
     method: 'POST',
     body: JSON.stringify(input)
@@ -60,7 +99,7 @@ export function revokeClusterJoinToken(tokenId: string): Promise<{ ok: boolean }
 
 export function updateClusterNode(
   nodeId: string,
-  patch: { name?: string; cordoned?: boolean; labels?: string[] }
+  patch: ClusterNodePatchInput
 ): Promise<{ node: ClusterNodeSummary }> {
   return clusterFetchJson<{ node: ClusterNodeSummary }>(
     `/api/cluster/nodes/${encodeURIComponent(nodeId)}`,
@@ -76,11 +115,7 @@ export function removeClusterNode(nodeId: string): Promise<{ ok: boolean }> {
 
 export function dispatchClusterNodeJob(
   nodeId: string,
-  payload:
-    | { kind: 'cli-install'; agentId: string }
-    | { kind: 'cli-upgrade'; agentId: string }
-    | { kind: 'cli-upgrade-all' }
-    | { kind: 'worker-self-update' }
+  payload: ClusterNodeJobActionPayload
 ): Promise<{ job: ClusterJobRecord }> {
   return clusterFetchJson<{ job: ClusterJobRecord }>(
     `/api/cluster/nodes/${encodeURIComponent(nodeId)}/jobs`,
@@ -89,11 +124,7 @@ export function dispatchClusterNodeJob(
 }
 
 export function broadcastClusterJob(
-  payload:
-    | { kind: 'cli-install'; agentId: string }
-    | { kind: 'cli-upgrade'; agentId: string }
-    | { kind: 'cli-upgrade-all' }
-    | { kind: 'worker-self-update' },
+  payload: ClusterNodeJobActionPayload,
   nodeIds?: string[]
 ): Promise<{ jobs: ClusterJobRecord[]; skipped: { nodeId: string; reason: string }[] }> {
   return clusterFetchJson('/api/cluster/jobs/broadcast', {
@@ -102,13 +133,9 @@ export function broadcastClusterJob(
   })
 }
 
-export function upsertClusterProject(input: {
-  gitUrl: string
-  name?: string
-  defaultBranch?: string
-  requiredLabels?: string[]
-  preferredCli?: string | null
-}): Promise<{ project: ClusterProjectRecord }> {
+export function upsertClusterProject(
+  input: ClusterProjectUpsertInput
+): Promise<{ project: ClusterProjectRecord }> {
   return clusterFetchJson<{ project: ClusterProjectRecord }>('/api/cluster/projects', {
     method: 'POST',
     body: JSON.stringify(input)
@@ -122,20 +149,19 @@ export function deleteClusterProject(projectId: string): Promise<{ ok: boolean }
   )
 }
 
-export async function previewClusterSchedule(input: {
-  projectId?: string
-  gitUrl?: string
-  requiredCli?: string | null
-  requiredLabels?: string[]
-  preferredNodeId?: string | null
-  autoInstallMissingCli?: boolean
-}): Promise<ClusterScheduleDecision> {
+export async function previewClusterSchedule(
+  input: ClusterSchedulePreviewInput
+): Promise<ClusterScheduleDecision> {
   const response = await fetch('/api/cluster/schedule', {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...input, execute: false })
   })
+  if (response.status === 401) {
+    resetSharedClusterOverview()
+    notifyMmpServerSessionExpired()
+  }
   const payload = (await response.json().catch(() => ({}))) as {
     decision?: ClusterScheduleDecision
     error?: string
@@ -148,41 +174,71 @@ export async function previewClusterSchedule(input: {
   return {
     ok: false,
     error: payload.error || 'schedule_failed',
-    message: payload.message || '无法匹配满足条件的在线节点',
+    message:
+      payload.message ||
+      translate(
+        'mmp.cluster.schedule.noMatchingNode',
+        'No eligible online node matches the requirements'
+      ),
     candidates: payload.candidates || []
   }
 }
 
-export function executeClusterSchedule(input: {
-  projectId?: string
-  projectName?: string
-  gitUrl?: string
-  baseBranch?: string
-  branchName?: string
-  requiredCli?: string | null
-  requiredLabels?: string[]
-  preferredNodeId?: string | null
-  autoInstallMissingCli?: boolean
-}): Promise<ClusterScheduleExecuteResponse> {
+export function executeClusterSchedule(
+  input: ClusterScheduleExecuteInput
+): Promise<ClusterScheduleExecuteResponse> {
   return clusterFetchJson<ClusterScheduleExecuteResponse>('/api/cluster/schedule', {
     method: 'POST',
     body: JSON.stringify({ ...input, execute: true })
   })
 }
 
+type OverviewSubscriber = { onChange: () => void; pollIntervalMs: number }
+
 let sharedOverview: ClusterOverviewResponse | null = null
 let sharedError: string | null = null
 let inflightRefresh: Promise<ClusterOverviewResponse | null> | null = null
-const overviewListeners = new Set<() => void>()
+const overviewSubscribers = new Set<OverviewSubscriber>()
+let activeIntervalMs: number | null = null
+let disposeOverviewPoll: (() => void) | null = null
 
 function notifyOverviewListeners(): void {
-  for (const listener of overviewListeners) {
-    listener()
+  for (const subscriber of overviewSubscribers) {
+    subscriber.onChange()
   }
 }
 
+function reconcileOverviewPolling(): void {
+  let minIntervalMs = Number.POSITIVE_INFINITY
+  for (const subscriber of overviewSubscribers) {
+    if (subscriber.pollIntervalMs > 0 && subscriber.pollIntervalMs < minIntervalMs) {
+      minIntervalMs = subscriber.pollIntervalMs
+    }
+  }
+  const nextIntervalMs = Number.isFinite(minIntervalMs) ? minIntervalMs : null
+  if (nextIntervalMs === activeIntervalMs) {
+    return
+  }
+  disposeOverviewPoll?.()
+  disposeOverviewPoll = null
+  activeIntervalMs = nextIntervalMs
+  if (nextIntervalMs !== null) {
+    disposeOverviewPoll = installWindowVisibilityInterval({
+      run: () => void refreshSharedClusterOverview(),
+      intervalMs: nextIntervalMs,
+      slowWhileUnfocused: true
+    })
+  }
+}
+
+export function resetSharedClusterOverview(): void {
+  sharedOverview = null
+  sharedError = null
+  notifyOverviewListeners()
+}
+
 export function refreshSharedClusterOverview(): Promise<ClusterOverviewResponse | null> {
-  if (!isServerFirstWebClient()) {
+  if (!isServerFirstActive()) {
     return Promise.resolve(null)
   }
   if (inflightRefresh) {
@@ -212,30 +268,32 @@ export function useClusterOverview(options: { pollIntervalMs?: number; enabled?:
   loading: boolean
   refresh: () => Promise<ClusterOverviewResponse | null>
 } {
-  const enabled = (options.enabled ?? true) && isServerFirstWebClient()
+  const serverAuth = useMmpServerAuth()
+  const serverFirstReady =
+    Boolean((globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__) &&
+    serverAuth?.status?.enabled === true &&
+    serverAuth.status.authenticated === true
+  const enabled = (options.enabled ?? true) && serverFirstReady
   const pollIntervalMs = options.pollIntervalMs ?? 8_000
   const [, setVersion] = useState(0)
-
   const refresh = useCallback(() => refreshSharedClusterOverview(), [])
 
   useEffect(() => {
     if (!enabled) {
       return
     }
-    const onChange = () => setVersion((v) => v + 1)
-    overviewListeners.add(onChange)
-    void refreshSharedClusterOverview()
-    const timer =
-      pollIntervalMs > 0
-        ? window.setInterval(() => {
-            void refreshSharedClusterOverview()
-          }, pollIntervalMs)
-        : null
+    const subscriber: OverviewSubscriber = {
+      onChange: () => setVersion((v) => v + 1),
+      pollIntervalMs
+    }
+    overviewSubscribers.add(subscriber)
+    reconcileOverviewPolling()
+    if (pollIntervalMs <= 0 || sharedOverview === null) {
+      void refreshSharedClusterOverview()
+    }
     return () => {
-      overviewListeners.delete(onChange)
-      if (timer !== null) {
-        window.clearInterval(timer)
-      }
+      overviewSubscribers.delete(subscriber)
+      reconcileOverviewPolling()
     }
   }, [enabled, pollIntervalMs])
 

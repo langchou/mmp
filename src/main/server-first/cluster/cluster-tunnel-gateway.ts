@@ -1,11 +1,18 @@
-import { randomUUID } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
 import type { Duplex } from 'node:stream'
 import { WebSocket, WebSocketServer } from 'ws'
 import { extractSessionTokens, parseRequestPathname } from '../server-auth-request'
 import type { ServerAuthStore } from '../server-auth-store'
 import type { ClusterStore } from './cluster-store'
-import type { WorkerInboundMessage } from './cluster-tunnel-protocol'
+import type { WorkerBootstrapOutcome, WorkerInboundMessage } from './cluster-tunnel-protocol'
+import {
+  attachClientRpcStream,
+  closeWorkerRpcMux,
+  createWorkerRpcMuxState,
+  handleWorkerRpcMuxMessage,
+  sendWorkerBootstrapRequest,
+  type WorkerRpcMuxState
+} from './cluster-tunnel-rpc-mux'
 import type { ClusterJobPayload } from './cluster-types'
 
 const WORKER_TUNNEL_PATH = '/api/cluster/worker-tunnel'
@@ -18,7 +25,7 @@ type ActiveWorkerConnection = {
   workerId: string
   ws: WebSocket
   lastHeartbeatAt: number
-  streams: Map<string, WebSocket>
+  mux: WorkerRpcMuxState
 }
 
 export class ClusterTunnelGateway {
@@ -60,21 +67,52 @@ export class ClusterTunnelGateway {
       socket.destroy()
       return true
     }
-    const workerConn = this.connections.get(rpcMatch[1])
-    if (!workerConn || workerConn.ws.readyState !== WebSocket.OPEN) {
+    const workerId = rpcMatch[1]
+    const workerConn = this.connections.get(workerId)
+    const node = this.store.getNode(workerId)
+    if (
+      !workerConn ||
+      workerConn.ws.readyState !== WebSocket.OPEN ||
+      node?.runtimeBridge !== 'full'
+    ) {
       socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n')
       socket.destroy()
       return true
     }
-    this.wss.handleUpgrade(request, socket, head, (clientWs) =>
-      this.bridgeClientRpcSocket(workerConn, clientWs)
-    )
+    this.wss.handleUpgrade(request, socket, head, (clientWs) => {
+      attachClientRpcStream(workerConn.ws, workerConn.mux, clientWs, sendTunnelJson)
+    })
     return true
   }
 
   isWorkerConnected(workerId: string): boolean {
     const conn = this.connections.get(workerId)
     return Boolean(conn && conn.ws.readyState === WebSocket.OPEN)
+  }
+
+  requestWorkerBootstrap(
+    workerId: string,
+    clientName = 'MMP Web Client',
+    options: { endpoint?: string; timeoutMs?: number } = {}
+  ): Promise<WorkerBootstrapOutcome> {
+    const conn = this.connections.get(workerId)
+    if (!conn || conn.ws.readyState !== WebSocket.OPEN) {
+      return Promise.resolve({ ok: false, error: 'Worker is offline.', statusCode: 503 })
+    }
+    const node = this.store.getNode(workerId)
+    if (node?.runtimeBridge !== 'full') {
+      return Promise.resolve({
+        ok: false,
+        error: 'Worker is running in lightweight probe-only mode.',
+        statusCode: 503
+      })
+    }
+    return sendWorkerBootstrapRequest(
+      conn.ws,
+      conn.mux,
+      { clientName, endpoint: options.endpoint, timeoutMs: options.timeoutMs },
+      sendTunnelJson
+    )
   }
 
   dispatchJob(workerId: string, jobId: string, payload: ClusterJobPayload): boolean {
@@ -85,7 +123,7 @@ export class ClusterTunnelGateway {
     if (payload.kind === 'worker-self-update') {
       this.store.setNodeLiveState(workerId, { status: 'updating' })
     }
-    this.sendJson(conn.ws, { type: 'job.dispatch', jobId, payload })
+    sendTunnelJson(conn.ws, { type: 'job.dispatch', jobId, payload })
     return true
   }
 
@@ -140,7 +178,7 @@ export class ClusterTunnelGateway {
         return
       }
       this.connections.delete(authenticatedConn.workerId)
-      this.closeAllStreams(authenticatedConn, 'Worker disconnected')
+      closeWorkerRpcMux(authenticatedConn.mux, 'Worker disconnected')
       const current = this.store.getNode(authenticatedConn.workerId)
       if (current && current.status !== 'updating') {
         this.store.setNodeLiveState(authenticatedConn.workerId, { status: 'offline' })
@@ -163,7 +201,7 @@ export class ClusterTunnelGateway {
     }
     const verifiedNode = this.store.authenticateWorker(msg.workerId, msg.workerToken)
     if (!verifiedNode) {
-      this.sendJson(ws, { type: 'hello.err', message: 'Invalid worker credentials.' })
+      sendTunnelJson(ws, { type: 'hello.err', message: 'Invalid worker credentials.' })
       ws.close(4004, 'Unauthorized worker')
       return null
     }
@@ -176,7 +214,7 @@ export class ClusterTunnelGateway {
       workerId: verifiedNode.id,
       ws,
       lastHeartbeatAt: Date.now(),
-      streams: new Map()
+      mux: createWorkerRpcMuxState()
     }
     this.connections.set(verifiedNode.id, conn)
     this.store.setNodeLiveState(verifiedNode.id, {
@@ -185,7 +223,7 @@ export class ClusterTunnelGateway {
       ...(msg.agentVersion !== undefined ? { agentVersion: msg.agentVersion } : {}),
       ...(msg.runtimeBridge ? { runtimeBridge: msg.runtimeBridge } : {})
     })
-    this.sendJson(ws, { type: 'hello.ok', workerId: verifiedNode.id, serverTime: Date.now() })
+    sendTunnelJson(ws, { type: 'hello.ok', workerId: verifiedNode.id, serverTime: Date.now() })
     return conn
   }
 
@@ -219,57 +257,7 @@ export class ClusterTunnelGateway {
       })
       return
     }
-    if (msg.type === 'rpc.open.err' || msg.type === 'rpc.close') {
-      const clientWs = conn.streams.get(msg.streamId)
-      if (clientWs) {
-        conn.streams.delete(msg.streamId)
-        if (clientWs.readyState === WebSocket.OPEN) {
-          const code = msg.type === 'rpc.open.err' ? 1011 : (msg.code ?? 1000)
-          const reason = msg.type === 'rpc.open.err' ? msg.message : (msg.reason ?? '')
-          clientWs.close(code, reason.slice(0, 120))
-        }
-      }
-      return
-    }
-    if (msg.type === 'rpc.frame') {
-      const clientWs = conn.streams.get(msg.streamId)
-      if (clientWs && clientWs.readyState === WebSocket.OPEN) {
-        clientWs.send(msg.binary ? Buffer.from(msg.data, 'base64') : msg.data)
-      }
-    }
-  }
-
-  private bridgeClientRpcSocket(workerConn: ActiveWorkerConnection, clientWs: WebSocket): void {
-    const streamId = randomUUID()
-    workerConn.streams.set(streamId, clientWs)
-    this.sendJson(workerConn.ws, { type: 'rpc.open', streamId })
-
-    clientWs.on('message', (data, isBinary) => {
-      if (workerConn.ws.readyState !== WebSocket.OPEN) {
-        clientWs.close(1012, 'Worker tunnel closed')
-        return
-      }
-      const payload = isBinary
-        ? (Buffer.isBuffer(data) ? data : Buffer.from(data as ArrayBuffer)).toString('base64')
-        : typeof data === 'string'
-          ? data
-          : data.toString('utf8')
-      this.sendJson(workerConn.ws, { type: 'rpc.frame', streamId, binary: isBinary, data: payload })
-    })
-
-    clientWs.on('close', (code, reason) => {
-      if (workerConn.streams.delete(streamId) && workerConn.ws.readyState === WebSocket.OPEN) {
-        this.sendJson(workerConn.ws, {
-          type: 'rpc.close',
-          streamId,
-          code,
-          reason: reason.toString('utf8')
-        })
-      }
-    })
-    clientWs.on('error', () => {
-      workerConn.streams.delete(streamId)
-    })
+    handleWorkerRpcMuxMessage(conn.ws, conn.mux, msg, sendTunnelJson)
   }
 
   private sweepStaleConnections(): void {
@@ -278,34 +266,25 @@ export class ClusterTunnelGateway {
       if (now - conn.lastHeartbeatAt > WORKER_STALE_TIMEOUT_MS) {
         this.teardownWorkerConnection(conn, 'Worker heartbeat timeout')
       } else if (conn.ws.readyState === WebSocket.OPEN) {
-        this.sendJson(conn.ws, { type: 'ping', ts: now })
+        sendTunnelJson(conn.ws, { type: 'ping', ts: now })
       }
     }
-  }
-
-  private closeAllStreams(conn: ActiveWorkerConnection, reason: string): void {
-    for (const clientWs of conn.streams.values()) {
-      if (clientWs.readyState === WebSocket.OPEN) {
-        clientWs.close(1012, reason.slice(0, 120))
-      }
-    }
-    conn.streams.clear()
   }
 
   private teardownWorkerConnection(conn: ActiveWorkerConnection, reason: string): void {
     if (this.connections.get(conn.workerId) === conn) {
       this.connections.delete(conn.workerId)
     }
-    this.closeAllStreams(conn, reason)
+    closeWorkerRpcMux(conn.mux, reason)
     if (conn.ws.readyState === WebSocket.OPEN || conn.ws.readyState === WebSocket.CONNECTING) {
       conn.ws.close(1000, reason.slice(0, 120))
     }
     this.store.setNodeLiveState(conn.workerId, { status: 'offline' })
   }
+}
 
-  private sendJson(ws: WebSocket, payload: unknown): void {
-    if (ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(payload))
-    }
+function sendTunnelJson(ws: WebSocket, payload: unknown): void {
+  if (ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(payload))
   }
 }

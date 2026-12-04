@@ -62,6 +62,8 @@ export function createServerFirstHttpHandler(
     }
 
     if (options.clusterControlPlane && isClusterHttpPath(pathname)) {
+      await options.store.ready()
+      await options.clusterControlPlane.store.ready()
       return handleClusterHttpRequest(request, response, {
         controlPlane: options.clusterControlPlane,
         authStore: options.store
@@ -73,6 +75,7 @@ export function createServerFirstHttpHandler(
     }
 
     try {
+      await options.store.ready()
       await dispatchServerFirstApi(pathname, request, response, options)
     } catch (error) {
       console.error('[server-first] HTTP API request failed:', error)
@@ -150,11 +153,11 @@ async function dispatchServerFirstApi(
     }
     const isSetup = pathname === '/api/server-auth/setup'
     const result = isSetup
-      ? store.setupAdmin({
+      ? await store.setupAdmin({
           username: bodyResult.body.username,
           password: bodyResult.body.password
         })
-      : store.login({
+      : await store.login({
           username: bodyResult.body.username,
           password: bodyResult.body.password
         })
@@ -185,7 +188,7 @@ async function dispatchServerFirstApi(
       sendMethodNotAllowed(response, 'POST')
       return
     }
-    store.revokeSessions(extractSessionTokens(request))
+    await store.revokeSessions(extractSessionTokens(request))
     response.setHeader('Set-Cookie', buildClearSessionCookie(isSecureRequest(request)))
     sendJson(response, 200, { ok: true })
     return

@@ -148,7 +148,7 @@ export function UsageTokenActivityMatrix({
   ]
 
   return (
-    <section className="space-y-3.5 border-t border-border/60 pt-5">
+    <section className="w-full space-y-3.5 border-t border-border/60 pt-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h4 className="text-sm font-medium text-foreground">{copy.tokenActivity}</h4>
         <div className="flex items-center gap-1.5" role="group" aria-label={copy.tokenActivity}>
@@ -175,17 +175,17 @@ export function UsageTokenActivityMatrix({
       </div>
 
       <TooltipProvider>
-        <div className="overflow-x-auto pb-1">
-          <div className="min-w-[28rem] space-y-2">
-            <div className="grid grid-cols-[repeat(28,minmax(0,1fr))] gap-1">
+        <div className="w-full overflow-x-auto pb-1">
+          <div className="w-full min-w-[28rem] space-y-2">
+            <div className="grid w-full grid-cols-[repeat(28,minmax(0,1fr))] gap-1 sm:gap-1.5">
               {columns.map((column, colIdx) => (
-                <div key={column[0]?.day ?? colIdx} className="flex flex-col gap-1">
+                <div key={column[0]?.day ?? colIdx} className="flex flex-col gap-1 sm:gap-1.5">
                   {column.map((cell) => (
                     <Tooltip key={cell.day}>
                       <TooltipTrigger asChild>
                         <div
                           className={cn(
-                            'aspect-square w-full rounded-[3px] transition-opacity hover:opacity-80',
+                            'aspect-square w-full rounded-[4px] transition-opacity hover:opacity-80',
                             CELL_LEVEL_CLASS[cell.level]
                           )}
                           aria-label={`${cell.day}: ${formatTokens(cell.rawTokens, intlLocale)}`}
@@ -202,7 +202,7 @@ export function UsageTokenActivityMatrix({
               ))}
             </div>
 
-            <div className="grid grid-cols-[repeat(28,minmax(0,1fr))] px-0.5 text-2xs text-muted-foreground">
+            <div className="grid w-full grid-cols-[repeat(28,minmax(0,1fr))] gap-1 px-0.5 text-2xs text-muted-foreground sm:gap-1.5">
               {columns.map((column, colIdx) => {
                 const match = monthLabels.find((item) => item.colIndex === colIdx)
                 return (

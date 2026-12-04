@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 
 type ClusterComposerModeToggleProps = {
@@ -10,6 +11,8 @@ export function ClusterComposerModeToggle({
   mode,
   onModeChange
 }: ClusterComposerModeToggleProps): React.JSX.Element {
+  const t = useTranslate()
+
   return (
     <div className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/70 p-1 text-2xs">
       <button
@@ -22,7 +25,7 @@ export function ClusterComposerModeToggle({
             : 'border-transparent text-muted-foreground hover:text-foreground'
         )}
       >
-        集群自动调度
+        {t('mmp.cluster.composer.modeCluster', 'Cluster auto-schedule')}
       </button>
       <button
         type="button"
@@ -34,7 +37,7 @@ export function ClusterComposerModeToggle({
             : 'border-transparent text-muted-foreground hover:text-foreground'
         )}
       >
-        经典创建
+        {t('mmp.cluster.composer.modeClassic', 'Classic create')}
       </button>
     </div>
   )

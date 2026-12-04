@@ -36,14 +36,20 @@ export function ArtifactsHeroSummary({
               <span className="font-medium text-foreground/90">
                 {t('auto.components.artifacts.ArtifactsPage.title', 'Artifacts')}
               </span>
-              <span className="tabular-nums">{formatBytesOneDecimal(totalBytes)} total</span>
+              <span className="tabular-nums">
+                {t('mmp.artifacts.hero.totalSize', '{{size}} total', {
+                  size: formatBytesOneDecimal(totalBytes)
+                })}
+              </span>
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">
                   {totalCount}
                 </span>
-                <span className="text-xs text-muted-foreground">Published</span>
+                <span className="text-xs text-muted-foreground">
+                  {t('mmp.artifacts.hero.published', 'Published')}
+                </span>
               </div>
               <span className="font-mono text-xs text-muted-foreground tabular-nums">
                 {formatBytesOneDecimal(totalBytes)}
@@ -62,19 +68,25 @@ export function ArtifactsHeroSummary({
 
           <div className="grid grid-cols-3 gap-5 pt-0.5">
             <div className="min-w-0">
-              <div className="truncate text-2xs text-muted-foreground">Total</div>
+              <div className="truncate text-2xs text-muted-foreground">
+                {t('mmp.artifacts.hero.total', 'Total')}
+              </div>
               <div className="mt-0.5 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {totalCount}
               </div>
             </div>
             <div className="min-w-0">
-              <div className="truncate text-2xs text-muted-foreground">Docs & HTML</div>
+              <div className="truncate text-2xs text-muted-foreground">
+                {t('mmp.artifacts.hero.docsAndHtml', 'Docs & HTML')}
+              </div>
               <div className="mt-0.5 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {htmlCount}
               </div>
             </div>
             <div className="min-w-0">
-              <div className="truncate text-2xs text-muted-foreground">Media & Files</div>
+              <div className="truncate text-2xs text-muted-foreground">
+                {t('mmp.artifacts.hero.mediaAndFiles', 'Media & Files')}
+              </div>
               <div className="mt-0.5 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {mediaCount}
               </div>
@@ -85,9 +97,11 @@ export function ArtifactsHeroSummary({
         <div className="mmp-bento-card flex flex-col justify-between gap-3.5 rounded-2xl border border-border bg-card p-4 lg:col-span-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-2xs text-muted-foreground">Artifact Gallery</div>
+              <div className="text-2xs text-muted-foreground">
+                {t('mmp.artifacts.hero.gallery', 'Artifact Gallery')}
+              </div>
               <div className="mt-0.5 truncate text-base font-semibold tracking-tight text-foreground">
-                Shared Previews
+                {t('mmp.artifacts.hero.sharedPreviews', 'Shared Previews')}
               </div>
             </div>
             <span className="inline-flex size-2.5 shrink-0 rounded-full border-2 border-status-success bg-status-success-background" />
@@ -98,7 +112,9 @@ export function ArtifactsHeroSummary({
               <Files className="size-4" />
             </div>
             <div className="min-w-0 text-right">
-              <div className="text-2xs text-muted-foreground">Storage</div>
+              <div className="text-2xs text-muted-foreground">
+                {t('mmp.artifacts.hero.storage', 'Storage')}
+              </div>
               <div className="mt-0.5 text-sm font-semibold tracking-tight text-foreground tabular-nums">
                 {formatBytesOneDecimal(totalBytes)}
               </div>

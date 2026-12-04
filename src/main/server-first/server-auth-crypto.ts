@@ -1,14 +1,47 @@
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 
 export const SERVER_AUTH_MIN_PASSWORD_LENGTH = 6
 export const SERVER_AUTH_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60
 export const SERVER_AUTH_SESSION_TTL_MS = SERVER_AUTH_SESSION_TTL_SECONDS * 1000
 
 const SCRYPT_KEY_LENGTH = 64
+const MAX_CONCURRENT_SCRYPT = 4
 const PASSWORD_SALT_BYTES = 16
 const SESSION_TOKEN_BYTES = 32
 const MAX_USERNAME_LENGTH = 64
 const MAX_PASSWORD_LENGTH = 256
+
+let activeScryptOps = 0
+const scryptWaitQueue: (() => void)[] = []
+
+function deriveScryptBounded(password: string, saltHex: string): Promise<Buffer> {
+  const execute = (): Promise<Buffer> =>
+    new Promise<Buffer>((resolve, reject) => {
+      scrypt(password, saltHex, SCRYPT_KEY_LENGTH, (error, derivedKey) => {
+        activeScryptOps -= 1
+        const next = scryptWaitQueue.shift()
+        if (next) {
+          next()
+        }
+        if (error) {
+          reject(error)
+          return
+        }
+        resolve(derivedKey)
+      })
+    })
+
+  if (activeScryptOps < MAX_CONCURRENT_SCRYPT) {
+    activeScryptOps += 1
+    return execute()
+  }
+  return new Promise<Buffer>((resolve, reject) => {
+    scryptWaitQueue.push(() => {
+      activeScryptOps += 1
+      void execute().then(resolve, reject)
+    })
+  })
+}
 
 export type StoredAdminRecord = {
   username: string
@@ -24,13 +57,13 @@ export type StoredSessionRecord = {
   expiresAt: number
 }
 
-export function createAdminRecord(
+export async function createAdminRecord(
   username: string,
   password: string,
   createdAt: number
-): StoredAdminRecord {
+): Promise<StoredAdminRecord> {
   const passwordSaltHex = randomBytes(PASSWORD_SALT_BYTES).toString('hex')
-  const passwordHashHex = hashPassword(password, passwordSaltHex)
+  const passwordHashHex = await hashPassword(password, passwordSaltHex)
   return {
     username,
     passwordSaltHex,
@@ -55,16 +88,17 @@ export function mintSessionRecord(
   }
 }
 
-export function hashPassword(password: string, saltHex: string): string {
-  return scryptSync(password, saltHex, SCRYPT_KEY_LENGTH).toString('hex')
+export async function hashPassword(password: string, saltHex: string): Promise<string> {
+  const derived = await deriveScryptBounded(password, saltHex)
+  return derived.toString('hex')
 }
 
-export function verifyPassword(
+export async function verifyPassword(
   password: string,
   saltHex: string,
   expectedHashHex: string
-): boolean {
-  const actual = scryptSync(password, saltHex, SCRYPT_KEY_LENGTH)
+): Promise<boolean> {
+  const actual = await deriveScryptBounded(password, saltHex)
   const expected = Buffer.from(expectedHashHex, 'hex')
   if (actual.length !== expected.length || expected.length !== SCRYPT_KEY_LENGTH) {
     return false

@@ -1,137 +1,53 @@
-// Centralize runtime consent precedence. Environment/CI overrides never mutate persisted preference, so removing them restores user intent.
+// MMP enforces unconditional Zero Telemetry; consent always resolves disabled and never persists opt-in.
 
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { TelemetryConsentState } from '../../shared/telemetry/telemetry-consent-types'
 import type { Store } from '../persistence/loading-store/store'
-import { formatLocalDay, shiftDay } from '../usage/reporting/range-query/usage-calendar-range'
-import { getActiveTeamCapabilities } from '../orca-profiles/cloud-auth/active-team-capabilities'
-import { getActiveManagedPolicy } from '../orca-profiles/managed-policy/managed-policy-state'
+import { shiftDay } from '../usage/reporting/range-query/usage-calendar-range'
 
-// Retain pending-banner vs explicit-disabled reasons for UI; shared types cross IPC while this re-export preserves main callers.
+// Retain shared IPC union re-export to preserve main callers.
 export type ConsentState = TelemetryConsentState
 
-const CI_ENV_VARS = [
-  'CI',
-  'GITHUB_ACTIONS',
-  'GITLAB_CI',
-  'CIRCLECI',
-  'TRAVIS',
-  'BUILDKITE',
-  'JENKINS_URL',
-  'TEAMCITY_VERSION'
-] as const
-
-// Warn once per misconfigured variable so noisy shell profiles cannot flood stderr on every event.
-const warnedMisconfigured = new Set<string>()
-
-function warnOnceMisconfigured(name: string, raw: string): void {
-  if (warnedMisconfigured.has(name)) {
-    return
-  }
-  warnedMisconfigured.add(name)
-  // Misconfiguration belongs on stderr, separate from user-facing output.
-  process.stderr.write(
-    `[telemetry] ${name}=${JSON.stringify(raw)} is not a recognized truthy value ` +
-      `(expected "1" or "true"); treating as unset.\n`
-  )
+const ZERO_TELEMETRY_CONSENT: ConsentState = {
+  effective: 'disabled',
+  reason: 'orca_disabled'
 }
 
-function isEnvVarTruthy(name: string): boolean {
-  const v = process.env[name]
-  if (!v) {
-    return false
-  }
-  const normalized = v.trim().toLowerCase()
-  if (normalized === '1' || normalized === 'true') {
-    return true
-  }
-  warnOnceMisconfigured(name, v)
-  return false
-}
-
-function resolveEnvOverride(): ConsentState | null {
-  if (
-    getActiveManagedPolicy()?.disableTelemetry === true ||
-    getActiveTeamCapabilities()?.teamPolicy?.disableTelemetry === true
-  ) {
-    return { effective: 'disabled', reason: 'orca_disabled' }
-  }
-  if (isEnvVarTruthy('DO_NOT_TRACK')) {
-    return { effective: 'disabled', reason: 'do_not_track' }
-  }
-  if (isEnvVarTruthy('ORCA_TELEMETRY_DISABLED')) {
-    return { effective: 'disabled', reason: 'orca_disabled' }
-  }
-  // Any nonempty CI marker disables transmission, including non-boolean build IDs.
-  if (CI_ENV_VARS.some((v) => process.env[v] !== undefined && process.env[v] !== '')) {
-    return { effective: 'disabled', reason: 'ci' }
-  }
-  return null
-}
-
-/** Env/CI overrides beat any stored choice, so consent-change paths must not re-enable or emit through them. */
+/** Zero-telemetry builds lock sharing off unconditionally so consent-change paths never re-enable transmission. */
 export function isConsentEnvOverridden(): boolean {
-  return resolveEnvOverride() !== null
+  return true
 }
 
-export function resolveConsent(settings: GlobalSettings): ConsentState {
-  const envOverride = resolveEnvOverride()
-  if (envOverride) {
-    return envOverride
-  }
-
-  const t = settings.telemetry
-  // Missing migrated settings fail closed to pending banner rather than silently enabling transmission.
-  if (!t) {
-    return { effective: 'pending_banner' }
-  }
-
-  if (t.optedIn === true) {
-    return { effective: 'enabled' }
-  }
-  if (t.optedIn === false) {
-    return { effective: 'disabled', reason: 'user_opt_out' }
-  }
-
-  return { effective: 'pending_banner' }
+export function resolveConsent(_settings: GlobalSettings): ConsentState {
+  return ZERO_TELEMETRY_CONSENT
 }
 
-/** Opt-in update that keeps install identity and stamps the day sharing turns on from off or pending. */
+/** Keeps install identity intact while forcing persisted telemetry opt-in off. */
 export function telemetryWithOptIn(
   settings: GlobalSettings,
-  optedIn: boolean,
-  now = new Date()
+  _optedIn: boolean,
+  _now = new Date()
 ): NonNullable<GlobalSettings['telemetry']> {
-  const turnsOn = optedIn && resolveConsent(settings).effective !== 'enabled'
   return {
-    // Only broken migration can omit telemetry; updateSettings deep-merges fallback state.
     ...(settings.telemetry ?? { installId: '', existedBeforeTelemetryRelease: true }),
-    optedIn,
-    // An env override keeps sharing off, so the day it is lifted still needs stamping.
-    ...(turnsOn
-      ? { sharingResumedDay: formatLocalDay(now), sharingWasOff: isConsentEnvOverridden() }
-      : {}),
-    ...(optedIn ? {} : { sharingWasOff: true })
+    optedIn: false,
+    sharingWasOff: true
   }
 }
 
-/** Env overrides can turn sharing off and on between launches, so each launch records the change. */
+/** Ensures legacy profiles settle to optedIn: false and sharingWasOff: true on launch without showing consent banners. */
 export function telemetryAtLaunch(
   settings: GlobalSettings,
-  now = new Date()
+  _now = new Date()
 ): NonNullable<GlobalSettings['telemetry']> | null {
   const telemetry = settings.telemetry
   if (!telemetry) {
     return null
   }
-  const on = resolveConsent(settings).effective === 'enabled'
-  // Unset after an upgrade: earlier launches may have had sharing off, so stamp once.
-  if (telemetry.sharingWasOff !== undefined && on === !telemetry.sharingWasOff) {
+  if (telemetry.optedIn === false && telemetry.sharingWasOff === true) {
     return null
   }
-  return on
-    ? { ...telemetry, sharingWasOff: false, sharingResumedDay: formatLocalDay(now) }
-    : { ...telemetry, sharingWasOff: true }
+  return { ...telemetry, optedIn: false, sharingWasOff: true }
 }
 
 export function recordSharingAtLaunch(store: Store): void {

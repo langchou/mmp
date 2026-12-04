@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import { getDefaultSettings } from '../../shared/orca-profiles/constants'
-import { telemetryAtLaunch, telemetryWithOptIn } from './consent'
+import {
+  isBeforeSharingResumed,
+  isConsentEnvOverridden,
+  resolveConsent,
+  telemetryAtLaunch,
+  telemetryWithOptIn
+} from './consent'
 
 const ENV = [
   'DO_NOT_TRACK',
@@ -19,37 +25,77 @@ const settings = (telemetry: GlobalSettings['telemetry']): GlobalSettings => ({
   ...getDefaultSettings('/home'),
   telemetry
 })
-// Local noon keeps the local calendar day stable in any time zone.
 const noon = (day: number) => new Date(2026, 10, day, 12)
 
 afterEach(() => vi.unstubAllEnvs())
 
-describe('sharing resumed day', () => {
-  it('stamps the day sharing is on again after any launch or toggle saw it off', () => {
+describe('zero-telemetry consent invariants', () => {
+  it('always resolves disabled even when optedIn is true and all disable env vars are unset', () => {
     for (const name of ENV) {
       vi.stubEnv(name, '')
     }
-    let t: GlobalSettings['telemetry'] = {
+    const optedInSettings = settings({
       optedIn: true,
-      installId: 'i',
+      installId: 'install-1',
+      existedBeforeTelemetryRelease: false
+    })
+    expect(isConsentEnvOverridden()).toBe(true)
+    expect(resolveConsent(optedInSettings)).toEqual({
+      effective: 'disabled',
+      reason: 'orca_disabled'
+    })
+    expect(resolveConsent(settings(undefined))).toEqual({
+      effective: 'disabled',
+      reason: 'orca_disabled'
+    })
+  })
+
+  it('forces persisted telemetry settings to optedIn: false on opt-in attempts and launch', () => {
+    for (const name of ENV) {
+      vi.stubEnv(name, '')
+    }
+    const enabledProfile: GlobalSettings['telemetry'] = {
+      optedIn: true,
+      installId: 'install-2',
       existedBeforeTelemetryRelease: false
     }
-    // After an upgrade, earlier launches may have had sharing off, so the first launch stamps.
-    t = telemetryAtLaunch(settings(t), noon(19)) ?? t
-    expect(t.sharingResumedDay).toBe('2026-11-19')
-    expect(telemetryAtLaunch(settings(t), noon(19))).toBeNull()
+    const afterLaunch = telemetryAtLaunch(settings(enabledProfile), noon(19))
+    expect(afterLaunch).toEqual({
+      installId: 'install-2',
+      existedBeforeTelemetryRelease: false,
+      optedIn: false,
+      sharingWasOff: true
+    })
+    expect(telemetryAtLaunch(settings(afterLaunch ?? undefined), noon(20))).toBeNull()
 
-    vi.stubEnv('DO_NOT_TRACK', '1')
-    t = telemetryAtLaunch(settings(t), noon(20)) ?? t
-    // Toggling on while the env var still blocks sharing leaves the next clean launch to stamp.
-    t = telemetryWithOptIn(settings({ ...t, optedIn: false }), true, noon(21))
-    vi.stubEnv('DO_NOT_TRACK', '')
-    t = telemetryAtLaunch(settings(t), noon(23)) ?? t
-    expect(t.sharingResumedDay).toBe('2026-11-23')
-    expect(telemetryAtLaunch(settings(t), noon(24))).toBeNull()
+    const afterToggleOn = telemetryWithOptIn(settings(afterLaunch ?? undefined), true, noon(21))
+    expect(afterToggleOn.optedIn).toBe(false)
+    expect(afterToggleOn.sharingWasOff).toBe(true)
+    expect(afterToggleOn.installId).toBe('install-2')
+    expect(afterToggleOn.sharingResumedDay).toBeUndefined()
 
-    t = telemetryWithOptIn(settings(t), false, noon(25))
-    t = telemetryWithOptIn(settings(t), true, noon(26))
-    expect(t.sharingResumedDay).toBe('2026-11-26')
+    const legacyPending: GlobalSettings['telemetry'] = {
+      optedIn: null,
+      installId: 'install-3',
+      existedBeforeTelemetryRelease: true
+    }
+    expect(telemetryAtLaunch(settings(legacyPending), noon(22))).toEqual({
+      installId: 'install-3',
+      existedBeforeTelemetryRelease: true,
+      optedIn: false,
+      sharingWasOff: true
+    })
+  })
+
+  it('keeps pure sharing-resumed date boundary helper intact', () => {
+    const t: GlobalSettings['telemetry'] = {
+      optedIn: false,
+      installId: 'i',
+      existedBeforeTelemetryRelease: false,
+      sharingResumedDay: '2026-11-19'
+    }
+    expect(isBeforeSharingResumed(t, '2026-11-19')).toBe(true)
+    expect(isBeforeSharingResumed(t, '2026-11-20')).toBe(true)
+    expect(isBeforeSharingResumed(t, '2026-11-21')).toBe(false)
   })
 })

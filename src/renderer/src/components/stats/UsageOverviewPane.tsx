@@ -181,7 +181,7 @@ export function UsageOverviewPane(): React.JSX.Element {
       : null
 
   return (
-    <div className="space-y-6" data-testid="usage-overview-pane">
+    <div className="w-full space-y-6" data-testid="usage-overview-pane">
       {[...failureGroups].map(([message, names]) => (
         <p key={message} role="alert" className="text-xs text-destructive">
           {names.join(', ')}: {message}
@@ -189,8 +189,8 @@ export function UsageOverviewPane(): React.JSX.Element {
       ))}
 
       {allProvidersKnown && !overview.hasAnyEnabledProvider ? (
-        <div className="mmp-bento-card rounded-2xl border border-border bg-card p-5">
-          <div className="max-w-xl space-y-3">
+        <div className="mmp-bento-card w-full rounded-2xl border border-border bg-card p-5">
+          <div className="space-y-3">
             <div>
               <h4 className="text-sm font-semibold text-foreground">
                 {t('auto.components.stats.UsageOverviewPane.49405ccc8d', 'Start tracking tokens')}

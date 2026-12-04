@@ -28,7 +28,7 @@ export async function handlePublicClusterRoute(
       sendMethodNotAllowed(response, 'GET, HEAD')
       return true
     }
-    const artifact = loadWorkerBundleArtifact()
+    const artifact = await loadWorkerBundleArtifact()
     if (!artifact) {
       sendJson(response, 503, {
         error: 'worker_bundle_unavailable',
@@ -57,7 +57,7 @@ export async function handlePublicClusterRoute(
       sendMethodNotAllowed(response, 'GET, HEAD')
       return true
     }
-    const artifact = loadWorkerBundleArtifact()
+    const artifact = await loadWorkerBundleArtifact()
     const isJobs = pathname === '/api/cluster/worker-jobs.mjs'
     const source = isJobs ? artifact?.jobsSource : artifact?.source
     const sha256 = isJobs ? artifact?.jobsSha256 : artifact?.sha256

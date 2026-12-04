@@ -23,7 +23,7 @@ Options:
   --server-name <name>    Display name shown in MMP Workbench (default "${DEFAULT_MMP_SERVER_NAME}").
   --allow-public          Allow browser connections from public addresses.
   --no-allow-public       Restrict connections to loopback, LAN, and private ranges.
-  --dev-auto-auth         Enable local development auto-login (sets MMP_DEV_AUTO_AUTH=1).
+  --dev-auto-auth         Enable local loopback dev auto-login (refused on non-loopback binds).
   --help, -h              Show this help text and exit.
 
 Environment:
@@ -278,6 +278,13 @@ export function resolveServeConfig({
 
   const envDevAutoAuth = parseBooleanFlag(env.MMP_DEV_AUTO_AUTH, 'MMP_DEV_AUTO_AUTH')
   const devAutoAuth = cli.devAutoAuth ?? envDevAutoAuth ?? false
+  const unsafePublicDevAuth =
+    parseBooleanFlag(env.MMP_UNSAFE_PUBLIC_DEV_AUTH, 'MMP_UNSAFE_PUBLIC_DEV_AUTH') ?? false
+  if (devAutoAuth && !isLoopbackBindAddress(bind) && !unsafePublicDevAuth) {
+    throw new Error(
+      `Refusing to enable MMP_DEV_AUTO_AUTH on non-loopback bind address "${bind}". Use --local (127.0.0.1) for dev auto-auth, or set MMP_UNSAFE_PUBLIC_DEV_AUTH=1 to override.`
+    )
+  }
 
   const envAllowPublic = parseBooleanFlag(env.MMP_ALLOW_PUBLIC, 'MMP_ALLOW_PUBLIC')
   const defaultAllowPublic = !isLoopbackBindAddress(bind) || publicUrl !== undefined

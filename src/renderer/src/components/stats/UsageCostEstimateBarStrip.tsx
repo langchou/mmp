@@ -72,14 +72,14 @@ export function UsageCostEstimateBarStrip({
   rightSubtitle,
   points,
   intlLocale,
-  barCount = 24
+  barCount = 30
 }: UsageCostEstimateBarStripProps): React.JSX.Element {
   const bars = useMemo(() => buildPaddedDailyPoints(points, barCount), [points, barCount])
   const maxTokens = useMemo(() => bars.reduce((max, item) => Math.max(max, item.tokens), 0), [bars])
 
   return (
-    <section className="grid gap-5 border-t border-border/60 pt-5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-end">
-      <div className="min-w-28 space-y-0.5">
+    <section className="grid w-full gap-5 border-t border-border/60 pt-5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-end lg:gap-8">
+      <div className="min-w-28 shrink-0 space-y-0.5">
         <p className="text-xs font-medium text-foreground">{leftTitle}</p>
         <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
           {leftValue}
@@ -88,7 +88,10 @@ export function UsageCostEstimateBarStrip({
       </div>
 
       <TooltipProvider>
-        <div className="flex h-20 items-end gap-1 px-1 sm:gap-1.5" aria-label={leftTitle}>
+        <div
+          className="flex h-20 w-full flex-1 items-end gap-1 px-1 sm:gap-1.5 lg:h-24 lg:gap-2"
+          aria-label={leftTitle}
+        >
           {bars.map((bar) => {
             const ratio = maxTokens > 0 ? bar.tokens / maxTokens : 0
             const heightPct = ratio > 0 ? Math.max(10, Math.round(ratio * 100)) : 5
@@ -116,7 +119,7 @@ export function UsageCostEstimateBarStrip({
         </div>
       </TooltipProvider>
 
-      <div className="min-w-24 space-y-0.5 md:text-right">
+      <div className="min-w-24 shrink-0 space-y-0.5 md:text-right">
         <p className="text-xs text-muted-foreground">{rightTitle}</p>
         <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
           {rightValue}

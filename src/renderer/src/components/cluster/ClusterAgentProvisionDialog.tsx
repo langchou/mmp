@@ -9,12 +9,14 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   broadcastClusterJob,
   dispatchClusterNodeJob,
   refreshSharedClusterOverview,
   type ClusterAgentCatalogEntry,
+  type ClusterNodeJobActionPayload,
   type ClusterNodeSummary
 } from '@/web/server-first/cluster-client'
 
@@ -48,6 +50,7 @@ export function ClusterAgentProvisionDialog({
   catalog,
   onJobDispatched
 }: ClusterAgentProvisionDialogProps): React.JSX.Element {
+  const t = useTranslate()
   const [query, setQuery] = useState('')
   const [busyKey, setBusyKey] = useState<string | null>(null)
 
@@ -74,11 +77,7 @@ export function ClusterAgentProvisionDialog({
 
   const runAction = async (
     key: string,
-    payload:
-      | { kind: 'cli-install'; agentId: string }
-      | { kind: 'cli-upgrade'; agentId: string }
-      | { kind: 'cli-upgrade-all' }
-      | { kind: 'worker-self-update' },
+    payload: ClusterNodeJobActionPayload,
     successLabel: string
   ) => {
     await runBusyKeyAction(key, setBusyKey, async () => {
@@ -86,18 +85,33 @@ export function ClusterAgentProvisionDialog({
         if (targetNode) {
           const res = await dispatchClusterNodeJob(targetNode.id, payload)
           onJobDispatched?.(res.job.id)
-          toast.success(`已下发至 ${targetNode.name}：${successLabel}`)
+          toast.success(
+            t('mmp.cluster.provision.dispatchedNode', 'Dispatched to {{nodeName}}: {{action}}', {
+              nodeName: targetNode.name,
+              action: successLabel
+            })
+          )
         } else {
           const res = await broadcastClusterJob(payload)
           const firstJob = res.jobs[0]
           if (firstJob) {
             onJobDispatched?.(firstJob.id)
           }
-          toast.success(`已向 ${res.jobs.length} 台在线节点广播：${successLabel}`)
+          toast.success(
+            t(
+              'mmp.cluster.provision.broadcastSuccess',
+              'Broadcast to {{count}} online nodes: {{action}}',
+              { count: res.jobs.length, action: successLabel }
+            )
+          )
         }
         void refreshSharedClusterOverview()
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : '下发任务失败')
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : t('mmp.cluster.provision.dispatchFailed', 'Failed to dispatch job')
+        )
       }
     })
   }
@@ -107,12 +121,26 @@ export function ClusterAgentProvisionDialog({
       <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {targetNode ? `管理节点 Agent · ${targetNode.name}` : '全集群下发与升级 Agent CLI'}
+            {targetNode
+              ? t('mmp.cluster.provision.nodeTitle', 'Manage Node Agents · {{name}}', {
+                  name: targetNode.name
+                })
+              : t(
+                  'mmp.cluster.provision.clusterTitle',
+                  'Cluster Agent CLI Provisioning & Upgrades'
+                )}
           </DialogTitle>
           <DialogDescription>
             {targetNode
-              ? '远程升级该节点已安装的 claude / codex / agy 等官方 CLI，或按需下发安装新的编码 Agent。'
-              : `对当前 ${onlineNodeCount} 台在线节点统一升级已装 CLI，或批量安装新的编码 Agent 与探针更新。`}
+              ? t(
+                  'mmp.cluster.provision.nodeDescription',
+                  'Remotely upgrade installed CLIs such as claude, codex, or agy, or install additional coding agents on this node.'
+                )
+              : t(
+                  'mmp.cluster.provision.clusterDescription',
+                  'Upgrade installed CLIs across {{count}} online nodes or broadcast new coding agent and probe updates.',
+                  { count: onlineNodeCount }
+                )}
           </DialogDescription>
         </DialogHeader>
 
@@ -121,7 +149,11 @@ export function ClusterAgentProvisionDialog({
             type="button"
             disabled={busyKey !== null}
             onClick={() =>
-              void runAction('upgrade-all', { kind: 'cli-upgrade-all' }, '升级全部已装 CLI')
+              void runAction(
+                'upgrade-all',
+                { kind: 'cli-upgrade-all' },
+                t('mmp.cluster.jobs.cliUpgradeAll', 'Upgrade all installed CLIs')
+              )
             }
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
           >
@@ -130,14 +162,18 @@ export function ClusterAgentProvisionDialog({
             ) : (
               <ArrowUpCircle className="size-3.5" />
             )}
-            <span>一键升级全部已装 CLI</span>
+            <span>{t('mmp.cluster.provision.upgradeAllButton', 'Upgrade all installed CLIs')}</span>
           </button>
           {!targetNode || targetNode.kind === 'probe-worker' ? (
             <button
               type="button"
               disabled={busyKey !== null}
               onClick={() =>
-                void runAction('self-update', { kind: 'worker-self-update' }, 'Worker 探针自更新')
+                void runAction(
+                  'self-update',
+                  { kind: 'worker-self-update' },
+                  t('mmp.cluster.jobs.workerSelfUpdate', 'Worker probe self-update')
+                )
               }
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
             >
@@ -146,7 +182,11 @@ export function ClusterAgentProvisionDialog({
               ) : (
                 <RefreshCw className="size-3.5" />
               )}
-              <span>{targetNode ? '更新该节点探针' : '全集群探针自更新'}</span>
+              <span>
+                {targetNode
+                  ? t('mmp.cluster.provision.updateNodeProbe', 'Update node probe')
+                  : t('mmp.cluster.provision.updateClusterProbes', 'Self-update all probes')}
+              </span>
             </button>
           ) : null}
           <div className="ml-auto min-w-44 flex-1 sm:flex-initial">
@@ -154,7 +194,10 @@ export function ClusterAgentProvisionDialog({
               density="compact"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜索 claude / codex / agy..."
+              placeholder={t(
+                'mmp.cluster.provision.searchPlaceholder',
+                'Search claude / codex / agy…'
+              )}
             />
           </div>
         </div>
@@ -181,7 +224,7 @@ export function ClusterAgentProvisionDialog({
                     </span>
                     {entry.category === 'primary' ? (
                       <span className="inline-flex items-center rounded-full border border-border bg-accent px-2 py-0.5 text-3xs font-medium text-foreground">
-                        主力
+                        {t('mmp.cluster.provision.primaryBadge', 'Primary')}
                       </span>
                     ) : null}
                     {targetNode && installed ? (
@@ -190,7 +233,17 @@ export function ClusterAgentProvisionDialog({
                           aria-hidden="true"
                           className="size-1.5 rounded-full bg-status-success"
                         />
-                        <span>已装 {state?.version ? `v${state.version}` : ''}</span>
+                        <span>
+                          {state?.version
+                            ? t(
+                                'mmp.cluster.provision.installedVersion',
+                                'Installed v{{version}}',
+                                {
+                                  version: state.version
+                                }
+                              )
+                            : t('mmp.cluster.provision.installed', 'Installed')}
+                        </span>
                       </span>
                     ) : null}
                   </div>
@@ -205,7 +258,9 @@ export function ClusterAgentProvisionDialog({
                         void runAction(
                           `upgrade:${entry.id}`,
                           { kind: 'cli-upgrade', agentId: entry.id },
-                          `升级 ${entry.name}`
+                          t('mmp.cluster.jobs.cliUpgrade', 'Upgrade {{agent}}', {
+                            agent: entry.name
+                          })
                         )
                       }
                       className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-secondary/70 px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
@@ -215,7 +270,7 @@ export function ClusterAgentProvisionDialog({
                       ) : (
                         <ArrowUpCircle className="size-3" />
                       )}
-                      <span>升级</span>
+                      <span>{t('mmp.cluster.provision.upgrade', 'Upgrade')}</span>
                     </button>
                   ) : null}
                   {entry.posixInstallCommand ? (
@@ -226,7 +281,9 @@ export function ClusterAgentProvisionDialog({
                         void runAction(
                           `install:${entry.id}`,
                           { kind: 'cli-install', agentId: entry.id },
-                          `安装 ${entry.name}`
+                          t('mmp.cluster.jobs.cliInstall', 'Install {{agent}}', {
+                            agent: entry.name
+                          })
                         )
                       }
                       className={cn(
@@ -241,7 +298,11 @@ export function ClusterAgentProvisionDialog({
                       ) : (
                         <Download className="size-3" />
                       )}
-                      <span>{installed ? '重装' : '下发安装'}</span>
+                      <span>
+                        {installed
+                          ? t('mmp.cluster.provision.reinstall', 'Reinstall')
+                          : t('mmp.cluster.provision.install', 'Install')}
+                      </span>
                     </button>
                   ) : null}
                 </div>

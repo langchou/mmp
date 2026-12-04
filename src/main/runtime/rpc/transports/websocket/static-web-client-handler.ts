@@ -2,7 +2,7 @@ import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http'
 import { basename, extname, isAbsolute, posix, relative, resolve } from 'node:path'
-import { readBundledWebClientFiles } from '../../../../../shared/web-client/bundled-web-client-manifest'
+import { readBundledWebClientFilesAsync } from '../../../../../shared/web-client/bundled-web-client-manifest'
 
 const STATIC_WEB_ALLOWED_PATHS = new Set([
   '/web-index.html',
@@ -66,21 +66,37 @@ export function createWsHttpListener(
   }
 }
 
+type LoadedManifestState =
+  | { disabled: true }
+  | { disabled: false; files: ReadonlySet<string> | undefined }
+
 export function createStaticWebClientHandler(staticRoot: string): RequestListener {
   const resolvedRoot = resolve(staticRoot)
-  let files: ReadonlySet<string> | undefined
-  try {
-    files = readBundledWebClientFiles(resolvedRoot)
-  } catch (error) {
-    // Damaged web installs must not disable the runtime server.
-    console.warn(`[ws-transport] browser client disabled: ${String(error)}`)
-    return answerWithoutWebClient
-  }
-  if (basename(resolvedRoot) === 'renderer' && !files) {
-    return answerWithoutWebClient
+  let manifestPromise: Promise<LoadedManifestState> | null = null
+  const loadManifest = (): Promise<LoadedManifestState> => {
+    manifestPromise ??= readBundledWebClientFilesAsync(resolvedRoot).then(
+      (files) => {
+        if (basename(resolvedRoot) === 'renderer' && !files) {
+          return { disabled: true }
+        }
+        return { disabled: false, files }
+      },
+      (error: unknown) => {
+        // Damaged web installs must not disable the runtime server.
+        console.warn(`[ws-transport] browser client disabled: ${String(error)}`)
+        return { disabled: true }
+      }
+    )
+    return manifestPromise
   }
   return (request, response) => {
-    void handleStaticRequest(resolvedRoot, files, request, response)
+    void loadManifest().then((state) => {
+      if (state.disabled) {
+        writeHttpStatus(response, 404)
+        return
+      }
+      return handleStaticRequest(resolvedRoot, state.files, request, response)
+    })
   }
 }
 

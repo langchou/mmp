@@ -87,6 +87,26 @@ export class ClusterJobStore {
     this.emit(job)
   }
 
+  failActiveJobsForNode(nodeId: string, reason: string): ClusterJobRecord[] {
+    const failed: ClusterJobRecord[] = []
+    for (const job of this.jobs) {
+      if (job.nodeId !== nodeId || (job.status !== 'queued' && job.status !== 'running')) {
+        continue
+      }
+      job.status = 'failed'
+      job.finishedAt = this.now()
+      job.exitCode = null
+      job.error = reason
+      job.logs.push(`[cluster] ${reason}`.slice(0, 1024))
+      if (job.logs.length > MAX_JOB_LOG_LINES) {
+        job.logs.splice(0, job.logs.length - MAX_JOB_LOG_LINES)
+      }
+      this.emit(job)
+      failed.push(this.clone(job))
+    }
+    return failed
+  }
+
   list(limit = 40): ClusterJobRecord[] {
     return this.jobs
       .slice(0, Math.max(1, Math.min(MAX_STORED_JOBS, limit)))

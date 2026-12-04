@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { ArrowUpCircle, Loader2, Plus, RefreshCw, Search, Server } from 'lucide-react'
 import { Input } from '@/components/ui/input'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   useClusterOverview,
@@ -20,6 +21,7 @@ const EMPTY_NODES: ClusterNodeSummary[] = []
 const EMPTY_PROJECTS: ClusterProjectRecord[] = []
 const EMPTY_JOBS: ClusterJobRecord[] = []
 const EMPTY_CATALOG: ClusterAgentCatalogEntry[] = []
+const DEFAULT_MASTER_NAME = 'MMP Master'
 
 type NodeFilterKey = 'all' | 'online' | 'offline' | 'cordoned'
 
@@ -34,6 +36,7 @@ function formatClockTime(timestampMs: number | null): string {
 }
 
 export default function ClusterPage(): React.JSX.Element {
+  const t = useTranslate()
   const { overview, loading, error, refresh } = useClusterOverview({ pollIntervalMs: 4_000 })
   const [joinDialogOpen, setJoinDialogOpen] = useState(false)
   const [provisionOpen, setProvisionOpen] = useState(false)
@@ -84,24 +87,34 @@ export default function ClusterPage(): React.JSX.Element {
   }, [nodes, searchQuery, statusFilter])
 
   const filterTabs: { key: NodeFilterKey; label: string; count: number }[] = [
-    { key: 'all', label: '全部', count: nodes.length },
-    { key: 'online', label: '在线', count: summary.onlineCount },
-    { key: 'offline', label: '离线', count: summary.offlineCount },
-    { key: 'cordoned', label: '暂停调度', count: summary.cordonedCount }
+    { key: 'all', label: t('mmp.cluster.filter.all', 'All'), count: nodes.length },
+    { key: 'online', label: t('mmp.cluster.status.online', 'Online'), count: summary.onlineCount },
+    {
+      key: 'offline',
+      label: t('mmp.cluster.status.offline', 'Offline'),
+      count: summary.offlineCount
+    },
+    {
+      key: 'cordoned',
+      label: t('mmp.cluster.status.cordoned', 'Cordoned'),
+      count: summary.cordonedCount
+    }
   ]
 
   return (
-    <div className="mmp-glass-shell relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
-      <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-border/70 px-6">
+    <div className="mmp-glass-shell relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
+      <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-border/70 px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-secondary/70 text-foreground">
             <Server className="size-3.5" />
           </span>
           <h1 className="truncate text-sm font-semibold tracking-tight text-foreground">
-            集群节点
+            {t('mmp.cluster.nav.title', 'Cluster Nodes')}
           </h1>
           <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">
-            更新于 {formatClockTime(summary.lastCollectedAt)}
+            {t('mmp.cluster.page.updatedAt', 'Updated {{time}}', {
+              time: formatClockTime(summary.lastCollectedAt)
+            })}
           </span>
         </div>
 
@@ -109,8 +122,8 @@ export default function ClusterPage(): React.JSX.Element {
           <button
             type="button"
             onClick={() => void refresh()}
-            aria-label="刷新集群状态"
-            title="刷新集群状态"
+            aria-label={t('mmp.cluster.page.refresh', 'Refresh cluster status')}
+            title={t('mmp.cluster.page.refresh', 'Refresh cluster status')}
             className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <RefreshCw className="size-3.5" />
@@ -124,7 +137,7 @@ export default function ClusterPage(): React.JSX.Element {
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
           >
             <ArrowUpCircle className="size-3.5" />
-            <span>全集群 Agent 管理</span>
+            <span>{t('mmp.cluster.page.manageAllAgents', 'Cluster Agent Management')}</span>
           </button>
           <button
             type="button"
@@ -132,20 +145,20 @@ export default function ClusterPage(): React.JSX.Element {
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <Plus className="size-3.5" />
-            <span>接入节点</span>
+            <span>{t('mmp.cluster.page.joinNode', 'Join Node')}</span>
           </button>
         </div>
       </header>
 
-      <div className="@container scrollbar-sleek flex-1 space-y-6 overflow-y-auto px-6 pt-5 pb-20">
+      <div className="@container scrollbar-sleek w-full flex-1 space-y-6 overflow-y-auto px-6 pt-5 pb-20 lg:px-8">
         {error ? (
           <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
-            无法加载集群状态：{error}
+            {t('mmp.cluster.page.loadError', 'Unable to load cluster status: {{error}}', { error })}
           </div>
         ) : null}
 
         <ClusterHeroSection
-          masterName={overview?.masterName ?? 'MMP Master'}
+          masterName={overview?.masterName ?? DEFAULT_MASTER_NAME}
           totalNodes={nodes.length}
           projectCount={projects.length}
           summary={summary}
@@ -182,7 +195,10 @@ export default function ClusterPage(): React.JSX.Element {
                 inset="leadingIcon"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="搜索节点名、主机、标签或 CLI…"
+                placeholder={t(
+                  'mmp.cluster.page.searchPlaceholder',
+                  'Search node name, host, label, or CLI…'
+                )}
               />
             </div>
           </div>
@@ -190,11 +206,11 @@ export default function ClusterPage(): React.JSX.Element {
           {loading && nodes.length === 0 ? (
             <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              <span>正在读取集群节点资源状态…</span>
+              <span>{t('mmp.cluster.page.loading', 'Loading cluster node telemetry…')}</span>
             </div>
           ) : filteredNodes.length === 0 ? (
             <div className="mmp-bento-card rounded-2xl border border-dashed border-border bg-card px-4 py-10 text-center text-xs text-muted-foreground">
-              没有匹配当前筛选条件的集群节点。
+              {t('mmp.cluster.page.emptyFiltered', 'No cluster nodes match the current filters.')}
             </div>
           ) : (
             <div className="space-y-4">

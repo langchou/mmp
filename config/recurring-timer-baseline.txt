@@ -62,6 +62,8 @@
 1 src/main/runtime/terminal/input/agent-prompt-permission-hold.ts
 1 src/main/runtime/terminal/output/terminal-derived-agent-facts.ts
 1 src/main/runtime/terminal/wait/terminal-idle-polls.ts
+1 src/main/server-first/cluster/cluster-control-plane.ts # why: 30s master built-in telemetry heartbeat; unref'd and cleared in stop()
+1 src/main/server-first/cluster/cluster-tunnel-gateway.ts # why: 15s worker tunnel liveness sweep; unref'd and cleared in stop()
 1 src/main/ssh/legacy-relay/bridge/legacy-relay-daily-activity.ts
 1 src/main/ssh/legacy-relay/cli/legacy-relay-cli-call-limits.ts
 1 src/main/ssh/port-forwarding/ssh-tcp-forwarding-probe.ts
@@ -69,7 +71,6 @@
 1 src/main/startup/configure-process.ts
 1 src/main/startup/diagnostics/event-loop-stall-probe.ts
 1 src/main/startup/main-window/synthetic-title-runtime.ts
-1 src/main/telemetry/wsl-usage-reporter.ts
 1 src/main/webhooks/webhook-recovery-sweep.ts
 1 src/main/wsl/orcad/wsl-orcad-connect-stop-fence.ts
 1 src/renderer/src/app-shell/storage/use-app-session-persistence.ts

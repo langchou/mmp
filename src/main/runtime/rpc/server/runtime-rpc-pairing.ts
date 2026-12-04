@@ -203,6 +203,7 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     address?: string | null
     name?: string
     rotate?: boolean
+    freshDevice?: boolean
     scope?: DeviceScope
     // Persist local-only policy on grants so reconnect cannot expose every interface; other callers default to network reach (STA-2370).
     reach?: RuntimePairingReach
@@ -239,7 +240,6 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     if (!publicKeyB64) {
       return pairingUnavailable('e2ee_key_unavailable', E2EE_KEY_UNAVAILABLE_GUIDANCE)
     }
-
     const advertised = resolveAdvertisedPairingEndpoint(rawEndpoint, args.address)
     if (!advertised.ok) {
       return pairingUnavailable(advertised.reason, advertised.guidance)
@@ -261,9 +261,11 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
       const reach = args.reach ?? 'network'
       const grants = args.grants ?? []
       const options = { offerTtlMs: args.offerTtlMs, createdByDeviceId: args.createdByDeviceId }
-      device = args.rotate
-        ? this.deviceRegistry.rotatePendingDevice(deviceName, scope, reach, grants, options)
-        : this.deviceRegistry.getOrCreatePendingDevice(deviceName, scope, reach, grants, options)
+      device = args.freshDevice
+        ? this.deviceRegistry.addDevice(deviceName, scope, reach, grants, options)
+        : args.rotate
+          ? this.deviceRegistry.rotatePendingDevice(deviceName, scope, reach, grants, options)
+          : this.deviceRegistry.getOrCreatePendingDevice(deviceName, scope, reach, grants, options)
     } catch (error) {
       console.error('[runtime] Failed to persist pairing credential:', error)
       return pairingUnavailable('device_registry_unavailable', DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE)

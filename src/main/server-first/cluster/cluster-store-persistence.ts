@@ -1,16 +1,15 @@
 import { randomBytes, randomUUID } from 'node:crypto'
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  unlinkSync,
-  writeFileSync
-} from 'node:fs'
+import { chmod, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import type { ClusterProjectRecord, ClusterRuntimeBridgeMode } from './cluster-types'
+import {
+  MASTER_BUILTIN_NODE_ID,
+  type ClusterNodeStatus,
+  type ClusterNodeSummary,
+  type ClusterNodeTelemetry,
+  type ClusterProjectRecord,
+  type ClusterRuntimeBridgeMode
+} from './cluster-types'
 
 export const CLUSTER_STATE_FILENAME = 'cluster-state.json'
 export const CLUSTER_STATE_VERSION = 1
@@ -82,19 +81,13 @@ export function sanitizeClusterLabels(input: unknown): string[] {
 }
 
 export function deriveProjectNameFromGitUrl(gitUrl: string): string {
-  const cleaned = gitUrl
+  const segments = gitUrl
     .trim()
     .replace(/\/+$/, '')
     .replace(/\.git$/i, '')
-  const segments = cleaned.split(/[/:]/)
-  let tail = 'project'
-  for (let i = segments.length - 1; i >= 0; i -= 1) {
-    if (segments[i]) {
-      tail = segments[i]
-      break
-    }
-  }
-  return tail.slice(0, 64)
+    .split(/[/:]/)
+    .filter(Boolean)
+  return (segments.at(-1) ?? 'project').slice(0, 64)
 }
 
 export function isValidGitUrl(raw: string): boolean {
@@ -115,12 +108,11 @@ export function isValidGitUrl(raw: string): boolean {
   )
 }
 
-export function loadPersistedClusterState(
-  filePath: string,
+export function createDefaultClusterState(
   masterName: string | undefined,
   now: number
 ): PersistedClusterState {
-  const fallback: PersistedClusterState = {
+  return {
     version: CLUSTER_STATE_VERSION,
     masterNode: {
       name: (masterName?.trim() || `${os.hostname()} (Master)`).slice(0, 64),
@@ -132,15 +124,34 @@ export function loadPersistedClusterState(
     joinTokens: [],
     projects: []
   }
+}
 
-  if (!existsSync(filePath)) {
-    return fallback
+export async function loadPersistedClusterState(
+  filePath: string,
+  masterName: string | undefined,
+  now: number
+): Promise<PersistedClusterState | null> {
+  const fallback = createDefaultClusterState(masterName, now)
+  let rawText: string
+  try {
+    rawText = await readFile(filePath, 'utf8')
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') {
+      return null
+    }
+    console.warn('[cluster-store] Could not read persisted state, starting fresh:', error)
+    return null
   }
 
   try {
-    const raw = JSON.parse(readFileSync(filePath, 'utf8')) as Partial<PersistedClusterState>
+    const parsed: unknown = JSON.parse(rawText)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return null
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: version and every nested field of PersistedClusterState are runtime-validated immediately below before returning.
+    const raw = parsed as Partial<PersistedClusterState>
     if (raw.version !== CLUSTER_STATE_VERSION) {
-      return fallback
+      return null
     }
     return {
       version: CLUSTER_STATE_VERSION,
@@ -162,7 +173,7 @@ export function loadPersistedClusterState(
     }
   } catch (error) {
     console.warn('[cluster-store] Could not parse persisted state, starting fresh:', error)
-    return fallback
+    return null
   }
 }
 
@@ -206,25 +217,98 @@ export function upsertPersistedProject(
   return { ok: true, project: { ...project, requiredLabels: [...project.requiredLabels] } }
 }
 
-export function savePersistedClusterState(filePath: string, state: PersistedClusterState): void {
+export function buildMasterNodeSummary(
+  master: PersistedMasterNodeConfig,
+  status: ClusterNodeStatus | undefined,
+  telemetry: ClusterNodeTelemetry | undefined,
+  now: number
+): ClusterNodeSummary {
+  return {
+    id: MASTER_BUILTIN_NODE_ID,
+    name: master.name,
+    kind: 'master-builtin',
+    status: status ?? 'online',
+    cordoned: master.cordoned,
+    labels: [...master.labels],
+    agentVersion: 'builtin',
+    runtimeBridge: 'builtin',
+    createdAt: master.createdAt,
+    lastSeenAt: telemetry?.collectedAt ?? now,
+    telemetry: telemetry ?? null
+  }
+}
+
+export function buildWorkerNodeSummary(
+  worker: PersistedWorkerNode,
+  status: ClusterNodeStatus | undefined,
+  runtimeBridge: ClusterRuntimeBridgeMode | undefined,
+  telemetry: ClusterNodeTelemetry | undefined
+): ClusterNodeSummary {
+  return {
+    id: worker.id,
+    name: worker.name,
+    kind: 'probe-worker',
+    status: status ?? 'offline',
+    cordoned: worker.cordoned,
+    labels: [...worker.labels],
+    agentVersion: worker.agentVersion,
+    runtimeBridge: runtimeBridge ?? worker.runtimeBridge,
+    createdAt: worker.createdAt,
+    lastSeenAt: worker.lastSeenAt,
+    telemetry: telemetry ?? null
+  }
+}
+
+export function applyNodeConfigPatch(
+  target: { name: string; cordoned: boolean; labels: string[] },
+  patch: { name?: string; cordoned?: boolean; labels?: string[] }
+): void {
+  if (typeof patch.name === 'string' && patch.name.trim()) {
+    target.name = patch.name.trim().slice(0, 64)
+  }
+  if (typeof patch.cordoned === 'boolean') {
+    target.cordoned = patch.cordoned
+  }
+  if (patch.labels !== undefined) {
+    target.labels = sanitizeClusterLabels(patch.labels)
+  }
+}
+
+function mergeById<T extends { id: string }>(target: T[], source: readonly T[]): void {
+  for (const item of source) {
+    if (!target.some((existing) => existing.id === item.id)) {
+      target.push(item)
+    }
+  }
+}
+
+export function mergeLoadedClusterState(
+  current: PersistedClusterState,
+  loaded: PersistedClusterState
+): void {
+  mergeById(current.workers, loaded.workers)
+  mergeById(current.joinTokens, loaded.joinTokens)
+  mergeById(current.projects, loaded.projects)
+}
+
+export async function savePersistedClusterState(
+  filePath: string,
+  state: PersistedClusterState
+): Promise<void> {
   const dir = path.dirname(filePath)
-  mkdirSync(dir, { recursive: true })
+  await mkdir(dir, { recursive: true })
   const tempPath = `${filePath}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`
   try {
-    writeFileSync(tempPath, `${JSON.stringify(state, null, 2)}\n`, {
+    await writeFile(tempPath, `${JSON.stringify(state, null, 2)}\n`, {
       encoding: 'utf8',
       mode: 0o600
     })
     if (process.platform !== 'win32') {
-      chmodSync(tempPath, 0o600)
+      await chmod(tempPath, 0o600)
     }
-    renameSync(tempPath, filePath)
+    await rename(tempPath, filePath)
   } catch (error) {
-    try {
-      unlinkSync(tempPath)
-    } catch {
-      // Ignore cleanup failures.
-    }
+    await unlink(tempPath).catch(() => {})
     throw error
   }
 }

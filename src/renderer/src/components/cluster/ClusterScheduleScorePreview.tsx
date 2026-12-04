@@ -1,5 +1,6 @@
 import React from 'react'
 import { Loader2 } from 'lucide-react'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { ClusterScheduleDecision } from '@/web/server-first/cluster-client'
 
@@ -12,14 +13,32 @@ export function ClusterScheduleScorePreview({
   decision,
   loading
 }: ClusterScheduleScorePreviewProps): React.JSX.Element | null {
+  const t = useTranslate()
+
   if (!decision) {
     return null
   }
 
   if (!decision.ok) {
     return (
-      <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
-        {decision.message}
+      <div className="space-y-2 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-medium">{decision.message}</span>
+          {loading ? <Loader2 className="size-3.5 shrink-0 animate-spin" /> : null}
+        </div>
+        {decision.candidates.length > 0 ? (
+          <ul className="space-y-1 border-t border-destructive/20 pt-2 text-2xs">
+            {decision.candidates.map((candidate) => (
+              <li key={candidate.nodeId} className="flex items-center justify-between gap-2">
+                <span className="truncate font-medium">{candidate.nodeName}</span>
+                <span className="shrink-0 font-mono opacity-90">
+                  {candidate.disqualifiedReason ??
+                    t('mmp.cluster.scheduler.unavailable', 'Unavailable')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     )
   }
@@ -35,14 +54,16 @@ export function ClusterScheduleScorePreview({
             aria-hidden="true"
             className="size-3.5 shrink-0 rounded-full border-2 border-status-success bg-status-success-background"
           />
-          <span className="text-muted-foreground">预计调度至</span>
+          <span className="text-muted-foreground">
+            {t('mmp.cluster.scheduler.predictedTarget', 'Scheduled target')}
+          </span>
           <span className="font-semibold text-foreground">{decision.selectedNode.name}</span>
         </div>
 
         <div className="flex items-center gap-2">
           {loading ? <Loader2 className="size-3.5 animate-spin text-muted-foreground" /> : null}
           <span className="font-mono text-sm font-semibold text-status-success tabular-nums">
-            评分 {decision.score}
+            {t('mmp.cluster.scheduler.scoreBadge', 'Score {{score}}', { score: decision.score })}
           </span>
         </div>
       </div>
@@ -59,7 +80,7 @@ export function ClusterScheduleScorePreview({
           ))}
           {decision.needsCliInstall ? (
             <span className="inline-flex items-center rounded-full border border-status-warning-border bg-status-warning-background px-2.5 py-0.5 text-2xs text-status-warning-text">
-              自动预装所需 CLI
+              {t('mmp.cluster.scheduler.willPreinstallCli', 'Will auto-install required CLI')}
             </span>
           ) : null}
         </div>
@@ -86,8 +107,11 @@ export function ClusterScheduleScorePreview({
                   </span>
                   <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
                     {candidate.eligible
-                      ? `${candidate.score} 分`
-                      : (candidate.disqualifiedReason ?? '不可用')}
+                      ? t('mmp.cluster.scheduler.candidatePoints', '{{score}} pts', {
+                          score: candidate.score
+                        })
+                      : (candidate.disqualifiedReason ??
+                        t('mmp.cluster.scheduler.unavailable', 'Unavailable'))}
                   </span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">

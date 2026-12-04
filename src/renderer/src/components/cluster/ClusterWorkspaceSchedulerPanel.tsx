@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Cpu, GitBranchPlus, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import {
+  ClusterClientError,
   executeClusterSchedule,
   previewClusterSchedule,
   refreshSharedClusterOverview,
@@ -13,18 +15,19 @@ import {
   type ClusterProjectRecord,
   type ClusterScheduleDecision
 } from '@/web/server-first/cluster-client'
+import { openScheduledClusterWorkspace } from '@/web/server-first/cluster-scheduled-workspace-open'
 import { ClusterJoinNodeDialog } from './ClusterJoinNodeDialog'
 import { ClusterScheduleScorePreview } from './ClusterScheduleScorePreview'
-import { ClusterSchedulerFields } from './ClusterSchedulerFields'
+import { ClusterSchedulerFields, type SchedulerCliOption } from './ClusterSchedulerFields'
 
 const EMPTY_NODES: ClusterNodeSummary[] = []
 const EMPTY_PROJECTS: ClusterProjectRecord[] = []
 const EMPTY_CATALOG: ClusterAgentCatalogEntry[] = []
 
-const FALLBACK_CLIS: { id: string; name: string }[] = [
-  { id: 'claude', name: 'Claude Code' },
-  { id: 'codex', name: 'Codex' },
-  { id: 'antigravity', name: 'Antigravity' }
+const FALLBACK_CLIS: SchedulerCliOption[] = [
+  { id: 'claude', name: 'Claude Code', binary: 'claude', category: 'primary' },
+  { id: 'codex', name: 'Codex', binary: 'codex', category: 'primary' },
+  { id: 'antigravity', name: 'Antigravity', binary: 'agy', category: 'primary' }
 ]
 
 type ClusterWorkspaceSchedulerPanelProps = {
@@ -48,6 +51,7 @@ export function ClusterWorkspaceSchedulerPanel({
   onClose,
   onSwitchClassic
 }: ClusterWorkspaceSchedulerPanelProps): React.JSX.Element {
+  const t = useTranslate()
   const { overview } = useClusterOverview({ pollIntervalMs: 5_000 })
   const openClusterPage = useAppStore((s) => s.openClusterPage)
   const [joinDialogOpen, setJoinDialogOpen] = useState(false)
@@ -75,17 +79,18 @@ export function ClusterWorkspaceSchedulerPanel({
 
   useEffect(() => {
     if (!selectedProjectId && projects.length > 0 && !gitUrlDraft.trim()) {
-      setSelectedProjectId(projects[0].id)
-      setBaseBranch(projects[0].defaultBranch || 'main')
+      const first = projects[0]
+      setSelectedProjectId(first.id)
+      setBaseBranch(first.defaultBranch || 'main')
+      if (first.preferredCli) {
+        setSelectedCli(first.preferredCli)
+      }
     }
   }, [projects, selectedProjectId, gitUrlDraft])
 
   const effectiveGitUrl = activeProject?.gitUrl ?? gitUrlDraft.trim()
-  const cliOptions = useMemo(
-    () =>
-      catalog.length > 0
-        ? catalog.slice(0, 6).map((item) => ({ id: item.id, name: item.name }))
-        : FALLBACK_CLIS,
+  const cliOptions = useMemo<SchedulerCliOption[]>(
+    () => (catalog.length > 0 ? catalog : FALLBACK_CLIS),
     [catalog]
   )
 
@@ -123,17 +128,24 @@ export function ClusterWorkspaceSchedulerPanel({
   const handleLaunch = async (event: React.FormEvent) => {
     event.preventDefault()
     if (!effectiveGitUrl) {
-      toast.error('请先选择集群项目或输入 Git 仓库地址')
+      toast.error(
+        t(
+          'mmp.cluster.scheduler.missingGitUrl',
+          'Select a cluster project or enter a Git repository URL first'
+        )
+      )
       return
     }
     await runSchedulerSubmitTask(setSubmitting, async () => {
       try {
         let projectId = activeProject?.id
         let projectName = activeProject?.name
+        const normalizedBaseBranch = baseBranch.trim() || 'main'
+        const fallbackBranchName = branchName.trim() || `feat-${Date.now().toString(36)}`
         if (!activeProject) {
           const saved = await upsertClusterProject({
             gitUrl: effectiveGitUrl,
-            defaultBranch: baseBranch.trim() || 'main',
+            defaultBranch: normalizedBaseBranch,
             preferredCli: selectedCli || null
           })
           projectId = saved.project.id
@@ -144,8 +156,8 @@ export function ClusterWorkspaceSchedulerPanel({
           ...(projectId ? { projectId } : {}),
           ...(projectName ? { projectName } : {}),
           gitUrl: effectiveGitUrl,
-          baseBranch: baseBranch.trim() || 'main',
-          branchName: branchName.trim() || `feat-${Date.now().toString(36)}`,
+          baseBranch: normalizedBaseBranch,
+          branchName: fallbackBranchName,
           requiredCli: selectedCli || null,
           preferredNodeId: preferredNodeId === 'auto' ? null : preferredNodeId,
           autoInstallMissingCli
@@ -154,33 +166,42 @@ export function ClusterWorkspaceSchedulerPanel({
         void refreshSharedClusterOverview()
 
         if (!execution.ok || !execution.decision.ok) {
-          toast.error(execution.job.error || '调度创建工作区失败')
+          toast.error(
+            execution.job.error ||
+              t('mmp.cluster.scheduler.launchFailed', 'Failed to schedule workspace')
+          )
           return
         }
 
         const targetNode = execution.decision.selectedNode
-        const repoPath = execution.hydrated?.repoPath
-        if (targetNode.kind === 'master-builtin' && repoPath && window.api?.repos?.add) {
-          try {
-            const added = await window.api.repos.add({ path: repoPath })
-            await useAppStore.getState().fetchReposForAllHosts()
-            if ('repo' in added && added.repo?.id) {
-              await useAppStore.getState().fetchWorktrees(added.repo.id)
-            }
-          } catch {
-            // Repo registration failure should not mask a successful git hydration.
-          }
-        }
+        await openScheduledClusterWorkspace({
+          execution,
+          fallbackBranchName,
+          selectedCli: selectedCli || null,
+          onOpenClusterPage: openClusterPage
+        })
 
         toast.success(
-          `已由 Master 调度至 ${targetNode.name} 并建好独立 Worktree (${execution.hydrated?.branchName ?? branchName})`
+          t(
+            'mmp.cluster.scheduler.launchSuccess',
+            'Scheduled on {{nodeName}} with worktree {{branch}}',
+            {
+              nodeName: targetNode.name,
+              branch: execution.hydrated?.branchName ?? fallbackBranchName
+            }
+          )
         )
         onClose()
-        if (targetNode.kind === 'probe-worker') {
-          openClusterPage()
-        }
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : '调度创建工作区失败')
+        const message =
+          err instanceof ClusterClientError
+            ? err.job?.error || err.message
+            : err instanceof Error
+              ? err.message
+              : ''
+        toast.error(
+          message || t('mmp.cluster.scheduler.launchFailed', 'Failed to schedule workspace')
+        )
       }
     })
   }
@@ -193,6 +214,7 @@ export function ClusterWorkspaceSchedulerPanel({
         projects={projects}
         activeProject={activeProject}
         gitUrlDraft={gitUrlDraft}
+        baseBranch={baseBranch}
         branchName={branchName}
         preferredNodeId={preferredNodeId}
         selectedCli={selectedCli}
@@ -202,11 +224,15 @@ export function ClusterWorkspaceSchedulerPanel({
           if (project) {
             setSelectedProjectId(project.id)
             setBaseBranch(project.defaultBranch || 'main')
+            if (project.preferredCli) {
+              setSelectedCli(project.preferredCli)
+            }
           } else {
             setSelectedProjectId('')
           }
         }}
         onGitUrlDraftChange={setGitUrlDraft}
+        onBaseBranchChange={setBaseBranch}
         onBranchNameChange={setBranchName}
         onPreferredNodeIdChange={setPreferredNodeId}
         onSelectCli={setSelectedCli}
@@ -228,7 +254,7 @@ export function ClusterWorkspaceSchedulerPanel({
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <Cpu className="size-3.5" />
-            <span>经典本机路径</span>
+            <span>{t('mmp.cluster.scheduler.classicLocalPath', 'Classic local path')}</span>
           </button>
         ) : (
           <span />
@@ -240,7 +266,7 @@ export function ClusterWorkspaceSchedulerPanel({
             disabled={submitting}
             className="inline-flex cursor-pointer items-center rounded-full px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
           >
-            取消
+            {t('mmp.common.cancel', 'Cancel')}
           </button>
           <button
             type="submit"
@@ -252,7 +278,11 @@ export function ClusterWorkspaceSchedulerPanel({
             ) : (
               <GitBranchPlus className="size-3.5" />
             )}
-            <span>{submitting ? '正在调度并建 Worktree…' : '自动调度并创建'}</span>
+            <span>
+              {submitting
+                ? t('mmp.cluster.scheduler.submitting', 'Scheduling & creating worktree…')
+                : t('mmp.cluster.scheduler.submit', 'Auto-schedule & create')}
+            </span>
           </button>
         </div>
       </div>

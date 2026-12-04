@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import {
   parseWebPairingInput,
   readPairingInputFromLocation,
@@ -13,6 +14,9 @@ import type { ServerAuthBootstrapResult, ServerAuthStatus } from './server-auth-
 const SESSION_BOOTSTRAP_SYNC_KEY = 'mmp.serverFirst.bootstrappedSession.v1'
 
 let inMemorySyncedSessionMarker: string | null = null
+let currentMmpServerAuthHandle: MmpServerAuthHandle | null = null
+const authHandleListeners = new Set<() => void>()
+const sessionExpiredListeners = new Set<() => void>()
 
 export type MmpServerAuthHandle = {
   readonly status: ServerAuthStatus | null
@@ -24,12 +28,70 @@ type ServerAuthWindow = Window & {
   __MMP_SERVER_AUTH__?: MmpServerAuthHandle
 }
 
+function notifyAuthHandleListeners(): void {
+  for (const listener of authHandleListeners) {
+    listener()
+  }
+}
+
+export function getMmpServerAuthHandle(): MmpServerAuthHandle | null {
+  if (currentMmpServerAuthHandle !== null) {
+    return currentMmpServerAuthHandle
+  }
+  if (typeof window !== 'undefined') {
+    return (window as ServerAuthWindow).__MMP_SERVER_AUTH__ ?? null
+  }
+  return null
+}
+
+export function subscribeMmpServerAuth(listener: () => void): () => void {
+  authHandleListeners.add(listener)
+  return () => {
+    authHandleListeners.delete(listener)
+  }
+}
+
+export function useMmpServerAuth(): MmpServerAuthHandle | null {
+  return useSyncExternalStore(subscribeMmpServerAuth, getMmpServerAuthHandle, () => null)
+}
+
 export function installMmpServerAuthHandle(handle: MmpServerAuthHandle): void {
-  ;(window as ServerAuthWindow).__MMP_SERVER_AUTH__ = handle
+  currentMmpServerAuthHandle = handle
+  if (typeof window !== 'undefined') {
+    ;(window as ServerAuthWindow).__MMP_SERVER_AUTH__ = handle
+  }
+  notifyAuthHandleListeners()
 }
 
 export function clearMmpServerAuthHandle(): void {
-  delete (window as ServerAuthWindow).__MMP_SERVER_AUTH__
+  currentMmpServerAuthHandle = null
+  if (typeof window !== 'undefined') {
+    delete (window as ServerAuthWindow).__MMP_SERVER_AUTH__
+  }
+  notifyAuthHandleListeners()
+}
+
+export function isServerFirstActive(): boolean {
+  if (
+    typeof globalThis === 'undefined' ||
+    !(globalThis as { __ORCA_WEB_CLIENT__?: boolean }).__ORCA_WEB_CLIENT__
+  ) {
+    return false
+  }
+  return getMmpServerAuthHandle()?.status?.enabled === true
+}
+
+export function subscribeMmpServerSessionExpired(listener: () => void): () => void {
+  sessionExpiredListeners.add(listener)
+  return () => {
+    sessionExpiredListeners.delete(listener)
+  }
+}
+
+export function notifyMmpServerSessionExpired(): void {
+  for (const listener of sessionExpiredListeners) {
+    listener()
+  }
 }
 
 export function parseBootstrapOfferUrl(offerUrl: string): WebPairingOffer | null {

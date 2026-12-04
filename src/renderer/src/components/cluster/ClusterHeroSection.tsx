@@ -1,5 +1,6 @@
 import React from 'react'
 import { MmpBrandMark } from '@/components/icons/MmpBrandMark'
+import { useTranslate } from '@/i18n/use-translate'
 import type { ClusterNodeSummary } from '@/web/server-first/cluster-client'
 import {
   ClusterUsageBar,
@@ -112,6 +113,7 @@ export function ClusterHeroSection({
   projectCount,
   summary
 }: ClusterHeroSectionProps): React.JSX.Element {
+  const t = useTranslate()
   const cpuHeadroomPct =
     summary.avgCpuPct !== null
       ? Math.max(0, Math.min(100, Math.round(100 - summary.avgCpuPct)))
@@ -124,9 +126,19 @@ export function ClusterHeroSection({
       <div className="flex flex-col justify-between gap-4 lg:col-span-7">
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground/90">集群算力余量</span>
+            <span className="font-medium text-foreground/90">
+              {t('mmp.cluster.hero.computeHeadroom', 'Cluster Compute Headroom')}
+            </span>
             <span className="tabular-nums">
-              可调度 {summary.schedulableCount}/{totalNodes} 台 · {summary.totalCores} vCPU
+              {t(
+                'mmp.cluster.hero.schedulableSummary',
+                'Schedulable {{schedulable}}/{{total}} · {{cores}} vCPU',
+                {
+                  schedulable: summary.schedulableCount,
+                  total: totalNodes,
+                  cores: summary.totalCores
+                }
+              )}
             </span>
           </div>
 
@@ -135,10 +147,14 @@ export function ClusterHeroSection({
               <span className="text-4xl font-semibold tracking-tight text-foreground tabular-nums">
                 {cpuHeadroomPct}%
               </span>
-              <span className="text-xs text-muted-foreground">剩余可用</span>
+              <span className="text-xs text-muted-foreground">
+                {t('mmp.cluster.hero.availableSuffix', 'available')}
+              </span>
             </div>
             <span className="text-xs text-muted-foreground tabular-nums">
-              已用 {summary.avgCpuPct !== null ? `${summary.avgCpuPct.toFixed(1)}%` : '0%'}
+              {t('mmp.cluster.hero.usedPct', 'Used {{pct}}', {
+                pct: summary.avgCpuPct !== null ? `${summary.avgCpuPct.toFixed(1)}%` : '0%'
+              })}
             </span>
           </div>
 
@@ -150,34 +166,51 @@ export function ClusterHeroSection({
 
         <div className="grid grid-cols-3 gap-6 pt-1">
           <div className="min-w-0 space-y-1">
-            <div className="truncate text-xs text-muted-foreground">集群 vCPU 核心</div>
+            <div className="truncate text-xs text-muted-foreground">
+              {t('mmp.cluster.hero.vcpuTitle', 'Cluster vCPU Cores')}
+            </div>
             <div className="text-xl font-semibold tracking-tight text-foreground tabular-nums">
-              {summary.totalCores > 0 ? `${summary.totalCores} Core` : '—'}
+              {summary.totalCores > 0
+                ? t('mmp.cluster.hero.coreCount', '{{count}} Core', { count: summary.totalCores })
+                : '—'}
             </div>
             <div className="truncate text-2xs text-muted-foreground tabular-nums">
-              {summary.onlineCount} 台在线加权
+              {t('mmp.cluster.hero.onlineWeighted', '{{count}} online weighted', {
+                count: summary.onlineCount
+              })}
             </div>
           </div>
 
           <div className="min-w-0 space-y-1">
-            <div className="truncate text-xs text-muted-foreground">可用内存池</div>
+            <div className="truncate text-xs text-muted-foreground">
+              {t('mmp.cluster.hero.memoryPool', 'Available Memory Pool')}
+            </div>
             <div className="text-xl font-semibold tracking-tight text-foreground tabular-nums">
               {summary.memTotal > 0 ? formatBytesGiB(summary.memAvail) : '—'}
             </div>
             <div className="truncate text-2xs text-muted-foreground tabular-nums">
-              {summary.memTotal > 0 ? `总计 ${formatBytesGiB(summary.memTotal)}` : '等待节点上报'}
+              {summary.memTotal > 0
+                ? t('mmp.cluster.hero.memoryTotal', 'Total {{total}}', {
+                    total: formatBytesGiB(summary.memTotal)
+                  })
+                : t('mmp.cluster.hero.awaitingTelemetry', 'Awaiting node telemetry')}
             </div>
           </div>
 
           <div className="min-w-0 space-y-1">
-            <div className="truncate text-xs text-muted-foreground">空闲存储空间</div>
+            <div className="truncate text-xs text-muted-foreground">
+              {t('mmp.cluster.hero.freeStorage', 'Free Storage')}
+            </div>
             <div className="text-xl font-semibold tracking-tight text-foreground tabular-nums">
               {summary.diskTotal > 0 ? formatBytesGiB(summary.diskFree) : '—'}
             </div>
             <div className="truncate text-2xs text-muted-foreground tabular-nums">
               {summary.diskUsedPct !== null
-                ? `已用 ${summary.diskUsedPct}% · 缓存 ${summary.cachedRepos}`
-                : '等待节点上报'}
+                ? t('mmp.cluster.hero.storageDetail', 'Used {{usedPct}}% · Cached {{repos}}', {
+                    usedPct: summary.diskUsedPct,
+                    repos: summary.cachedRepos
+                  })
+                : t('mmp.cluster.hero.awaitingTelemetry', 'Awaiting node telemetry')}
             </div>
           </div>
         </div>
@@ -185,14 +218,18 @@ export function ClusterHeroSection({
 
       <div className="mmp-bento-card flex flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-5 lg:col-span-5">
         <div>
-          <div className="text-xs text-muted-foreground">控制面拓扑</div>
+          <div className="text-xs text-muted-foreground">
+            {t('mmp.cluster.hero.controlPlaneTopology', 'Control Plane Topology')}
+          </div>
           <div className="mt-1 truncate text-lg font-semibold tracking-tight text-foreground">
             {masterName}
           </div>
         </div>
 
         <div className="flex items-center justify-between gap-3 text-xs">
-          <span className="text-muted-foreground">在线 / 暂停 / 离线</span>
+          <span className="text-muted-foreground">
+            {t('mmp.cluster.hero.statusBreakdownLabel', 'Online / Cordoned / Offline')}
+          </span>
           <span className="font-semibold text-foreground tabular-nums">
             {summary.onlineCount} / {summary.cordonedCount} / {summary.offlineCount}
           </span>
@@ -203,9 +240,15 @@ export function ClusterHeroSection({
             <MmpBrandMark className="size-5" />
           </div>
           <div className="min-w-0 text-right">
-            <div className="text-2xs text-muted-foreground">活跃工作区 / 项目池</div>
+            <div className="text-2xs text-muted-foreground">
+              {t('mmp.cluster.hero.workloadsPoolLabel', 'Active Workspaces / Projects')}
+            </div>
             <div className="mt-0.5 text-base font-semibold tracking-tight text-foreground tabular-nums">
-              {summary.activeWorkspaces} 工作区 · {projectCount} 项目
+              {t(
+                'mmp.cluster.hero.workloadsPoolCount',
+                '{{workspaces}} workspaces · {{projects}} projects',
+                { workspaces: summary.activeWorkspaces, projects: projectCount }
+              )}
             </div>
           </div>
         </div>

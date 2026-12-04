@@ -10,6 +10,7 @@ import {
   Wrench
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   dispatchClusterNodeJob,
@@ -38,11 +39,13 @@ type ClusterNodeCardProps = {
   onJobDispatched: (jobId: string) => void
 }
 
-function formatBridgeLabel(mode: ClusterNodeSummary['runtimeBridge']): string {
+function formatBridgeLabel(mode: ClusterNodeSummary['runtimeBridge'], t: Translate): string {
   if (mode === 'builtin') {
-    return 'Master 内置'
+    return t('mmp.cluster.node.masterBuiltin', 'Master Built-in')
   }
-  return mode === 'full' ? '全隧道桥接' : '轻量探针'
+  return mode === 'full'
+    ? t('mmp.cluster.node.bridgeFull', 'Full Runtime Bridge')
+    : t('mmp.cluster.node.bridgeProbe', 'Probe Only')
 }
 
 async function runNodeBusyMutation(
@@ -67,6 +70,7 @@ export function ClusterNodeCard({
   onManageAgents,
   onJobDispatched
 }: ClusterNodeCardProps): React.JSX.Element {
+  const t = useTranslate()
   const [busy, setBusy] = useState(false)
 
   const telemetry = node.telemetry
@@ -94,37 +98,53 @@ export function ClusterNodeCard({
             </h3>
             <span className="inline-flex items-center rounded-full border border-border bg-secondary/70 px-2.5 py-0.5 text-2xs font-medium text-muted-foreground">
               {node.kind === 'master-builtin'
-                ? 'Master 内置'
-                : `Worker ${node.agentVersion ? `v${node.agentVersion}` : '探针'}`}
+                ? t('mmp.cluster.node.masterBuiltin', 'Master Built-in')
+                : node.agentVersion
+                  ? t('mmp.cluster.node.workerVersion', 'Worker v{{version}}', {
+                      version: node.agentVersion
+                    })
+                  : t('mmp.cluster.node.workerProbe', 'Worker Probe')}
             </span>
             {node.status === 'offline' ? (
               <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-2xs text-muted-foreground">
-                离线
+                {t('mmp.cluster.status.offline', 'Offline')}
               </span>
             ) : null}
             {node.status === 'updating' ? (
               <span className="inline-flex items-center rounded-full border border-status-warning-border bg-status-warning-background px-2.5 py-0.5 text-2xs font-medium text-status-warning-text">
-                自更新中
+                {t('mmp.cluster.status.updating', 'Updating')}
               </span>
             ) : null}
             {node.cordoned ? (
               <span className="inline-flex items-center rounded-full border border-status-warning-border bg-status-warning-background px-2.5 py-0.5 text-2xs font-medium text-status-warning-text">
-                暂停调度
+                {t('mmp.cluster.status.cordoned', 'Cordoned')}
               </span>
             ) : null}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-2xs text-muted-foreground tabular-nums">
             <span>{telemetry?.hostname ?? node.id}</span>
             <span aria-hidden="true">·</span>
-            <span>{telemetry ? `${telemetry.platform}/${telemetry.arch}` : '等待探针上报'}</span>
+            <span>
+              {telemetry
+                ? `${telemetry.platform}/${telemetry.arch}`
+                : t('mmp.cluster.node.awaitingProbe', 'Awaiting probe report')}
+            </span>
             {telemetry ? (
               <>
                 <span aria-hidden="true">·</span>
-                <span>运行 {formatUptime(telemetry.uptimeSeconds)}</span>
+                <span>
+                  {t('mmp.cluster.node.uptimeInline', 'Uptime {{uptime}}', {
+                    uptime: formatUptime(telemetry.uptimeSeconds, t)
+                  })}
+                </span>
               </>
             ) : null}
             <span aria-hidden="true">·</span>
-            <span>心跳 {formatRelativeAge(node.lastSeenAt)}</span>
+            <span>
+              {t('mmp.cluster.node.heartbeatInline', 'Heartbeat {{age}}', {
+                age: formatRelativeAge(node.lastSeenAt, t)
+              })}
+            </span>
           </div>
         </div>
 
@@ -136,33 +156,46 @@ export function ClusterNodeCard({
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
           >
             <Wrench className="size-3.5" />
-            <span>Agent 管理</span>
+            <span>{t('mmp.cluster.node.manageAgents', 'Agents')}</span>
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={() =>
-              void runMutation(async () => {
-                await updateClusterNode(node.id, { cordoned: !node.cordoned })
-                toast.success(
-                  node.cordoned
-                    ? `${node.name} 已恢复调度`
-                    : `${node.name} 已暂停调度（保持现有任务）`
-                )
-              }, '切换调度状态失败')
+              void runMutation(
+                async () => {
+                  await updateClusterNode(node.id, { cordoned: !node.cordoned })
+                  toast.success(
+                    node.cordoned
+                      ? t('mmp.cluster.node.uncordonSuccess', '{{name}} resumed scheduling', {
+                          name: node.name
+                        })
+                      : t(
+                          'mmp.cluster.node.cordonSuccess',
+                          '{{name}} cordoned (existing workloads preserved)',
+                          { name: node.name }
+                        )
+                  )
+                },
+                t('mmp.cluster.node.cordonError', 'Failed to toggle scheduling state')
+              )
             }
-            title={node.cordoned ? '恢复接收新工作区调度' : '暂停调度（保持现有工作区不受影响）'}
+            title={
+              node.cordoned
+                ? t('mmp.cluster.node.uncordonTitle', 'Resume scheduling new workspaces')
+                : t('mmp.cluster.node.cordonTitle', 'Pause scheduling (keep active workspaces)')
+            }
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
           >
             {node.cordoned ? (
               <>
                 <PlayCircle className="size-3.5" />
-                <span>恢复调度</span>
+                <span>{t('mmp.cluster.node.uncordon', 'Uncordon')}</span>
               </>
             ) : (
               <>
                 <PauseCircle className="size-3.5" />
-                <span>暂停调度</span>
+                <span>{t('mmp.cluster.node.cordon', 'Cordon')}</span>
               </>
             )}
           </button>
@@ -172,15 +205,29 @@ export function ClusterNodeCard({
                 type="button"
                 disabled={busy || node.status !== 'online'}
                 onClick={() =>
-                  void runMutation(async () => {
-                    const res = await dispatchClusterNodeJob(node.id, {
-                      kind: 'worker-self-update'
-                    })
-                    onJobDispatched(res.job.id)
-                    toast.success(`已向 ${node.name} 下发探针自更新`)
-                  }, '触发自更新失败')
+                  void runMutation(
+                    async () => {
+                      const res = await dispatchClusterNodeJob(node.id, {
+                        kind: 'worker-self-update'
+                      })
+                      onJobDispatched(res.job.id)
+                      toast.success(
+                        t(
+                          'mmp.cluster.node.selfUpdateDispatched',
+                          'Dispatched probe self-update to {{name}}',
+                          {
+                            name: node.name
+                          }
+                        )
+                      )
+                    },
+                    t('mmp.cluster.node.selfUpdateError', 'Failed to trigger probe self-update')
+                  )
                 }
-                title="从 Master 拉取最新探针版本并自动平滑重启"
+                title={t(
+                  'mmp.cluster.node.selfUpdateTitle',
+                  'Fetch latest worker script from Master and restart smoothly'
+                )}
                 className={cn(
                   'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors disabled:pointer-events-none disabled:opacity-50',
                   needsProbeUpdate
@@ -189,17 +236,32 @@ export function ClusterNodeCard({
                 )}
               >
                 <RefreshCw className="size-3" />
-                <span>{needsProbeUpdate ? `升级 v${latestWorkerVersion}` : '自更新'}</span>
+                <span>
+                  {needsProbeUpdate
+                    ? t('mmp.cluster.node.upgradeToVersion', 'Upgrade v{{version}}', {
+                        version: latestWorkerVersion
+                      })
+                    : t('mmp.cluster.node.selfUpdate', 'Self-update')}
+                </span>
               </button>
               <button
                 type="button"
                 disabled={busy}
-                aria-label={`移除节点 ${node.name}`}
+                aria-label={t('mmp.cluster.node.removeAria', 'Remove node {{name}}', {
+                  name: node.name
+                })}
                 onClick={() =>
-                  void runMutation(async () => {
-                    await removeClusterNode(node.id)
-                    toast.success(`已移除节点 ${node.name}`)
-                  }, '移除节点失败')
+                  void runMutation(
+                    async () => {
+                      await removeClusterNode(node.id)
+                      toast.success(
+                        t('mmp.cluster.node.removedSuccess', 'Removed node {{name}}', {
+                          name: node.name
+                        })
+                      )
+                    },
+                    t('mmp.cluster.node.removeError', 'Failed to remove node')
+                  )
                 }
                 className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/50 text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive disabled:pointer-events-none disabled:opacity-50"
               >
@@ -214,7 +276,7 @@ export function ClusterNodeCard({
         <div className="grid gap-6 px-5 py-4 @2xl:grid-cols-3 @2xl:divide-x @2xl:divide-border/50">
           <div>
             <ClusterNodeResourceTile
-              title="CPU 负载"
+              title={t('mmp.cluster.metrics.cpuLoad', 'CPU Load')}
               icon={<Cpu className="size-3.5" />}
               rightBadge={`${telemetry.cpuCores} vCPU`}
               heroValue={cpuPct !== null ? `${cpuPct.toFixed(1)}%` : '—'}
@@ -223,48 +285,85 @@ export function ClusterNodeCard({
               }
               percent={cpuPct}
               rows={[
-                { label: 'Load 1/5/15', value: formatLoadTriplet(telemetry), mono: true },
-                { label: '架构平台', value: `${telemetry.platform}/${telemetry.arch}`, mono: true },
-                { label: '运行时长', value: formatUptime(telemetry.uptimeSeconds) }
+                {
+                  label: t('mmp.cluster.metrics.loadTriplet', 'Load 1/5/15'),
+                  value: formatLoadTriplet(telemetry),
+                  mono: true
+                },
+                {
+                  label: t('mmp.cluster.metrics.platform', 'Platform'),
+                  value: `${telemetry.platform}/${telemetry.arch}`,
+                  mono: true
+                },
+                {
+                  label: t('mmp.cluster.metrics.uptime', 'Uptime'),
+                  value: formatUptime(telemetry.uptimeSeconds, t)
+                }
               ]}
             />
           </div>
 
           <div className="@2xl:pl-6">
             <ClusterNodeResourceTile
-              title="内存占用"
+              title={t('mmp.cluster.metrics.memory', 'Memory Usage')}
               icon={<MemoryStick className="size-3.5" />}
               rightBadge={mem.usedPct !== null ? `${mem.usedPct}%` : '—'}
               heroValue={formatBytesGiB(mem.used)}
               heroSuffix={`/ ${formatBytesGiB(mem.total)}`}
               percent={mem.usedPct}
               rows={[
-                { label: '真实可用', value: formatBytesGiB(mem.available), mono: true },
-                { label: '活跃工作区', value: `${telemetry.activeWorkspaces} 个`, mono: true },
-                { label: '连接模式', value: formatBridgeLabel(node.runtimeBridge) }
+                {
+                  label: t('mmp.cluster.metrics.available', 'Available'),
+                  value: formatBytesGiB(mem.available),
+                  mono: true
+                },
+                {
+                  label: t('mmp.cluster.metrics.activeWorkspaces', 'Workspaces'),
+                  value: String(telemetry.activeWorkspaces),
+                  mono: true
+                },
+                {
+                  label: t('mmp.cluster.metrics.bridgeMode', 'Mode'),
+                  value: formatBridgeLabel(node.runtimeBridge, t)
+                }
               ]}
             />
           </div>
 
           <div className="@2xl:pl-6">
             <ClusterNodeResourceTile
-              title="存储空间"
+              title={t('mmp.cluster.metrics.storage', 'Storage')}
               icon={<HardDrive className="size-3.5" />}
               rightBadge={disk.usedPct !== null ? `${disk.usedPct}%` : '—'}
               heroValue={formatBytesGiB(disk.used)}
               heroSuffix={disk.total ? `/ ${formatBytesGiB(disk.total)}` : undefined}
               percent={disk.usedPct}
               rows={[
-                { label: '可用空间', value: formatBytesGiB(disk.free), mono: true },
-                { label: '缓存仓库', value: `${cachedRepos.length} 个`, mono: true },
-                { label: '数据目录', value: telemetry.diskMountPath ?? '—', mono: true }
+                {
+                  label: t('mmp.cluster.metrics.freeSpace', 'Free'),
+                  value: formatBytesGiB(disk.free),
+                  mono: true
+                },
+                {
+                  label: t('mmp.cluster.metrics.cachedRepos', 'Cached Repos'),
+                  value: String(cachedRepos.length),
+                  mono: true
+                },
+                {
+                  label: t('mmp.cluster.metrics.dataDir', 'Mount'),
+                  value: telemetry.diskMountPath ?? '—',
+                  mono: true
+                }
               ]}
             />
           </div>
         </div>
       ) : (
         <div className="px-5 py-5 text-xs text-muted-foreground">
-          等待该主机探针上报 CPU、内存、磁盘与 Agent CLI 画像…
+          {t(
+            'mmp.cluster.node.awaitingTelemetry',
+            'Waiting for probe telemetry (CPU, memory, disk, and installed Agent CLIs)…'
+          )}
         </div>
       )}
 
@@ -275,7 +374,7 @@ export function ClusterNodeCard({
           runMutation(
             () =>
               updateClusterNode(node.id, { labels: [...node.labels, next] }).then(() => undefined),
-            '添加标签失败'
+            t('mmp.cluster.node.addLabelError', 'Failed to add label')
           )
         }
         onRemoveLabel={(target) =>
@@ -284,7 +383,7 @@ export function ClusterNodeCard({
               updateClusterNode(node.id, {
                 labels: node.labels.filter((item) => item !== target)
               }).then(() => undefined),
-            '移除标签失败'
+            t('mmp.cluster.node.removeLabelError', 'Failed to remove label')
           )
         }
       />

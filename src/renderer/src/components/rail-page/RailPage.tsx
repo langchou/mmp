@@ -82,7 +82,7 @@ export function RailPage({
     <RailPageContext.Provider value={rootRef}>
       {/* Why a wrapper: an element can't query its own width, and the page column also holds the inert terminal
           workbench, so containment must not go on the column. */}
-      <div className="rail-page-container flex h-full min-h-0 min-w-0 flex-1 flex-col bg-worktree-sidebar">
+      <div className="rail-page-container flex h-full min-h-0 w-full min-w-0 flex-1 flex-col bg-worktree-sidebar">
         <Root
           ref={attachRoot}
           data-rail-page=""

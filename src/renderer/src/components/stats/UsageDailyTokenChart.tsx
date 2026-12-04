@@ -67,7 +67,7 @@ export function UsageDailyTokenChart<T extends { day: string }>({
               {formatTokens(getDayTotal(entry), intlLocale)}
             </span>
             <div className="flex min-h-0 flex-1 items-end justify-center">
-              <div className="flex h-full w-full max-w-10 overflow-hidden rounded-t-[4px] bg-muted/50">
+              <div className="flex h-full w-full max-w-12 overflow-hidden rounded-t-[4px] bg-muted/50">
                 <div
                   className={cn(
                     'flex h-full w-full',

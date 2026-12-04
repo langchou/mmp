@@ -488,9 +488,7 @@
   "app": {
     "recoverableError": {
       "rootTitle": "O Orca encontrou um erro de renderização.",
-      "rootDescription": "O shell do aplicativo não conseguiu concluir a renderização. Tente novamente para remontá-lo, ou reinicie o Orca se o erro persistir.",
-      "webTitle": "O Orca Web encontrou um erro de renderização.",
-      "webDescription": "Tente novamente no cliente web ou reconecte-se ao runtime pareado."
+      "rootDescription": "O shell do aplicativo não conseguiu concluir a renderização. Tente novamente para remontá-lo, ou reinicie o Orca se o erro persistir."
     },
     "saving": {
       "delayedTitle": "O armazenamento do perfil está demorando mais que o normal",
@@ -2088,7 +2086,6 @@
         "launchStandard": "Abra o Orca normalmente pelo menu Iniciar do Windows.",
         "launchAdministrator": "No menu Iniciar do Windows, clique com o botão direito no Orca e escolha Executar como administrador. Aprove a solicitação do Windows usando sua conta habitual.",
         "retainedTerminalPermissions": "Se os novos terminais ainda usarem as permissões anteriores, abra Gerenciar sessões e escolha Reiniciar daemon. Isso fecha os terminais locais e os comandos em execução neles.",
-        "administratorDocumentation": "Ler o guia",
         "cancelAdministratorRestart": "Cancelar",
         "closeAdministratorHelp": "Fechar",
         "restartingAdministrator": "Reiniciando…",
@@ -2378,12 +2375,7 @@
         "expiredBeforeOpening": "o arquivo de revisão expirou; crie um novo antes de abri-lo",
         "previewNotOpened": "abra o arquivo de revisão antes de enviá-lo",
         "previewOpenFailed": "não foi possível abrir o arquivo de revisão",
-        "deleteNotConfigured": "o endpoint de upload de diagnósticos não está configurado para este build",
-        "createFailed": "Não foi possível criar o arquivo de revisão",
-        "openFailed": "Não foi possível abrir o arquivo de revisão",
-        "sendFailed": "Não foi possível enviar os diagnósticos",
-        "discardFailed": "Não foi possível descartar o arquivo de revisão",
-        "deleteFailed": "Não foi possível excluir os diagnósticos enviados"
+        "deleteNotConfigured": "o endpoint de upload de diagnósticos não está configurado para este build"
       }
     },
     "repository": {
@@ -3201,9 +3193,6 @@
       }
     },
     "about": {
-      "star": {
-        "starred": "Com estrela"
-      },
       "servers": {
         "readyCount": "{{value0}} prontos",
         "updateAll": "Atualizar tudo",
@@ -3230,7 +3219,6 @@
         "browserBlockGuidanceMany": "Encerre os processos do navegador (PIDs {{pids}}) e tente de novo. Os servidores continuam em execução.",
         "blocked": "Bloqueado",
         "heldNarrow": "{{version}} em {{date}}",
-        "notes": "Notas",
         "checking": "Verificando…",
         "upToDate": "Atualizado",
         "heldUntil": "{{version}} em espera até {{date}}",
@@ -3320,9 +3308,6 @@
         "27393856e4": "orca://pair?code=...",
         "7a566540de": "URL ou código de pareamento",
         "cb4d287238": "Nome do servidor",
-        "3affe7de3a": "Cole uma URL de pareamento de um servidor Orca que este navegador possa acessar.",
-        "e3bcd082ac": "Conectar ao Orca",
-        "mobileScopeRejected": "Este código QR concede acesso limitado (mobile). Para usar o app web completo, abra o link de acesso do navegador em Configurações → Ambientes de Execução → Compartilhar este servidor Orca → Novo Link.",
         "replaceSavedServer": "Este link conecta a um servidor diferente de \"{{name}}\" ({{endpoint}}). Conecte-se apenas se confiar no endpoint abaixo.",
         "keepSavedServer": "Manter servidor salvo"
       },
@@ -3755,8 +3740,6 @@
         "3618579df6": "Privacidade e Telemetria",
         "65ec7d1968": "Acesso de privacidade do macOS para ferramentas de desenvolvedor iniciadas pelo terminal.",
         "d91ae31fbd": "Permissões do macOS",
-        "95a1886d94": "Controle terminais e agentes a partir do seu celular.",
-        "1cd25673df": "Mobile",
         "31e57d1c70": "Use máquinas existentes via SSH para arquivos, terminais, Git e espaços de trabalho.",
         "94a5afe910": "Hosts SSH",
         "40d80bad8a": "Beta",
@@ -3822,8 +3805,6 @@
         "tasksDescription": "Conecte provedores, instale a skill do Linear e escolha o que aparece em Tarefas.",
         "artifactsTitle": "Artefatos",
         "artifactsDescription": "Compartilhe arquivos HTML e Markdown com sua equipe e gerencie seus links públicos.",
-        "automationsTitle": "Automações",
-        "automationsDescription": "Agende o trabalho dos agentes e escolha se Automações aparece na barra lateral.",
         "shareSkillsTitle": "Compartilhar Skills",
         "shareSkillsDescription": "Compartilhe suas skills com um link não listado. Qualquer pessoa que o tiver pode instalá-las."
       },
@@ -5971,18 +5952,10 @@
             "1f2880a9d5": "orca",
             "2cfb3420c0": "ícone do app",
             "e80c2af428": "Escolha o ícone do app exibido no Dock e no alternador de janelas.",
-            "839fb1e3ed": "caixa de ferramentas",
             "ac79fe4a04": "mostrar",
             "648eeada79": "ocultar",
             "6cf5f54ce1": "botão",
             "5bff6a2ef0": "barra lateral",
-            "5e5b8878bf": "celular",
-            "74618577c7": "mobile",
-            "682293cadf": "Mostra o botão do Orca Mobile no topo da barra lateral esquerda.",
-            "4c920ab2d1": "agendar",
-            "58f4e22fa2": "automação",
-            "b186f3cefb": "automações",
-            "ae13a0d340": "Mostra o botão Automações no topo da barra lateral esquerda.",
             "6b846424cc": "linear",
             "2ee4810f38": "github",
             "0d5a74b606": "tarefas",
@@ -6118,12 +6091,10 @@
             "meta": "meta",
             "37e6b58b0e": "Zoom da Interface",
             "931c53cd16": "Uso do Claude",
-            "1b404ee6ad": "Mostrar Botão do Orca Mobile",
             "183e6b8ef9": "Uso do ZCode",
             "d408ece868": "Minimizar para a Bandeja ao Fechar",
             "20e7d30150": "Uso do OpenCode Go",
             "ca64c95969": "Uso do Grok",
-            "7f5d534f81": "Mostrar Botão de Automações",
             "fb2353b8dd": "Nome do App na Barra de Título",
             "4af9002a0c": "Mostrar Arquivos Ignorados pelo Git",
             "b8dc238d07": "Gerenciador de Recursos",
@@ -7277,7 +7248,6 @@
         "AppearancePane": {
           "b707773a0d": "Quando ativado, fechar a janela mantém o Orca em execução na bandeja do sistema em vez de encerrá-lo.",
           "0cd9b8228f": "Escolha o ícone do app exibido no Dock e no alternador de janelas.",
-          "61d842eca0": "Mostra o atalho do Orca Mobile na barra lateral. Ele continua disponível na Caixa de Ferramentas.",
           "dc29f3cc0d": "Barra Lateral",
           "ef89200c1f": "quando não estiver em um painel de terminal.",
           "fd89b5487c": "Claro",
@@ -7309,9 +7279,7 @@
           "907888cd09": "Ícone do App",
           "8e374ce9a3": "Explorador de Arquivos",
           "3a5d06686d": "Barra de Status",
-          "7be0027489": "Mostrar Botão de Automações",
           "8063dd3b6b": "Nome do App na Barra de Título",
-          "d2b4ddbea0": "Mostrar Botão do Orca Mobile",
           "657a7230a2": "Fonte do IDE",
           "95a5581f66": "Minimizar para a Bandeja ao Fechar",
           "e90c5d745a": "Janela e Barra Lateral"
@@ -8409,33 +8377,13 @@
         "privacy": {
           "search": {
             "3922051573": "dados",
-            "e8bc614a18": "desativar",
-            "d8191ae5ca": "variável de ambiente",
-            "94e04427f6": "env",
-            "664f1a8984": "integração contínua",
-            "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "não rastrear",
-            "f7a2d9f137": "Variáveis de ambiente que desativam a transmissão de telemetria.",
-            "e058a3c98d": "Variáveis de ambiente de telemetria",
-            "1686c07fee": "suporte",
             "c0494ff48a": "diagnósticos",
-            "8b08f32366": "Controles de compartilhamento de diagnósticos e suporte do aplicativo.",
-            "6d258d2ed6": "Diagnósticos",
             "ead1deded2": "compartilhar",
-            "27a27b2f63": "sair",
-            "4d4bb76bf4": "aderir",
-            "b021b9cb81": "anônimo",
             "79c319948b": "uso",
             "77d3180def": "telemetria",
-            "b707cc3981": "Ajude a melhorar o Orca enviando eventos anônimos de uso de recursos.",
             "2b5a5c312f": "posthog",
             "4104f6f0f3": "análises",
-            "10124159f1": "privacidade",
-            "aa3b794c17": "Controles de dados de uso anônimos do produto, diagnósticos e telemetria.",
-            "a966af0840": "Privacidade e Telemetria",
-            "6776226be7": "Compartilhar Dados de Uso Anônimos"
+            "10124159f1": "privacidade"
           }
         },
         "PluginSettingsRow": {
@@ -9499,10 +9447,6 @@
           "2f3cda96f5": "Fixado para este repositório",
           "ee110e1830": "Nenhuma ref base padrão"
         },
-        "GeneralSupportSection": {
-          "6922c1fa2b": "Dar estrela ao Orca no GitHub",
-          "964acc6bb4": "Dar Estrela"
-        },
         "MobileEmulatorAgentControlRow": {
           "8af7a8bc38": "Os comandos têm como alvo o emulador ativo da worktree atual. As coordenadas são normalizadas de 0 a 1.",
           "c7f3fe0a6e": "Comandos comuns do emulador",
@@ -9699,29 +9643,11 @@
           "283bebb198": "Configurações MCP"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "Instale o Orca Mobile pela",
-          "installOutro": ", depois pareie abaixo.",
-          "androidApkLabel": "APK do Android",
           "e7a3ae8c4e": "Mobile",
           "174f4a3c6d": "Controle terminais e agentes a partir do seu celular.",
           "682293cadf": "Mostra o botão do Orca Mobile no topo da barra lateral esquerda.",
           "d4f2b65f30": "Mostra o atalho do Orca Mobile na barra lateral.",
           "49089c92b3": "Mostrar Botão do Orca Mobile"
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "Criar arquivo de diagnóstico",
-          "a5acaffdb6": "Descartar",
-          "aca2c8a367": "Enviar para o suporte",
-          "798b6f0be5": "Abrir arquivo de revisão",
-          "2ae9a6b63e": "Concluído",
-          "7f14a1733c": "Excluir arquivo enviado",
-          "2801d4ce22": "Copiar ID de referência",
-          "d8be621237": "Abra o arquivo de revisão primeiro.",
-          "61676df223": "Diagnóstico enviado. Compartilhe este ID de referência com o suporte: {{value0}}.",
-          "fd7b3891af": "Você abriu o arquivo de revisão ({{value0}}). Envie esse arquivo para o suporte, ou descarte-o.",
-          "62340d4439": "Seu arquivo de revisão está pronto ({{value0}}). Abra-o para ver o que seria enviado e depois escolha se deseja enviá-lo ao suporte.",
-          "19ec5e29b3": "Coleta a atividade recente do app e erros em um arquivo com dados sensíveis ocultados que você pode revisar antes de enviar. Nada é enviado até que você escolha enviá-lo."
         },
         "shortcuts": {
           "search": {
@@ -10057,16 +9983,6 @@
           "bf1ff9c891": "Transcrição da OpenAI",
           "c3dfb3840e": "Chave de API"
         },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Enviar diagnósticos do app ao suporte",
-          "c18cbe45df": "Diagnósticos enviados excluídos",
-          "7a4944595b": "Não foi possível copiar o ID de referência",
-          "13eb2c65a1": "ID de referência copiado",
-          "860bca9ec9": "Arquivo de revisão descartado",
-          "49fc6c80e8": "Diagnóstico enviado",
-          "db3228e01a": "Arquivo de revisão aberto",
-          "a2b3505c77": "Arquivo de revisão criado"
-        },
         "RepositorySourceControlAiActionRows": {
           "548a6e1281": "Modelo de comando",
           "f4310cf63f": "Agente",
@@ -10153,14 +10069,6 @@
           "893790e13b": "Adicione uma chave de API da OpenAI antes de selecionar modelos de voz para texto na nuvem.",
           "b59b9b2b51": "Chave de API configurada para modelos de voz para texto na nuvem.",
           "ff28e99b54": "Transcrição da OpenAI"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "variável de ambiente. Remova-a e reinicie para reativar.",
-          "79a0f3c16c": "A telemetria está desativada pela",
-          "e3970bbbf5": "A telemetria está desativada porque uma variável de ambiente de CI está definida. Remova-a e reinicie.",
-          "fe904ac984": "Compartilhar dados de uso anônimos",
-          "77410e0566": "Política de privacidade",
-          "8bfdd23a88": "Ajude-nos a descobrir o que construir a seguir. O Orca envia contagens anônimas de quais recursos você usa e onde as coisas quebram."
         },
         "RepositorySourceControlAiSection": {
           "112f3b934f": "IA de Controle de Versão"
@@ -10289,13 +10197,6 @@
           "2c248fcc27": "Pré-visualizar tema",
           "f8931d407d": "Mostrar divisor de painel na pré-visualização",
           "50419052fe": "Divisor de painel"
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 está definido — a criação e o envio de arquivos de diagnóstico estão desativados.",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 está definido — a criação e o envio de arquivos de diagnóstico estão desativados.",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 está definido — os diagnósticos do app estão desativados.",
-          "5ebb31e1fb": "Executando em CI — os diagnósticos estão desativados.",
-          "e27c8d45bf": "Os diagnósticos estão desativados por uma variável de ambiente."
         },
         "SkillUsageExampleDialog": {
           "copiedPrompt": "Prompt de exemplo copiado.",
@@ -13718,10 +13619,6 @@
           "5b120b9634": "Enviar anonimamente",
           "c9e5ea0791": "GitHub:",
           "d46ddd66fc": "O que poderíamos melhorar?",
-          "3460258a54": "Siga no X",
-          "26108d3699": "Entre no Discord",
-          "d245c4ef6c": "Issues do GitHub",
-          "9b33530b3d": "Outras formas de nos contatar",
           "a828fa4aee": "Compartilhe o que está funcionando, o que está quebrado, ou o que o Orca deveria fazer a seguir.",
           "0eb643f07f": "Enviar Feedback",
           "60b721e857": "Falha ao enviar o feedback. Tente novamente.",
@@ -13926,21 +13823,13 @@
           "cloneFolderNotEmpty": "\"{{value0}}\" já existe nesta pasta, então este clone precisa da sua própria pasta."
         },
         "SidebarSettingsHelpMenu": {
-          "ad3d3ed7f1": "Reiniciar o Orca",
-          "29c56f30ee": "Verificar Atualizações",
-          "eb9884e55b": "Discord",
-          "5687ab246a": "GitHub",
-          "5f83d86d92": "Changelog",
-          "cdc87f897e": "Documentação",
           "e565171a7c": "Atalhos de Teclado",
-          "4cf5b868d7": "Enviar Feedback",
           "a428c25998": "Configurações",
           "2991a0106c": "Ajuda",
           "4e8f5710d3": "Não foi possível reiniciar o Orca.",
           "5161eef55d": "Reiniciando o Orca…",
           "f8a2c91d4e": "Marcos",
-          "b7e4d2a19c": "Integração",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Integração"
         },
         "AddRepoRemoteStep": {
           "6680289908": "/home/user/project",
@@ -13958,7 +13847,6 @@
         "SidebarNav": {
           "80611a8b10": "Buscar",
           "0c3395fd32": "Buscar worktrees e abas do navegador",
-          "c86d83b5c3": "Novo",
           "1b5c41caee": "Orca Mobile",
           "f323383e9a": "Automações",
           "e7ad3c540d": "Abrir tarefas do Jira",
@@ -17760,9 +17648,7 @@
           "g8h9i0j1k2": "Uso do Grok",
           "b2d3e4f5c6": "Créditos de assinatura semanal do OAuth da CLI do Grok (~/.grok/auth.json). Mesma origem da barra de status.",
           "c3e4f5a6b7": "Configurar em Contas",
-          "h9i0j1k2l3": " • {{value0}}",
           "i0j1k2l3m4": "Atualizar uso do Grok",
-          "d4f5a6b7c8": "Atualizar",
           "e5a6b7c8d9": "Créditos semanais usados",
           "f6b7c8d9e0": "Reinício do período de faturamento",
           "a7b8c9d0e1": "Configurações da conta do Grok"
@@ -17777,8 +17663,6 @@
             "sections": {
               "32330a6e66": "{{value0}}: {{value1}} tokens",
               "57d1448ef8": "Ativar",
-              "f6df0d7d6d": "Mais",
-              "1dd166c920": "Menos",
               "52d9221dc0": "Mapa de calor de atividade recente de tokens",
               "c424eb3f8e": "Melhor:",
               "69e2b50427": "Intensidade diária",
@@ -17834,9 +17718,6 @@
         },
         "UsageOverviewPane": {
           "33f7b043d2": "Provedores",
-          "70f36452d4": "Parcela de cache",
-          "327603fe8b": "Dias ativos",
-          "0eaf937335": "Custo est.",
           "3887b94ce5": "Total de tokens",
           "2d13e57f72": "Ativar OpenCode",
           "2f1ee2878b": "Ativar Codex",
@@ -17846,16 +17727,13 @@
           "ca6bc5fded": "Atualizar",
           "e06d1baf5c": "Atualizar visão geral de uso",
           "c760c481c5": "Visão Geral de Uso",
-          "55c910f4f1": "- alguns preços de modelo não estão disponíveis",
           "enableMuse": "Ativar Muse",
-          "noLocalUsageYet": "Nenhum uso local de Claude, Codex, OpenCode ou Muse encontrado ainda. A visão geral será preenchida quando a próxima sessão de agente gravar registros de tokens.",
           "providersEnabledWithData": "Habilitados: {{enabled}} - com dados: {{withData}}",
           "sessionCount_one": "{{formatted}} sessão",
           "sessionCount_other": "{{formatted}} sessões",
           "sessionCount_many": "{{formatted}} sessões"
         },
         "StatsPane": {
-          "42d3e0bdf7": "Provedor de análise de uso: {{value0}}",
           "c79f073d4c": "Análise de Uso",
           "a58aba506f": "PRs criados",
           "1c96f433e2": "Tempo que os agentes trabalharam",
@@ -17864,7 +17742,6 @@
           "1e696db2f6": "OpenCode",
           "7d26110cea": "Codex",
           "85457c02fe": "Claude",
-          "b2cf4310ce": "Visão Geral",
           "grokUsageTab": "Grok",
           "trackingSince": "Rastreando desde {{value0}}"
         },
@@ -17882,7 +17759,6 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
               "d864fc5f98": "saída",
               "5d66fdd7c2": "entrada",
               "7080aeaebb": "Raciocínio",
@@ -17950,9 +17826,6 @@
           "ProjectViewWrapper": {
             "463f1205c0": "Carregando visualização do projeto",
             "23b87ba9f7": "Abrir no GitHub",
-            "4d2a77a119": "Registrar solicitação de funcionalidade",
-            "55de4fb57a": "{{value0}}. {{value1}} Registre uma solicitação de funcionalidade em {{value2}}.",
-            "2edf5e7e77": "{{value0}} — O Orca ainda não suporta visualizações de projeto {{value1}}. Registre uma solicitação de funcionalidade em {{value2}}.",
             "7245c3d7ac": "Limpar busca",
             "c5bc7ec007": "Filtro de visualização: {{value0}}",
             "840c268665": "Adicionar repositório",
@@ -18584,8 +18457,6 @@
             "retry": "Tentar novamente",
             "retrying": "Tentando novamente…",
             "retryUnavailable": "Não foi possível reconectar ainda. Tente novamente em breve.",
-            "a7e2fd2699": "registre um issue",
-            "5c8ce20be6": "Se isso persistir, por favor",
             "cc6d997c65": "Reinicie o daemon do terminal a partir daqui para limpar o estado obsoleto do daemon.",
             "ownerUnknown": "O Orca não conseguiu verificar o proprietário deste terminal.",
             "42b283ecfc": "O Orca não conseguiu reconectar este terminal com segurança porque o host não conseguiu verificar sua sessão salva. O Orca deixou a sessão salva inalterada. Clique em Tentar novamente para tentar reconectar agora. Se ainda não conseguir reconectar, abra um novo terminal.",
@@ -21102,9 +20973,6 @@
       },
       "Landing": {
         "f9eaa9e12d": "Adicionar projeto",
-        "6ca6ff404e": "ORCA",
-        "520304a067": "Logo do Orca",
-        "c1cf168479": "Ocultar",
         "00cee697c1": "Execute \"gh auth login\" em um terminal para conectar sua conta do GitHub.",
         "9f96d018b7": "A CLI do GitHub não está autenticada",
         "73e1ad4282": "O Orca usa a CLI do GitHub (gh) para mostrar pull requests, issues e verificações.",
@@ -21113,9 +20981,6 @@
         "e5b7296d9d": "O Git não está instalado",
         "cd21242762": "Adicione um projeto para começar.",
         "9c00bd4adf": "Selecione um espaço de trabalho na barra lateral para começar.",
-        "0d0ace8861": "Dar estrela no GitHub",
-        "ec43b38ba7": "Com estrela no GitHub",
-        "157bb5ecbb": "Abrir GitHub",
         "preflightDismiss": "Descartar",
         "moveUpWorkspace": "Selecionar espaço de trabalho anterior",
         "moveDownWorkspace": "Selecionar próximo espaço de trabalho",
@@ -21668,7 +21533,6 @@
         "b9e1b966c7": "Descartar aviso",
         "94cc673726": "Entendi",
         "fc5cc29955": "Recusar",
-        "d1deebb050": "Política de privacidade",
         "958d2cc31b": "Contagens anônimas de quais recursos você usa nos ajudam a priorizar o que construir. Nenhum conteúdo de arquivo, prompt, saída de terminal, ou qualquer coisa que o identifique. Altere isso a qualquer momento em Configurações -> Privacidade e Telemetria.",
         "9784b4d7bc": "Ajude-nos a decidir o que construir a seguir",
         "fcbee32f08": "Aviso de telemetria"
@@ -22292,14 +22156,12 @@
         },
         "looks": {
           "activeNow": "agora",
-          "browsePlugins": "Explorar plugins",
           "browseThemePlugins": "Explorar plugins de temas",
           "colorMode": "Modo de cor",
           "darkLook": "Visual escuro",
           "darkLooks": "Visuais escuros",
           "lightLook": "Visual claro",
           "lightLooks": "Visuais claros",
-          "moreThemes": "Mais temas",
           "next": "Mais visuais",
           "orcaDark": "Orca escuro",
           "orcaLight": "Orca claro",
@@ -22631,9 +22493,6 @@
         "result": "Resultado",
         "failedCount": "{{value0}} com falha",
         "failedCallsLabel": "Chamadas de ferramenta com falha: {{value0}}",
-        "copyDiff": "Copiar diff",
-        "diffGap": "Linhas não exibidas",
-        "diffTruncated": "Diff truncado",
         "interruptedCount": "{{value0}} interrompidas",
         "interruptedCallsLabel": "Chamadas de ferramenta interrompidas: {{value0}}",
         "showFullOutput": "Mostrar saída completa",
@@ -31934,9 +31793,7 @@
     "suggestionTitle": "Orca em <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Instalar",
-    "suggestionUse": "Usar",
-    "browseOnline": "Explorar",
-    "browseOnlineLabel": "Explorar traduções da comunidade em orca.dev (abre no navegador)"
+    "suggestionUse": "Usar"
   },
   "agentCliUpdate": {
     "updating": "Atualizando…",

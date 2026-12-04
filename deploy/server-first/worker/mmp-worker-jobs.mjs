@@ -4,24 +4,14 @@
  */
 import { execFile, spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import {
-  accessSync,
-  chmodSync,
-  constants as fsConstants,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  renameSync,
-  statSync,
-  unlinkSync,
-  writeFileSync
-} from 'node:fs'
+import * as fs from 'node:fs'
 import { readFile, statfs } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
+const IS_WIN = process.platform === 'win32'
 const CLI_VERSION_TIMEOUT_MS = 3_500
 const CLI_JOB_TIMEOUT_MS = 10 * 60_000
 const GIT_TIMEOUT_MS = 5 * 60_000
@@ -52,15 +42,16 @@ const AGENT_CATALOG_ROWS = [
 
 const AGENT_CATALOG = AGENT_CATALOG_ROWS.map((row) => {
   const [id, name, binary, posixInstall, posixUpgrade, winPs1, winUpgrade] = row.split(';;')
+  const winInstall = winPs1
+    ? `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm ${winPs1} | iex"`
+    : null
   return {
     id,
     name,
     binary,
     posixInstall: posixInstall || null,
     posixUpgrade: posixUpgrade || null,
-    winInstall: winPs1
-      ? `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm ${winPs1} | iex"`
-      : null,
+    winInstall,
     winUpgrade: winUpgrade || posixUpgrade || null
   }
 })
@@ -73,18 +64,16 @@ const AGENT_ALIASES = {
 }
 
 export function atomicWriteFile(filePath, content, mode = 0o600) {
-  mkdirSync(path.dirname(filePath), { recursive: true })
+  fs.mkdirSync(path.dirname(filePath), { recursive: true })
   const tmp = `${filePath}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`
   try {
-    writeFileSync(tmp, content, { encoding: 'utf8', mode })
-    if (process.platform !== 'win32') {
-      chmodSync(tmp, mode)
+    fs.writeFileSync(tmp, content, { encoding: 'utf8', mode })
+    if (!IS_WIN) {
+      fs.chmodSync(tmp, mode)
     }
-    renameSync(tmp, filePath)
+    fs.renameSync(tmp, filePath)
   } catch (err) {
-    try {
-      unlinkSync(tmp)
-    } catch {}
+    fs.rmSync(tmp, { force: true })
     throw err
   }
 }
@@ -92,37 +81,22 @@ export function atomicWriteFile(filePath, content, mode = 0o600) {
 export function buildSearchDirs() {
   const home = os.homedir()
   const envPath = (process.env.PATH || '').split(path.delimiter).filter(Boolean)
-  const extra =
-    process.platform === 'win32'
-      ? [
-          path.join(home, '.local/bin'),
-          path.join(home, 'AppData/Roaming/npm'),
-          path.join(home, '.cargo/bin')
-        ]
-      : [
-          path.join(home, '.local/bin'),
-          path.join(home, '.npm-global/bin'),
-          path.join(home, '.bun/bin'),
-          path.join(home, '.cargo/bin'),
-          '/opt/homebrew/bin',
-          '/usr/local/bin',
-          '/usr/bin'
-        ]
-  return [...new Set([...envPath, ...extra])]
+  const rel = IS_WIN
+    ? ['.local/bin', 'AppData/Roaming/npm', '.cargo/bin']
+    : ['.local/bin', '.npm-global/bin', '.bun/bin', '.cargo/bin']
+  const sys = IS_WIN ? [] : ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin']
+  return [...new Set([...envPath, ...rel.map((d) => path.join(home, d)), ...sys])]
 }
 
 function findBinary(binary, dirs) {
-  const names =
-    process.platform === 'win32'
-      ? [`${binary}.exe`, `${binary}.cmd`, `${binary}.bat`, binary]
-      : [binary]
-  const mode = process.platform === 'win32' ? fsConstants.F_OK : fsConstants.X_OK
+  const names = IS_WIN ? [`${binary}.exe`, `${binary}.cmd`, `${binary}.bat`, binary] : [binary]
+  const mode = IS_WIN ? fs.constants.F_OK : fs.constants.X_OK
   for (const dir of dirs) {
     for (const name of names) {
       const candidate = path.join(dir, name)
       try {
-        accessSync(candidate, mode)
-        if (statSync(candidate).isFile()) {
+        fs.accessSync(candidate, mode)
+        if (fs.statSync(candidate).isFile()) {
           return candidate
         }
       } catch {}
@@ -132,106 +106,68 @@ function findBinary(binary, dirs) {
 }
 
 function extractVersion(output) {
-  const match = output.match(/v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)/)
-  if (match?.[1]) {
-    return match[1]
-  }
-  const first = output
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .find(Boolean)
-  return first ? first.slice(0, 48) : null
+  const m = output.match(/v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)/)
+  const first = output.split(/\r?\n/).find((l) => l.trim())
+  return m?.[1] || (first ? first.trim().slice(0, 48) : null)
 }
 
 export async function probeClis() {
   const dirs = buildSearchDirs()
+  const probeEnv = { ...process.env, CI: '1', NO_COLOR: '1' }
   return Promise.all(
-    AGENT_CATALOG.map(async (entry) => {
-      const binPath = findBinary(entry.binary, dirs)
-      if (!binPath) {
-        return {
-          id: entry.id,
-          name: entry.name,
-          binary: entry.binary,
-          installed: false,
-          version: null,
-          path: null
-        }
-      }
+    AGENT_CATALOG.map(async ({ id, name, binary }) => {
+      const binPath = findBinary(binary, dirs)
       let version = null
-      try {
-        const { stdout, stderr } = await execFileAsync(binPath, ['--version'], {
-          timeout: CLI_VERSION_TIMEOUT_MS,
-          maxBuffer: 64 * 1024,
-          env: { ...process.env, CI: '1', NO_COLOR: '1' }
-        })
-        version = extractVersion(`${stdout}\n${stderr}`)
-      } catch {}
-      return {
-        id: entry.id,
-        name: entry.name,
-        binary: entry.binary,
-        installed: true,
-        version,
-        path: binPath
+      if (binPath) {
+        try {
+          const r = await execFileAsync(binPath, ['--version'], {
+            timeout: CLI_VERSION_TIMEOUT_MS,
+            maxBuffer: 64 * 1024,
+            env: probeEnv
+          })
+          version = extractVersion(`${r.stdout}\n${r.stderr}`)
+        } catch {}
       }
+      return { id, name, binary, installed: Boolean(binPath), version, path: binPath }
     })
   )
 }
 
+const listSubdirs = (dir) =>
+  fs.existsSync(dir)
+    ? fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory())
+    : []
+
 async function scanCachedRepos(dataDir) {
   const reposDir = path.join(dataDir, 'cluster-repos')
-  if (!existsSync(reposDir)) {
-    return []
-  }
   const result = []
-  for (const entry of readdirSync(reposDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) {
-      continue
-    }
+  for (const entry of listSubdirs(reposDir)) {
     const localPath = path.join(reposDir, entry.name)
     let gitUrl = null
     try {
-      const { stdout } = await execFileAsync(
-        'git',
-        ['-C', localPath, 'config', '--get', 'remote.origin.url'],
-        { timeout: 2_000, maxBuffer: 16 * 1024 }
-      )
+      const cmdArgs = ['-C', localPath, 'config', '--get', 'remote.origin.url']
+      const { stdout } = await execFileAsync('git', cmdArgs, {
+        timeout: 2_000,
+        maxBuffer: 16 * 1024
+      })
       gitUrl = stdout.trim() || null
     } catch {}
-    result.push({
-      slug: entry.name,
-      gitUrl,
-      localPath,
-      updatedAt: Math.floor(statSync(localPath).mtimeMs)
-    })
+    const updatedAt = Math.floor(fs.statSync(localPath).mtimeMs)
+    result.push({ slug: entry.name, gitUrl, localPath, updatedAt })
   }
   return result
 }
 
 function scanWorktrees(dataDir) {
   const root = path.join(dataDir, 'cluster-worktrees')
-  if (!existsSync(root)) {
-    return []
-  }
   const items = []
   try {
-    for (const repo of readdirSync(root, { withFileTypes: true })) {
-      if (!repo.isDirectory()) {
-        continue
-      }
+    for (const repo of listSubdirs(root)) {
       const subPath = path.join(root, repo.name)
-      for (const wt of readdirSync(subPath, { withFileTypes: true })) {
-        if (!wt.isDirectory()) {
-          continue
-        }
+      for (const wt of listSubdirs(subPath)) {
         const wtPath = path.join(subPath, wt.name)
-        items.push({
-          repoSlug: repo.name,
-          name: wt.name,
-          path: wtPath,
-          updatedAt: Math.floor(statSync(wtPath).mtimeMs)
-        })
+        const updatedAt = Math.floor(fs.statSync(wtPath).mtimeMs)
+        items.push({ repoSlug: repo.name, name: wt.name, path: wtPath, updatedAt })
       }
     }
   } catch {}
@@ -239,13 +175,13 @@ function scanWorktrees(dataDir) {
 }
 
 function readCpuTotals() {
-  let idle = 0
-  let total = 0
-  for (const cpu of os.cpus()) {
-    idle += cpu.times.idle
-    total += cpu.times.user + cpu.times.nice + cpu.times.sys + cpu.times.idle + cpu.times.irq
-  }
-  return { idle, total }
+  return os.cpus().reduce(
+    (acc, { times: t }) => ({
+      idle: acc.idle + t.idle,
+      total: acc.total + t.user + t.nice + t.sys + t.idle + t.irq
+    }),
+    { idle: 0, total: 0 }
+  )
 }
 
 async function sampleCpuUsedPct() {
@@ -255,44 +191,46 @@ async function sampleCpuUsedPct() {
   }
   await new Promise((resolve) => setTimeout(resolve, 200))
   const end = readCpuTotals()
-  const totalDelta = end.total - start.total
-  if (totalDelta <= 0) {
+  const delta = end.total - start.total
+  if (delta <= 0) {
     return null
   }
-  const used = ((totalDelta - (end.idle - start.idle)) / totalDelta) * 100
+  const used = ((delta - (end.idle - start.idle)) / delta) * 100
   return Math.round(Math.min(100, Math.max(0, used)) * 10) / 10
 }
 
 async function readMemoryStats() {
   const totalBytes = os.totalmem()
   let availableBytes = os.freemem()
-  if (process.platform === 'darwin') {
-    try {
-      const { stdout } = await execFileAsync('vm_stat', [], { timeout: 2_000 })
-      const pageSize = Number(stdout.match(/page size of (\d+) bytes/i)?.[1] || 4096)
+  try {
+    const text =
+      process.platform === 'darwin'
+        ? (await execFileAsync('vm_stat', [], { timeout: 2_000 })).stdout
+        : process.platform === 'linux'
+          ? await readFile('/proc/meminfo', 'utf8')
+          : ''
+    if (process.platform === 'darwin' && text) {
+      const pageSize = Number(text.match(/page size of (\d+) bytes/i)?.[1] || 4096)
       const pages = ['Pages free', 'Pages inactive', 'Pages speculative'].reduce(
-        (sum, key) => sum + Number(stdout.match(new RegExp(`${key}:\\s+(\\d+)`, 'i'))?.[1] || 0),
+        (sum, key) => sum + Number(text.match(new RegExp(`${key}:\\s+(\\d+)`, 'i'))?.[1] || 0),
         0
       )
       if (pages > 0 && pageSize > 0) {
         availableBytes = Math.min(totalBytes, Math.max(availableBytes, pages * pageSize))
       }
-    } catch {}
-  } else if (process.platform === 'linux') {
-    try {
-      const text = await readFile('/proc/meminfo', 'utf8')
+    } else if (process.platform === 'linux' && text) {
       const kb = Number(text.match(/^MemAvailable:\s+(\d+)\s+kB/m)?.[1] || 0)
       if (kb > 0) {
         availableBytes = Math.min(totalBytes, kb * 1024)
       }
-    } catch {}
-  }
+    }
+  } catch {}
   availableBytes = Math.min(totalBytes, Math.max(0, availableBytes))
   return { totalBytes, availableBytes, usedBytes: Math.max(0, totalBytes - availableBytes) }
 }
 
 export async function collectTelemetry(dataDir) {
-  const diskMountPath = existsSync(dataDir) ? dataDir : os.homedir()
+  const diskMountPath = fs.existsSync(dataDir) ? dataDir : os.homedir()
   let diskTotalBytes = null
   let diskFreeBytes = null
   try {
@@ -307,28 +245,29 @@ export async function collectTelemetry(dataDir) {
     scanCachedRepos(dataDir)
   ])
   const worktrees = scanWorktrees(dataDir)
-  const load = os.loadavg()
-  const roundLoad = (v) =>
+  const [l1, l5, l15] = os.loadavg()
+  const rl = (v) =>
     process.platform === 'win32' || !Number.isFinite(v) ? null : Math.round(v * 100) / 100
+  const diskUsedBytes =
+    diskTotalBytes !== null && diskFreeBytes !== null
+      ? Math.max(0, diskTotalBytes - diskFreeBytes)
+      : null
   return {
     hostname: os.hostname(),
     platform: process.platform,
     arch: process.arch,
     cpuCores: Math.max(1, os.cpus().length),
     cpuUsedPct,
-    loadAvg1m: roundLoad(load[0]),
-    loadAvg5m: roundLoad(load[1]),
-    loadAvg15m: roundLoad(load[2]),
+    loadAvg1m: rl(l1),
+    loadAvg5m: rl(l5),
+    loadAvg15m: rl(l15),
     memTotalBytes: memory.totalBytes,
     memFreeBytes: memory.availableBytes,
     memAvailableBytes: memory.availableBytes,
     memUsedBytes: memory.usedBytes,
     diskTotalBytes,
     diskFreeBytes,
-    diskUsedBytes:
-      diskTotalBytes !== null && diskFreeBytes !== null
-        ? Math.max(0, diskTotalBytes - diskFreeBytes)
-        : null,
+    diskUsedBytes,
     diskMountPath,
     uptimeSeconds: Math.floor(os.uptime()),
     activeWorkspaces: worktrees.length,
@@ -340,29 +279,30 @@ export async function collectTelemetry(dataDir) {
 }
 
 function runShellCommand(command, onLog) {
+  const env = {
+    ...process.env,
+    PATH: buildSearchDirs().join(path.delimiter),
+    CI: '1',
+    NO_COLOR: '1'
+  }
   return new Promise((resolve) => {
     const isWin = process.platform === 'win32'
-    const child = spawn(
-      isWin ? 'powershell.exe' : '/bin/sh',
-      isWin ? ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command] : ['-lc', command],
-      {
-        env: {
-          ...process.env,
-          PATH: buildSearchDirs().join(path.delimiter),
-          CI: '1',
-          NO_COLOR: '1'
-        },
-        stdio: ['ignore', 'pipe', 'pipe']
-      }
-    )
+    const args = isWin
+      ? ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command]
+      : ['-lc', command]
+    const child = spawn(isWin ? 'powershell.exe' : '/bin/sh', args, {
+      env,
+      stdio: ['ignore', 'pipe', 'pipe']
+    })
     let timedOut = false
     const timer = setTimeout(() => {
       timedOut = true
       onLog('Command timed out; terminating.')
       child.kill('SIGTERM')
     }, CLI_JOB_TIMEOUT_MS)
-    child.stdout?.on('data', (chunk) => onLog(chunk.toString('utf8')))
-    child.stderr?.on('data', (chunk) => onLog(chunk.toString('utf8')))
+    const pipe = (chunk) => onLog(chunk.toString('utf8'))
+    child.stdout?.on('data', pipe)
+    child.stderr?.on('data', pipe)
     child.on('error', (err) => {
       clearTimeout(timer)
       onLog(`Spawn error: ${err.message}`)
@@ -387,11 +327,12 @@ function sanitizeToken(raw, allowSlash = false) {
 }
 
 async function runGit(args, onLog) {
-  const { stdout, stderr } = await execFileAsync('git', args, {
+  const opts = {
     timeout: GIT_TIMEOUT_MS,
     maxBuffer: 4 * 1024 * 1024,
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }
-  })
+  }
+  const { stdout, stderr } = await execFileAsync('git', args, opts)
   if (stdout.trim()) {
     onLog(stdout)
   }
@@ -401,14 +342,12 @@ async function runGit(args, onLog) {
 }
 
 async function gitRefExists(repoPath, ref) {
-  try {
-    await execFileAsync('git', ['-C', repoPath, 'rev-parse', '--verify', '--quiet', ref], {
-      timeout: 5_000
-    })
-    return true
-  } catch {
-    return false
-  }
+  return execFileAsync('git', ['-C', repoPath, 'rev-parse', '--verify', '--quiet', ref], {
+    timeout: 5_000
+  }).then(
+    () => true,
+    () => false
+  )
 }
 
 async function hydrateWorkspace(dataDir, payload, onLog) {
@@ -417,17 +356,16 @@ async function hydrateWorkspace(dataDir, payload, onLog) {
   const baseBranch = sanitizeToken(payload.baseBranch || 'main', true)
   const repoPath = path.join(dataDir, 'cluster-repos', slug)
   const worktreePath = path.join(dataDir, 'cluster-worktrees', slug, sanitizeToken(branchName))
-  mkdirSync(path.dirname(repoPath), { recursive: true })
-  mkdirSync(path.dirname(worktreePath), { recursive: true })
-  if (!existsSync(path.join(repoPath, '.git'))) {
+  fs.mkdirSync(path.dirname(repoPath), { recursive: true })
+  fs.mkdirSync(path.dirname(worktreePath), { recursive: true })
+  if (!fs.existsSync(path.join(repoPath, '.git'))) {
     onLog(`Cloning ${payload.gitUrl} into ${repoPath}...`)
     await runGit(['clone', '--', payload.gitUrl, repoPath], onLog)
   } else {
     onLog(`Fetching updates for ${repoPath}...`)
     await runGit(['-C', repoPath, 'fetch', '--all', '--prune'], onLog)
   }
-  let resolvedBase = 'HEAD'
-  for (const ref of [
+  const baseRefs = [
     `origin/${baseBranch}`,
     baseBranch,
     'origin/main',
@@ -435,13 +373,15 @@ async function hydrateWorkspace(dataDir, payload, onLog) {
     'origin/master',
     'master',
     'HEAD'
-  ]) {
+  ]
+  let resolvedBase = 'HEAD'
+  for (const ref of baseRefs) {
     if (await gitRefExists(repoPath, ref)) {
       resolvedBase = ref
       break
     }
   }
-  if (!existsSync(worktreePath)) {
+  if (!fs.existsSync(worktreePath)) {
     const exists = await gitRefExists(repoPath, `refs/heads/${branchName}`)
     const args = exists
       ? ['-C', repoPath, 'worktree', 'add', worktreePath, branchName]
@@ -459,6 +399,10 @@ async function performSelfUpdate(masterUrl, entryFile, currentVersion, onLog) {
     throw new Error(`Manifest fetch failed (HTTP ${manifestRes.status})`)
   }
   const manifest = await manifestRes.json()
+  const isSha = (v) => typeof v === 'string' && /^[0-9a-f]{64}$/i.test(v)
+  if (!isSha(manifest.sha256) || !isSha(manifest.jobsSha256)) {
+    throw new Error('Worker manifest missing valid sha256 or jobsSha256 digest.')
+  }
   const [agentRes, jobsRes] = await Promise.all([
     fetch(`${masterUrl}/api/cluster/worker-agent.mjs`),
     fetch(`${masterUrl}/api/cluster/worker-jobs.mjs`)
@@ -467,17 +411,15 @@ async function performSelfUpdate(masterUrl, entryFile, currentVersion, onLog) {
     throw new Error(`Bundle fetch failed (agent=${agentRes.status}, jobs=${jobsRes.status})`)
   }
   const [agentSource, jobsSource] = await Promise.all([agentRes.text(), jobsRes.text()])
-  const actualSha = createHash('sha256').update(agentSource, 'utf8').digest('hex')
-  if (manifest.sha256 && actualSha !== manifest.sha256) {
+  const sha = (s) => createHash('sha256').update(s, 'utf8').digest('hex')
+  const [actualSha, jobsSha] = [sha(agentSource), sha(jobsSource)]
+  if (actualSha !== manifest.sha256.toLowerCase()) {
     throw new Error(`SHA-256 mismatch (expected ${manifest.sha256}, got ${actualSha})`)
   }
-  if (manifest.jobsSha256) {
-    const jobsSha = createHash('sha256').update(jobsSource, 'utf8').digest('hex')
-    if (jobsSha !== manifest.jobsSha256) {
-      throw new Error(
-        `Jobs module SHA-256 mismatch (expected ${manifest.jobsSha256}, got ${jobsSha})`
-      )
-    }
+  if (jobsSha !== manifest.jobsSha256.toLowerCase()) {
+    throw new Error(
+      `Jobs module SHA-256 mismatch (expected ${manifest.jobsSha256}, got ${jobsSha})`
+    )
   }
   const targetDir = path.dirname(entryFile)
   onLog(`Verified mmp-worker v${manifest.version} (${actualSha.slice(0, 12)}). Applying update...`)
@@ -488,20 +430,18 @@ async function performSelfUpdate(masterUrl, entryFile, currentVersion, onLog) {
 }
 
 export async function executeWorkerJob(context, payload, onLog) {
-  const isWin = process.platform === 'win32'
   if (payload.kind === 'cli-install' || payload.kind === 'cli-upgrade') {
-    const entry = AGENT_CATALOG.find(
-      (item) => item.id === (AGENT_ALIASES[payload.agentId] || payload.agentId)
-    )
-    const cmd = entry
-      ? payload.kind === 'cli-install'
-        ? isWin
-          ? entry.winInstall
-          : entry.posixInstall
-        : isWin
-          ? entry.winUpgrade
-          : entry.posixUpgrade
-      : null
+    const targetId = AGENT_ALIASES[payload.agentId] || payload.agentId
+    const entry = AGENT_CATALOG.find((item) => item.id === targetId)
+    const field =
+      payload.kind === 'cli-install'
+        ? IS_WIN
+          ? 'winInstall'
+          : 'posixInstall'
+        : IS_WIN
+          ? 'winUpgrade'
+          : 'posixUpgrade'
+    const cmd = entry?.[field] || null
     if (!entry || !cmd) {
       return {
         ok: false,
@@ -512,27 +452,27 @@ export async function executeWorkerJob(context, payload, onLog) {
     onLog(`$ ${cmd}`)
     const outcome = await runShellCommand(cmd, onLog)
     const matched = (await probeClis()).find((c) => c.id === entry.id)
+    const errObj = outcome.ok
+      ? {}
+      : { error: `${entry.name} ${payload.kind} failed (exit ${outcome.exitCode})` }
     return {
       ok: outcome.ok,
       exitCode: outcome.exitCode,
-      ...(outcome.ok
-        ? {}
-        : { error: `${entry.name} ${payload.kind} failed (exit ${outcome.exitCode})` }),
+      ...errObj,
       result: {
         agentId: entry.id,
-        installed: matched?.installed || false,
+        installed: Boolean(matched?.installed),
         version: matched?.version || null,
         path: matched?.path || null
       }
     }
   }
   if (payload.kind === 'cli-upgrade-all') {
-    const installed = (await probeClis()).filter((c) => c.installed)
     const upgraded = []
     const failed = []
-    for (const cli of installed) {
+    for (const cli of (await probeClis()).filter((c) => c.installed)) {
       const entry = AGENT_CATALOG.find((item) => item.id === cli.id)
-      const cmd = isWin ? entry?.winUpgrade : entry?.posixUpgrade
+      const cmd = IS_WIN ? entry?.winUpgrade : entry?.posixUpgrade
       if (!entry || !cmd) {
         continue
       }
@@ -548,12 +488,13 @@ export async function executeWorkerJob(context, payload, onLog) {
     for (const item of upgraded) {
       item.version = refreshed.find((c) => c.id === item.id)?.version || null
     }
+    const errObj = failed.length
+      ? { error: `Failed to upgrade: ${failed.map((f) => f.id).join(', ')}` }
+      : {}
     return {
-      ok: failed.length === 0,
-      exitCode: failed.length === 0 ? 0 : 1,
-      ...(failed.length > 0
-        ? { error: `Failed to upgrade: ${failed.map((f) => f.id).join(', ')}` }
-        : {}),
+      ok: !failed.length,
+      exitCode: failed.length ? 1 : 0,
+      ...errObj,
       result: { upgraded, failed }
     }
   }
@@ -566,20 +507,118 @@ export async function executeWorkerJob(context, payload, onLog) {
       }
     }
     if (payload.kind === 'worker-self-update') {
-      return {
-        ok: true,
-        exitCode: 0,
-        result: await performSelfUpdate(
-          context.masterUrl,
-          context.entryFile,
-          context.currentVersion,
-          onLog
-        ),
-        triggerRestart: true
-      }
+      const result = await performSelfUpdate(
+        context.masterUrl,
+        context.entryFile,
+        context.currentVersion,
+        onLog
+      )
+      return { ok: true, exitCode: 0, result, triggerRestart: true }
     }
   } catch (err) {
     return { ok: false, exitCode: 1, error: err instanceof Error ? err.message : String(err) }
   }
   return { ok: false, exitCode: 1, error: `Unsupported job kind: ${payload.kind}` }
+}
+
+export async function enrollWorker(opts) {
+  const masterUrl = String(opts.masterUrl || '').replace(/\/+$/, '')
+  const joinToken = String(opts.joinToken || '').trim()
+  const dataDir = path.resolve(opts.dataDir || path.join(os.homedir(), '.mmp-worker'))
+  if (!masterUrl || !joinToken) {
+    throw new Error('Missing --master / MMP_MASTER_URL or --token / MMP_JOIN_TOKEN for enrollment.')
+  }
+  fs.mkdirSync(dataDir, { recursive: true })
+  const src = opts.agentVersion
+    ? ''
+    : await readFile(path.join(import.meta.dirname, 'mmp-worker.mjs'), 'utf8').catch(() => '')
+  const agentVersion =
+    opts.agentVersion || src.match(/const WORKER_AGENT_VERSION = ['"]([^'"]+)['"]/)?.[1] || '0.3.0'
+  const res = await fetch(`${masterUrl}/api/cluster/join`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      token: joinToken,
+      name: opts.name || os.hostname(),
+      labels: opts.labels || [],
+      agentVersion,
+      runtimeBridge: opts.mode === 'full' ? 'full' : 'probe-only',
+      telemetry: await collectTelemetry(dataDir)
+    })
+  })
+  const payload = await res.json().catch(() => ({}))
+  if (!res.ok || !payload.workerId || !payload.workerToken) {
+    throw new Error(payload.message || `Join failed with HTTP ${res.status}`)
+  }
+  const wsBase = masterUrl.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:')
+  const config = {
+    masterUrl,
+    tunnelUrl: payload.tunnelUrl || `${wsBase}/api/cluster/worker-tunnel`,
+    workerId: payload.workerId,
+    workerToken: payload.workerToken,
+    name: payload.node?.name || opts.name || os.hostname(),
+    joinedAt: Date.now()
+  }
+  atomicWriteFile(
+    path.join(dataDir, 'worker-config.json'),
+    `${JSON.stringify(config, null, 2)}\n`,
+    0o600
+  )
+  return config
+}
+
+async function runEnrollCli(argv) {
+  const split = (v) =>
+    String(v || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  const opts = {
+    masterUrl: process.env.MMP_MASTER_URL || '',
+    joinToken: process.env.MMP_JOIN_TOKEN || '',
+    name: process.env.MMP_WORKER_NAME || '',
+    labels: split(process.env.MMP_WORKER_LABELS),
+    dataDir: process.env.MMP_WORKER_DATA_DIR || path.join(os.homedir(), '.mmp-worker'),
+    mode: process.env.MMP_WORKER_MODE || 'auto'
+  }
+  const flags = {
+    '--master': 'masterUrl',
+    '--token': 'joinToken',
+    '--name': 'name',
+    '--mode': 'mode'
+  }
+  for (let i = 0; i < argv.length - 1; i += 1) {
+    const arg = argv[i]
+    if (flags[arg]) {
+      opts[flags[arg]] = argv[++i]
+    } else if (arg === '--labels') {
+      opts.labels = split(argv[++i])
+    } else if (arg === '--data-dir') {
+      opts.dataDir = path.resolve(argv[++i])
+    }
+  }
+  const config = await enrollWorker(opts)
+  console.log(`[mmp-worker] Enrolled as ${config.workerId} (${config.name})`)
+}
+
+function resolveRealEntryPath(target) {
+  try {
+    return fs.realpathSync(target)
+  } catch {
+    return path.resolve(target)
+  }
+}
+
+if (
+  process.argv[1] &&
+  resolveRealEntryPath(process.argv[1]) === resolveRealEntryPath(import.meta.filename) &&
+  process.argv.includes('--enroll')
+) {
+  runEnrollCli(process.argv.slice(2)).catch((err) => {
+    console.error(
+      '[mmp-worker] Enrollment failed:',
+      err instanceof Error ? err.message : String(err)
+    )
+    process.exit(1)
+  })
 }

@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, KeyRound, Loader2 } from 'lucide-react'
 import { MmpBrandMark } from '@/components/icons/MmpBrandMark'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import {
   loginServer,
   ServerAuthClientError,
@@ -19,6 +20,8 @@ type ServerAuthGateProps = {
 }
 
 const MIN_ADMIN_PASSWORD_LENGTH = 6
+const DEFAULT_ADMIN_USERNAME = 'admin'
+const DEFAULT_SERVER_NAME = 'MMP Server'
 
 async function runSubmittingTask(
   setSubmitting: (submitting: boolean) => void,
@@ -32,23 +35,31 @@ async function runSubmittingTask(
   }
 }
 
-function formatServerAuthError(error: unknown, initialized: boolean): string {
+function formatServerAuthError(error: unknown, initialized: boolean, t: Translate): string {
   if (error instanceof ServerAuthClientError) {
     if (error.status === 401) {
-      return '用户名或密码不正确。'
+      return t('mmp.auth.error.invalidCredentials', 'Incorrect username or password.')
     }
     if (error.status === 409) {
-      return '管理员账号已初始化，请切换至登录。'
+      return t(
+        'mmp.auth.error.alreadyInitialized',
+        'Admin account is already initialized. Please sign in.'
+      )
     }
     if (error.status === 0) {
-      return '无法连接到 MMP 服务端，请检查服务是否在线。'
+      return t(
+        'mmp.auth.error.unreachable',
+        'Unable to reach the MMP server. Check whether the service is online.'
+      )
     }
     return error.message
   }
   if (error instanceof Error && error.message.trim()) {
     return error.message.trim()
   }
-  return initialized ? '登录失败，请稍后重试。' : '初始化管理员账号失败，请稍后重试。'
+  return initialized
+    ? t('mmp.auth.error.loginFailed', 'Sign-in failed. Please try again.')
+    : t('mmp.auth.error.setupFailed', 'Admin initialization failed. Please try again.')
 }
 
 export function ServerAuthGate({
@@ -57,8 +68,9 @@ export function ServerAuthGate({
   onUseManualPairing,
   onStatusReload
 }: ServerAuthGateProps): React.JSX.Element {
+  const t = useTranslate()
   const isSetup = !status.initialized
-  const [username, setUsername] = useState(status.username ?? 'admin')
+  const [username, setUsername] = useState(status.username ?? DEFAULT_ADMIN_USERNAME)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -66,7 +78,7 @@ export function ServerAuthGate({
   const [fieldError, setFieldError] = useState<'username' | 'password' | 'confirm' | null>(null)
   const [manualOpen, setManualOpen] = useState(false)
 
-  const serverName = status.serverName?.trim() || 'MMP Server'
+  const serverName = status.serverName?.trim() || DEFAULT_SERVER_NAME
   const currentHost = typeof window !== 'undefined' ? window.location.host : ''
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
@@ -80,23 +92,29 @@ export function ServerAuthGate({
     const trimmedUsername = username.trim()
     if (!trimmedUsername) {
       setFieldError('username')
-      setError('请输入用户名。')
+      setError(t('mmp.auth.validation.usernameRequired', 'Please enter a username.'))
       return
     }
     if (!password) {
       setFieldError('password')
-      setError('请输入密码。')
+      setError(t('mmp.auth.validation.passwordRequired', 'Please enter a password.'))
       return
     }
     if (isSetup) {
       if (password.length < MIN_ADMIN_PASSWORD_LENGTH) {
         setFieldError('password')
-        setError(`密码长度至少为 ${MIN_ADMIN_PASSWORD_LENGTH} 位字符。`)
+        setError(
+          t(
+            'mmp.auth.validation.passwordTooShort',
+            'Password must be at least {{minLength}} characters.',
+            { minLength: MIN_ADMIN_PASSWORD_LENGTH }
+          )
+        )
         return
       }
       if (password !== confirmPassword) {
         setFieldError('confirm')
-        setError('两次输入的密码不一致。')
+        setError(t('mmp.auth.validation.passwordMismatch', 'Passwords do not match.'))
         return
       }
     }
@@ -108,7 +126,7 @@ export function ServerAuthGate({
           : await loginServer(trimmedUsername, password)
         onAuthenticated(session)
       } catch (err) {
-        setError(formatServerAuthError(err, !isSetup))
+        setError(formatServerAuthError(err, !isSetup, t))
         if (err instanceof ServerAuthClientError && err.status === 409 && onStatusReload) {
           void onStatusReload()
         }
@@ -128,16 +146,18 @@ export function ServerAuthGate({
               aria-hidden="true"
               className="size-2.5 rounded-full border-2 border-status-success bg-status-success-background"
             />
-            <span>Server-First</span>
+            <span>{t('mmp.auth.modeBadge', 'Server-First')}</span>
           </span>
         </div>
 
         <div className="mt-5">
           <p className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
-            MMP Workbench
+            {t('mmp.brand.workbench', 'MMP Workbench')}
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
-            {isSetup ? '初始化管理员账号' : '登录工作台'}
+            {isSetup
+              ? t('mmp.auth.setupTitle', 'Initialize admin account')
+              : t('mmp.auth.loginTitle', 'Sign in to Workbench')}
           </h1>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
             <span>{serverName}</span>
@@ -147,7 +167,7 @@ export function ServerAuthGate({
 
         <form onSubmit={(event) => void handleSubmit(event)} className="mt-6 space-y-4" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="mmp-server-auth-username">用户名</Label>
+            <Label htmlFor="mmp-server-auth-username">{t('mmp.auth.username', 'Username')}</Label>
             <Input
               id="mmp-server-auth-username"
               value={username}
@@ -163,12 +183,12 @@ export function ServerAuthGate({
               autoFocus={!isSetup && !username}
               disabled={submitting}
               aria-invalid={fieldError === 'username'}
-              placeholder="admin"
+              placeholder={DEFAULT_ADMIN_USERNAME}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="mmp-server-auth-password">密码</Label>
+            <Label htmlFor="mmp-server-auth-password">{t('mmp.auth.password', 'Password')}</Label>
             <Input
               id="mmp-server-auth-password"
               type="password"
@@ -183,18 +203,28 @@ export function ServerAuthGate({
               autoFocus={isSetup || Boolean(username)}
               disabled={submitting}
               aria-invalid={fieldError === 'password'}
-              placeholder={isSetup ? '设置管理员密码' : '输入密码'}
+              placeholder={
+                isSetup
+                  ? t('mmp.auth.passwordPlaceholderSetup', 'Set admin password')
+                  : t('mmp.auth.passwordPlaceholderLogin', 'Enter password')
+              }
             />
             {isSetup ? (
               <p className="text-2xs text-muted-foreground">
-                至少 {MIN_ADMIN_PASSWORD_LENGTH} 位字符，用于保护此自托管服务端访问。
+                {t(
+                  'mmp.auth.passwordHint',
+                  'At least {{minLength}} characters to protect access to this self-hosted server.',
+                  { minLength: MIN_ADMIN_PASSWORD_LENGTH }
+                )}
               </p>
             ) : null}
           </div>
 
           {isSetup ? (
             <div className="space-y-1.5">
-              <Label htmlFor="mmp-server-auth-confirm-password">确认密码</Label>
+              <Label htmlFor="mmp-server-auth-confirm-password">
+                {t('mmp.auth.confirmPassword', 'Confirm password')}
+              </Label>
               <Input
                 id="mmp-server-auth-confirm-password"
                 type="password"
@@ -208,7 +238,7 @@ export function ServerAuthGate({
                 autoComplete="new-password"
                 disabled={submitting}
                 aria-invalid={fieldError === 'confirm'}
-                placeholder="再次输入管理员密码"
+                placeholder={t('mmp.auth.confirmPasswordPlaceholder', 'Re-enter admin password')}
               />
             </div>
           ) : null}
@@ -230,12 +260,16 @@ export function ServerAuthGate({
             {submitting ? (
               <>
                 <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
-                <span>{isSetup ? '正在初始化…' : '正在登录…'}</span>
+                <span>
+                  {isSetup
+                    ? t('mmp.auth.submittingSetup', 'Initializing…')
+                    : t('mmp.auth.submittingLogin', 'Signing in…')}
+                </span>
               </>
             ) : isSetup ? (
-              '创建管理员并进入工作台'
+              t('mmp.auth.submitSetup', 'Create admin and enter Workbench')
             ) : (
-              '登录工作台'
+              t('mmp.auth.submitLogin', 'Sign in to Workbench')
             )}
           </button>
         </form>
@@ -252,13 +286,16 @@ export function ServerAuthGate({
             ) : (
               <ChevronRight className="size-3.5" aria-hidden />
             )}
-            <span>使用手动配对码连接</span>
+            <span>{t('mmp.auth.manualPairingToggle', 'Connect with manual pairing code')}</span>
           </button>
 
           {manualOpen ? (
             <div className="mt-2.5 space-y-2.5 rounded-xl border border-border bg-secondary/40 p-3.5">
               <p className="text-xs leading-5 text-muted-foreground">
-                如需连接其他远程运行时，可切换至手动配对码模式并粘贴配对链接。
+                {t(
+                  'mmp.auth.manualPairingDescription',
+                  'Switch to manual pairing mode to paste a pairing link for another remote runtime.'
+                )}
               </p>
               <button
                 type="button"
@@ -266,7 +303,7 @@ export function ServerAuthGate({
                 className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-secondary px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent"
               >
                 <KeyRound className="size-3.5" aria-hidden />
-                <span>切换至手动配对</span>
+                <span>{t('mmp.auth.switchToManualPairing', 'Switch to manual pairing')}</span>
               </button>
             </div>
           ) : null}
@@ -279,7 +316,11 @@ export function ServerAuthGate({
           className="size-3 shrink-0 rounded-full border-2 border-status-success bg-status-success-background"
         />
         <span className="text-muted-foreground">{serverName}</span>
-        <span className="font-semibold text-foreground">{isSetup ? '待初始化' : '控制面在线'}</span>
+        <span className="font-semibold text-foreground">
+          {isSetup
+            ? t('mmp.auth.statusPendingSetup', 'Pending setup')
+            : t('mmp.auth.statusControlPlaneOnline', 'Control plane online')}
+        </span>
       </div>
     </div>
   )

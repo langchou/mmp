@@ -1,8 +1,7 @@
-import { execFile } from 'node:child_process'
-import { accessSync, constants as fsConstants, existsSync, readdirSync, statSync } from 'node:fs'
+import { runProcess } from '@orca/process-host'
+import { access, constants as fsConstants, readdir, stat } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import { listClusterAgentCatalog } from './cluster-agent-catalog'
 import { readDiskMetrics, readMemoryMetrics, sampleCpuUsedPct } from './cluster-host-metrics'
 import type {
@@ -12,7 +11,6 @@ import type {
   ClusterNodeTelemetry
 } from './cluster-types'
 
-const execFileAsync = promisify(execFile)
 const CLI_VERSION_TIMEOUT_MS = 3_500
 
 export function clusterReposRoot(dataDir: string): string {
@@ -34,14 +32,14 @@ export async function collectHostTelemetry(options: {
   dataDir: string
   activeWorkspaces?: number
 }): Promise<ClusterNodeTelemetry> {
-  const [cpuUsedPct, memory, disk, installedClis, cachedRepos] = await Promise.all([
+  const [cpuUsedPct, memory, disk, installedClis, cachedRepos, worktrees] = await Promise.all([
     sampleCpuUsedPct(),
     readMemoryMetrics(),
     readDiskMetrics(options.dataDir),
     probeInstalledAgentClis(),
-    scanCachedClusterRepos(options.dataDir)
+    scanCachedClusterRepos(options.dataDir),
+    scanCachedWorktrees(options.dataDir)
   ])
-  const worktrees = scanCachedWorktrees(options.dataDir)
 
   const load = os.loadavg()
   return {
@@ -76,7 +74,7 @@ export async function probeInstalledAgentClis(): Promise<ClusterCliInventoryItem
 
   const items = await Promise.all(
     catalog.map(async (entry): Promise<ClusterCliInventoryItem> => {
-      const binaryPath = findExecutableInDirs(entry.binary, searchDirs)
+      const binaryPath = await findExecutableInDirs(entry.binary, searchDirs)
       if (!binaryPath) {
         return {
           id: entry.id,
@@ -133,17 +131,21 @@ export function buildExecutableSearchDirs(env: NodeJS.ProcessEnv = process.env):
   return result
 }
 
-function findExecutableInDirs(binary: string, dirs: readonly string[]): string | null {
+async function findExecutableInDirs(
+  binary: string,
+  dirs: readonly string[]
+): Promise<string | null> {
   const candidates =
     process.platform === 'win32'
       ? [`${binary}.exe`, `${binary}.cmd`, `${binary}.bat`, binary]
       : [binary]
+  const mode = process.platform === 'win32' ? fsConstants.F_OK : fsConstants.X_OK
   for (const dir of dirs) {
     for (const candidate of candidates) {
       const fullPath = path.join(dir, candidate)
       try {
-        accessSync(fullPath, process.platform === 'win32' ? fsConstants.F_OK : fsConstants.X_OK)
-        if (statSync(fullPath).isFile()) {
+        await access(fullPath, mode)
+        if ((await stat(fullPath)).isFile()) {
           return fullPath
         }
       } catch {
@@ -159,12 +161,17 @@ async function readBinaryVersion(
   versionArgs: readonly string[]
 ): Promise<string | null> {
   try {
-    const { stdout, stderr } = await execFileAsync(binaryPath, [...versionArgs], {
-      timeout: CLI_VERSION_TIMEOUT_MS,
-      maxBuffer: 64 * 1024,
+    const result = await runProcess({
+      program: binaryPath,
+      args: [...versionArgs],
+      timeoutMs: CLI_VERSION_TIMEOUT_MS,
+      maxOutputBytes: 64 * 1024,
       env: { ...process.env, CI: '1', NO_COLOR: '1' }
     })
-    const combined = `${stdout}\n${stderr}`
+    if (result.code !== 0 || result.timedOut) {
+      return null
+    }
+    const combined = `${result.stdout}\n${result.stderr}`
     return extractSemverLike(combined)
   } catch {
     return null
@@ -185,27 +192,26 @@ export function extractSemverLike(output: string): string | null {
 
 async function scanCachedClusterRepos(dataDir: string): Promise<ClusterCachedRepo[]> {
   const root = clusterReposRoot(dataDir)
-  if (!existsSync(root)) {
-    return []
-  }
-  const entries = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+  const dirEntries = await readdir(root, { withFileTypes: true }).catch(() => [])
+  const entries = dirEntries.filter((entry) => entry.isDirectory())
   const repos: ClusterCachedRepo[] = []
   for (const entry of entries) {
     const localPath = path.join(root, entry.name)
     let gitUrl: string | null = null
     try {
-      const { stdout } = await execFileAsync(
-        'git',
-        ['-C', localPath, 'config', '--get', 'remote.origin.url'],
-        { timeout: 2_000, maxBuffer: 16 * 1024 }
-      )
-      gitUrl = stdout.trim() || null
+      const result = await runProcess({
+        program: 'git',
+        args: ['-C', localPath, 'config', '--get', 'remote.origin.url'],
+        timeoutMs: 2_000,
+        maxOutputBytes: 16 * 1024
+      })
+      gitUrl = result.code === 0 && !result.timedOut ? result.stdout.trim() || null : null
     } catch {
       // Ignore directories that are not git repos yet.
     }
     let updatedAt = Date.now()
     try {
-      updatedAt = Math.floor(statSync(localPath).mtimeMs)
+      updatedAt = Math.floor((await stat(localPath)).mtimeMs)
     } catch {
       // Fallback to now.
     }
@@ -219,39 +225,34 @@ async function scanCachedClusterRepos(dataDir: string): Promise<ClusterCachedRep
   return repos
 }
 
-function scanCachedWorktrees(dataDir: string): ClusterCachedWorktree[] {
+async function scanCachedWorktrees(dataDir: string): Promise<ClusterCachedWorktree[]> {
   const root = clusterWorktreesRoot(dataDir)
-  if (!existsSync(root)) {
-    return []
-  }
+  const repoDirs = await readdir(root, { withFileTypes: true }).catch(() => [])
   const worktrees: ClusterCachedWorktree[] = []
-  try {
-    for (const repoDir of readdirSync(root, { withFileTypes: true })) {
-      if (!repoDir.isDirectory()) {
+  for (const repoDir of repoDirs) {
+    if (!repoDir.isDirectory()) {
+      continue
+    }
+    const subPath = path.join(root, repoDir.name)
+    const wtDirs = await readdir(subPath, { withFileTypes: true }).catch(() => [])
+    for (const wtDir of wtDirs) {
+      if (!wtDir.isDirectory()) {
         continue
       }
-      const subPath = path.join(root, repoDir.name)
-      for (const wtDir of readdirSync(subPath, { withFileTypes: true })) {
-        if (!wtDir.isDirectory()) {
-          continue
-        }
-        const wtPath = path.join(subPath, wtDir.name)
-        let updatedAt = Date.now()
-        try {
-          updatedAt = Math.floor(statSync(wtPath).mtimeMs)
-        } catch {
-          // Fallback to now.
-        }
-        worktrees.push({
-          repoSlug: repoDir.name,
-          name: wtDir.name,
-          path: wtPath,
-          updatedAt
-        })
+      const wtPath = path.join(subPath, wtDir.name)
+      let updatedAt = Date.now()
+      try {
+        updatedAt = Math.floor((await stat(wtPath)).mtimeMs)
+      } catch {
+        // Fallback to now.
       }
+      worktrees.push({
+        repoSlug: repoDir.name,
+        name: wtDir.name,
+        path: wtPath,
+        updatedAt
+      })
     }
-  } catch {
-    return []
   }
   return worktrees.sort((a, b) => b.updatedAt - a.updatedAt)
 }

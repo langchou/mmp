@@ -28,7 +28,12 @@ export function MobileSettingsPane(): React.JSX.Element {
           className="py-3"
         >
           <div className="space-y-2 text-xs text-muted-foreground">
-            <p>直接使用手机浏览器访问您的 MMP 服务地址即可远程控制终端与 Agent。</p>
+            <p>
+              {t(
+                'mmp.settings.mobile.directBrowserTip',
+                'Open your MMP Server URL directly in a mobile browser to control terminals and agents remotely.'
+              )}
+            </p>
             <MobileRelayBetaNotice />
           </div>
         </SearchableSetting>

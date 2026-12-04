@@ -1,4 +1,4 @@
-import type React from 'react'
+import type { JSX, ReactNode, Ref } from 'react'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -17,6 +17,16 @@ import {
 } from '../../../agent/launch-settings/AgentLaunchDefaultsEditor'
 import { AgentPermissionMenu } from '../../../agent/launch-settings/AgentPermissionMenu'
 import type { AgentPermissionChoiceRow } from '../../../agent/launch-settings/agent-permission-choice-row'
+
+function LaunchChoiceEditorSlot({
+  render,
+  permissionControl
+}: {
+  render: (permissionControlRef: Ref<HTMLDivElement>) => ReactNode
+  permissionControl: Ref<HTMLDivElement>
+}): ReactNode {
+  return render(permissionControl)
+}
 
 export function AgentCatalogRowExpandedPanel({
   panelId,
@@ -42,8 +52,8 @@ export function AgentCatalogRowExpandedPanel({
   chatRuntime
 }: {
   panelId: string
-  panelRef: React.Ref<HTMLDivElement>
-  permissionRef: React.Ref<HTMLDivElement>
+  panelRef: Ref<HTMLDivElement>
+  permissionRef: Ref<HTMLDivElement>
   agentId: TuiAgent
   label: string
   defaultCmd: string
@@ -57,12 +67,12 @@ export function AgentCatalogRowExpandedPanel({
   onSaveArgs: (value: string) => void | Promise<void>
   onSaveEnv: (value: Record<string, string>) => void | Promise<void>
   sessionSourceHome?: AgentSessionSourceHomeControl
-  environmentEditor?: React.ReactNode
-  launchChoiceEditor?: (permissionControlRef: React.Ref<HTMLDivElement>) => React.ReactNode
+  environmentEditor?: ReactNode
+  launchChoiceEditor?: (permissionControlRef: Ref<HTMLDivElement>) => ReactNode
   permission?: AgentRowPermission
   permissionChoice?: AgentPermissionChoiceRow
-  chatRuntime?: React.ReactNode
-}): React.JSX.Element {
+  chatRuntime?: ReactNode
+}): JSX.Element {
   const t = useTranslate()
 
   return (
@@ -80,7 +90,9 @@ export function AgentCatalogRowExpandedPanel({
           controlRef={permissionRef}
         />
       ) : null}
-      {!isDetected && launchChoiceEditor?.(permissionRef)}
+      {!isDetected && launchChoiceEditor ? (
+        <LaunchChoiceEditorSlot render={launchChoiceEditor} permissionControl={permissionRef} />
+      ) : null}
       {!isDetected ? (
         <div>
           <AgentCommandOverrideInput
@@ -107,7 +119,12 @@ export function AgentCatalogRowExpandedPanel({
             onSaveOverride={onSaveOverride}
           />
           <div className="mt-2">
-            {launchChoiceEditor?.(permissionRef) ?? (
+            {launchChoiceEditor ? (
+              <LaunchChoiceEditorSlot
+                render={launchChoiceEditor}
+                permissionControl={permissionRef}
+              />
+            ) : (
               <AgentDefaultArgsInput
                 key={agentId}
                 defaultArgs={defaultArgs}

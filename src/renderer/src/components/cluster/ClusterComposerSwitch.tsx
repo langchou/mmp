@@ -6,9 +6,11 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import { useTranslate } from '@/i18n/use-translate'
 import { getWorkspaceComposerInitialFocusTarget } from '@/lib/workspace/creation/workspace-composer-initial-focus'
 import { useAppStore } from '@/store/index'
 import { isServerFirstWebClient } from '@/web/server-first/cluster-client'
+import { useMmpServerAuth } from '@/web/server-first/server-bootstrap'
 import { ClusterComposerModeToggle } from './ClusterComposerModeToggle'
 import { ClusterWorkspaceSchedulerPanel } from './ClusterWorkspaceSchedulerPanel'
 
@@ -34,6 +36,7 @@ export function ClusterComposerDialogShell({
   onClose,
   renderClassic
 }: ClusterComposerDialogShellProps): React.JSX.Element {
+  const t = useTranslate()
   const dialogRef = useRef<HTMLDivElement>(null)
   const [cancellation] = useState(createCancellationToken)
   const handleDismiss = useCallback(() => {
@@ -42,7 +45,8 @@ export function ClusterComposerDialogShell({
   }, [cancellation, onClose])
   const isSubmissionCancelled = cancellation.isCancelled
 
-  const isClusterWebMode = isServerFirstWebClient()
+  const serverAuth = useMmpServerAuth()
+  const isClusterWebMode = Boolean(serverAuth?.status?.enabled) && isServerFirstWebClient()
   const hasRepos = useAppStore((s) => s.repos.length > 0)
   const [mode, setMode] = useState<'cluster' | 'classic'>(() =>
     isClusterWebMode && !hasRepos ? 'cluster' : 'classic'
@@ -72,11 +76,16 @@ export function ClusterComposerDialogShell({
           <>
             <DialogHeader>
               <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
-                <DialogTitle>创建集群工作区</DialogTitle>
+                <DialogTitle>
+                  {t('mmp.cluster.composer.title', 'Create Cluster Workspace')}
+                </DialogTitle>
                 {toggle}
               </div>
               <DialogDescription className="sr-only">
-                通过 Master 自动调度到最优节点并创建独立 Git Worktree。
+                {t(
+                  'mmp.cluster.composer.description',
+                  'Automatically schedule onto the best cluster node and create an isolated Git worktree.'
+                )}
               </DialogDescription>
             </DialogHeader>
             <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto pr-1">

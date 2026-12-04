@@ -16,6 +16,10 @@ import {
 } from './cluster-join-script'
 import { handlePublicClusterRoute } from './cluster-public-http'
 import { handleClusterProjectsAndScheduleRoute } from './cluster-schedule-http'
+import {
+  handleClusterWorkerRuntimeAuthRoute,
+  handleClusterWorkerRuntimePublicRoute
+} from './cluster-worker-runtime-http'
 import { sanitizeClusterLabels } from './cluster-store'
 import type { ClusterJobPayload } from './cluster-types'
 
@@ -64,6 +68,12 @@ async function dispatchClusterHttp(
     return
   }
 
+  if (
+    await handleClusterWorkerRuntimePublicRoute(pathname, method, request, response, masterOrigin)
+  ) {
+    return
+  }
+
   const identity = authStore.authenticate(extractSessionTokens(request))
   if (!identity) {
     sendJson(response, 401, { error: 'unauthorized', message: 'Authentication required.' })
@@ -75,7 +85,7 @@ async function dispatchClusterHttp(
       sendMethodNotAllowed(response, 'GET')
       return
     }
-    const artifact = loadWorkerBundleArtifact()
+    const artifact = await Promise.resolve(loadWorkerBundleArtifact())
     sendJson(response, 200, {
       masterName: authStore.getServerName(),
       masterOrigin,
@@ -256,6 +266,19 @@ async function dispatchClusterHttp(
     }
     const job = controlPlane.store.getJob(jobDetailMatch[1])
     sendJson(response, job ? 200 : 404, job ? { job } : { error: 'job_not_found' })
+    return
+  }
+
+  if (
+    await handleClusterWorkerRuntimeAuthRoute(
+      pathname,
+      method,
+      response,
+      controlPlane,
+      masterOrigin,
+      identity.username
+    )
+  ) {
     return
   }
 

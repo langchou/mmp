@@ -1,4 +1,5 @@
 import React from 'react'
+import type { Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { ClusterNodeStatus, ClusterNodeTelemetry } from '@/web/server-first/cluster-client'
 
@@ -15,7 +16,7 @@ export function formatBytesGiB(bytes: number | null | undefined): string {
   return `${(bytes / GIB).toFixed(1)} GB`
 }
 
-export function formatUptime(seconds: number | null | undefined): string {
+export function formatUptime(seconds: number | null | undefined, t: Translate): string {
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) {
     return '—'
   }
@@ -23,34 +24,34 @@ export function formatUptime(seconds: number | null | undefined): string {
   const hours = Math.floor((seconds % 86_400) / 3_600)
   const minutes = Math.floor((seconds % 3_600) / 60)
   if (days > 0) {
-    return `${days}天 ${hours}时`
+    return t('mmp.cluster.time.uptimeDaysHours', '{{days}}d {{hours}}h', { days, hours })
   }
   if (hours > 0) {
-    return `${hours}时 ${minutes}分`
+    return t('mmp.cluster.time.uptimeHoursMinutes', '{{hours}}h {{minutes}}m', { hours, minutes })
   }
-  return `${Math.max(1, minutes)}分钟`
+  return t('mmp.cluster.time.uptimeMinutes', '{{minutes}}m', { minutes: Math.max(1, minutes) })
 }
 
-export function formatRelativeAge(timestampMs: number | null | undefined): string {
+export function formatRelativeAge(timestampMs: number | null | undefined, t: Translate): string {
   if (typeof timestampMs !== 'number' || !Number.isFinite(timestampMs) || timestampMs <= 0) {
     return '—'
   }
   const diffSec = Math.max(0, Math.floor((Date.now() - timestampMs) / 1000))
   if (diffSec < 5) {
-    return '刚刚'
+    return t('mmp.cluster.time.justNow', 'just now')
   }
   if (diffSec < 60) {
-    return `${diffSec}秒前`
+    return t('mmp.cluster.time.secondsAgo', '{{count}}s ago', { count: diffSec })
   }
   const diffMin = Math.floor(diffSec / 60)
   if (diffMin < 60) {
-    return `${diffMin}分钟前`
+    return t('mmp.cluster.time.minutesAgo', '{{count}}m ago', { count: diffMin })
   }
   const diffHours = Math.floor(diffMin / 60)
   if (diffHours < 24) {
-    return `${diffHours}小时前`
+    return t('mmp.cluster.time.hoursAgo', '{{count}}h ago', { count: diffHours })
   }
-  return `${Math.floor(diffHours / 24)}天前`
+  return t('mmp.cluster.time.daysAgo', '{{count}}d ago', { count: Math.floor(diffHours / 24) })
 }
 
 export function formatLoadTriplet(telemetry: ClusterNodeTelemetry): string {

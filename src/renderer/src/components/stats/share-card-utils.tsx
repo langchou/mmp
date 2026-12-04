@@ -208,7 +208,7 @@ export function CardFooter(props: {
             verticalAlign: 'middle'
           }}
         >
-          MMP Workbench
+          {t('mmp.brand.workbench', 'MMP Workbench')}
         </span>
       </div>
     </div>

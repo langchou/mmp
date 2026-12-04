@@ -1,7 +1,6 @@
-import { execFile, spawn } from 'node:child_process'
-import { existsSync, mkdirSync } from 'node:fs'
+import { runProcess, spawnProcess } from '@orca/process-host'
+import { access, mkdir } from 'node:fs/promises'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import {
   getClusterAgentCatalogEntry,
   resolveAgentCommandForPlatform
@@ -14,7 +13,6 @@ import {
 } from './cluster-host-probe'
 import type { ClusterJobPayload } from './cluster-types'
 
-const execFileAsync = promisify(execFile)
 const CLI_COMMAND_TIMEOUT_MS = 10 * 60_000
 const GIT_COMMAND_TIMEOUT_MS = 5 * 60_000
 
@@ -121,22 +119,11 @@ export async function runLocalClusterJob(options: {
     onLog(
       'Built-in Master worker shares the Master runtime version; no separate probe update needed.'
     )
-    return {
-      ok: true,
-      exitCode: 0,
-      result: { mode: 'builtin', upToDate: true }
-    }
+    return { ok: true, exitCode: 0, result: { mode: 'builtin', upToDate: true } }
   }
 
   if (payload.kind === 'workspace-hydrate') {
-    return hydrateGitWorkspaceLocally({
-      dataDir,
-      projectName: payload.projectName,
-      gitUrl: payload.gitUrl,
-      branchName: payload.branchName,
-      baseBranch: payload.baseBranch,
-      onLog
-    })
+    return hydrateGitWorkspaceLocally({ ...payload, dataDir, onLog })
   }
 
   return { ok: false, exitCode: 1, error: 'Unsupported cluster job kind.' }
@@ -155,15 +142,17 @@ export async function hydrateGitWorkspaceLocally(options: {
   const safeBaseBranch = sanitizeBranchName(options.baseBranch || 'main')
   const reposRoot = clusterReposRoot(options.dataDir)
   const worktreesRoot = clusterWorktreesRoot(options.dataDir)
-  mkdirSync(reposRoot, { recursive: true })
-  mkdirSync(worktreesRoot, { recursive: true })
+  await Promise.all([
+    mkdir(reposRoot, { recursive: true }),
+    mkdir(worktreesRoot, { recursive: true })
+  ])
 
   const repoPath = path.join(reposRoot, slug)
   const worktreeDirName = sanitizeSlug(safeBranch)
   const worktreePath = path.join(worktreesRoot, slug, worktreeDirName)
 
   try {
-    if (!existsSync(path.join(repoPath, '.git'))) {
+    if (!(await pathExists(path.join(repoPath, '.git')))) {
       options.onLog(`Cloning ${options.gitUrl} into ${repoPath}...`)
       await runGit(['clone', '--', options.gitUrl, repoPath], options.onLog)
     } else {
@@ -172,9 +161,9 @@ export async function hydrateGitWorkspaceLocally(options: {
     }
 
     const baseRef = await resolveBaseRef(repoPath, safeBaseBranch)
-    mkdirSync(path.dirname(worktreePath), { recursive: true })
+    await mkdir(path.dirname(worktreePath), { recursive: true })
 
-    if (!existsSync(worktreePath)) {
+    if (!(await pathExists(worktreePath))) {
       options.onLog(`Creating worktree ${worktreePath} (branch ${safeBranch} from ${baseRef})...`)
       const branchExists = await gitRefExists(repoPath, `refs/heads/${safeBranch}`)
       const args = branchExists
@@ -206,8 +195,14 @@ export async function hydrateGitWorkspaceLocally(options: {
   }
 }
 
+const pathExists = (targetPath: string): Promise<boolean> =>
+  access(targetPath).then(
+    () => true,
+    () => false
+  )
+
 async function resolveBaseRef(repoPath: string, preferredBase: string): Promise<string> {
-  for (const candidate of [
+  const candidates = [
     `origin/${preferredBase}`,
     preferredBase,
     'origin/main',
@@ -215,7 +210,8 @@ async function resolveBaseRef(repoPath: string, preferredBase: string): Promise<
     'origin/master',
     'master',
     'HEAD'
-  ]) {
+  ]
+  for (const candidate of candidates) {
     if (await gitRefExists(repoPath, candidate)) {
       return candidate
     }
@@ -225,26 +221,38 @@ async function resolveBaseRef(repoPath: string, preferredBase: string): Promise<
 
 async function gitRefExists(repoPath: string, ref: string): Promise<boolean> {
   try {
-    await execFileAsync('git', ['-C', repoPath, 'rev-parse', '--verify', '--quiet', ref], {
-      timeout: 5_000
+    const res = await runProcess({
+      program: 'git',
+      args: ['-C', repoPath, 'rev-parse', '--verify', '--quiet', ref],
+      timeoutMs: 5_000
     })
-    return true
+    return res.code === 0 && !res.timedOut
   } catch {
     return false
   }
 }
 
 async function runGit(args: readonly string[], onLog: (chunk: string) => void): Promise<void> {
-  const { stdout, stderr } = await execFileAsync('git', [...args], {
-    timeout: GIT_COMMAND_TIMEOUT_MS,
-    maxBuffer: 4 * 1024 * 1024,
+  const res = await runProcess({
+    program: 'git',
+    args: [...args],
+    timeoutMs: GIT_COMMAND_TIMEOUT_MS,
+    maxOutputBytes: 4 * 1024 * 1024,
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }
   })
-  if (stdout.trim()) {
-    onLog(stdout)
+  if (res.stdout.trim()) {
+    onLog(res.stdout)
   }
-  if (stderr.trim()) {
-    onLog(stderr)
+  if (res.stderr.trim()) {
+    onLog(res.stderr)
+  }
+  if (res.timedOut) {
+    throw new Error(`git ${args[0] ?? ''} timed out`)
+  }
+  if (res.code !== 0) {
+    throw new Error(
+      res.stderr.trim() || res.stdout.trim() || `git exited with code ${String(res.code)}`
+    )
   }
 }
 
@@ -253,39 +261,33 @@ function runCatalogShellCommand(
   onLog: (chunk: string) => void
 ): Promise<{ ok: boolean; exitCode: number }> {
   return new Promise((resolve) => {
-    const searchPath = buildExecutableSearchDirs().join(path.delimiter)
     const isWindows = process.platform === 'win32'
-    const shell = isWindows ? 'powershell.exe' : '/bin/sh'
-    const args = isWindows
-      ? ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command]
-      : ['-lc', command]
-
-    const child = spawn(shell, args, {
+    const child = spawnProcess({
+      program: isWindows ? 'powershell.exe' : '/bin/sh',
+      args: isWindows
+        ? ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command]
+        : ['-lc', command],
       env: {
         ...process.env,
-        PATH: searchPath,
+        PATH: buildExecutableSearchDirs().join(path.delimiter),
         CI: '1',
         NO_COLOR: '1'
       },
       stdio: ['ignore', 'pipe', 'pipe']
     })
-
     let timedOut = false
     const timer = setTimeout(() => {
       timedOut = true
       onLog(`Command timed out after ${Math.round(CLI_COMMAND_TIMEOUT_MS / 1000)}s; terminating.`)
       child.kill('SIGTERM')
     }, CLI_COMMAND_TIMEOUT_MS)
-
     child.stdout?.on('data', (chunk: Buffer) => onLog(chunk.toString('utf8')))
     child.stderr?.on('data', (chunk: Buffer) => onLog(chunk.toString('utf8')))
-
     child.on('error', (error) => {
       clearTimeout(timer)
       onLog(`Spawn error: ${error.message}`)
       resolve({ ok: false, exitCode: 1 })
     })
-
     child.on('close', (code) => {
       clearTimeout(timer)
       const exitCode = timedOut ? 124 : (code ?? 1)
@@ -294,22 +296,18 @@ function runCatalogShellCommand(
   })
 }
 
-export function sanitizeSlug(raw: string): string {
-  const cleaned = raw
+export const sanitizeSlug = (raw: string): string =>
+  raw
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 64)
-  return cleaned || 'workspace'
-}
+    .slice(0, 64) || 'workspace'
 
-export function sanitizeBranchName(raw: string): string {
-  const cleaned = raw
+export const sanitizeBranchName = (raw: string): string =>
+  raw
     .trim()
     .replace(/\.\.+/g, '-')
     .replace(/[^a-zA-Z0-9._/-]+/g, '-')
     .replace(/^[-/]+|[-/]+$/g, '')
-    .slice(0, 80)
-  return cleaned || `task-${Date.now()}`
-}
+    .slice(0, 80) || `task-${Date.now()}`

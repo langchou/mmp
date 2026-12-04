@@ -322,9 +322,7 @@
     },
     "recoverableError": {
       "rootTitle": "Orca bir render hatasıyla karşılaştı.",
-      "rootDescription": "Uygulama kabuğu oluşturmayı tamamlayamadı. Yeniden bağlamak için tekrar deneyin veya hata devam ederse Orca'yı yeniden başlatın.",
-      "webTitle": "Orca web bir render hatasıyla karşılaştı.",
-      "webDescription": "Web istemcisini yeniden deneyin veya eşlenen çalışma zamanına yeniden bağlanın."
+      "rootDescription": "Uygulama kabuğu oluşturmayı tamamlayamadı. Yeniden bağlamak için tekrar deneyin veya hata devam ederse Orca'yı yeniden başlatın."
     }
   },
   "browser": {
@@ -845,7 +843,6 @@
         "launchStandard": "Orca'yı Windows Başlat menüsünden normal şekilde açın.",
         "launchAdministrator": "Windows Başlat menüsünde Orca'ya sağ tıklayın ve Yönetici olarak çalıştır'ı seçin. Windows istemini her zamanki hesabınızla onaylayın.",
         "retainedTerminalPermissions": "Yeni terminaller hâlâ önceki izinleri kullanıyorsa Oturumları Yönet'i açıp Arka plan hizmetini yeniden başlat'ı seçin. Bu işlem yerel terminalleri ve içlerinde çalışan komutları kapatır.",
-        "administratorDocumentation": "Kılavuzu okuyun",
         "cancelAdministratorRestart": "İptal",
         "closeAdministratorHelp": "Kapat",
         "restartingAdministrator": "Yeniden başlatılıyor…",
@@ -1467,12 +1464,7 @@
         "expiredBeforeOpening": "inceleme dosyasının süresi doldu; açmadan önce yeni bir dosya oluşturun",
         "previewNotOpened": "göndermeden önce inceleme dosyasını açın",
         "previewOpenFailed": "inceleme dosyası açılamadı",
-        "deleteNotConfigured": "bu derleme için tanılama bilgisi yükleme uç noktası yapılandırılmamış",
-        "createFailed": "İnceleme dosyası oluşturulamadı",
-        "openFailed": "İnceleme dosyası açılamadı",
-        "sendFailed": "Tanılama bilgileri gönderilemedi",
-        "discardFailed": "İnceleme dosyası atılamadı",
-        "deleteFailed": "Gönderilen tanılama bilgileri silinemedi"
+        "deleteNotConfigured": "bu derleme için tanılama bilgisi yükleme uç noktası yapılandırılmamış"
       }
     },
     "repository": {
@@ -2276,9 +2268,6 @@
       }
     },
     "about": {
-      "star": {
-        "starred": "Yıldızlandı"
-      },
       "servers": {
         "readyCount": "{{value0}} hazır",
         "updateAll": "Tümünü güncelle",
@@ -2305,7 +2294,6 @@
         "browserBlockGuidanceMany": "Tarayıcı işlemlerini (PID {{pids}}) sonlandırıp yeniden deneyin. Sunucuları çalışmaya devam eder.",
         "blocked": "Engellendi",
         "heldNarrow": "{{version}} {{date}} itibarıyla",
-        "notes": "Notlar",
         "checking": "Denetleniyor…",
         "upToDate": "Güncel",
         "heldUntil": "{{version}} {{date}} tarihine kadar beklemede",
@@ -2505,9 +2493,6 @@
         "27393856e4": "orca://pair?code=...",
         "7a566540de": "Eşleştirme URL'si veya kodu",
         "cb4d287238": "Sunucu adı",
-        "3affe7de3a": "Bu tarayıcının ulaşabildiği bir Orca sunucusundan eşleştirme URL'si yapıştırın.",
-        "e3bcd082ac": "Orca'ya Bağlan",
-        "mobileScopeRejected": "Bu QR kodu sınırlı (mobil) erişim sağlar. Tam web uygulamasını kullanmak için Ayarlar → Çalışma Zamanı Ortamları → Bu Orca Sunucusunu Paylaş → Yeni Bağlantı üzerinden tarayıcı erişim bağlantısını açın.",
         "replaceSavedServer": "Bu bağlantı \"{{name}}\" ({{endpoint}}) dışında farklı bir sunucuya bağlanır. Yalnızca aşağıdaki uç noktaya güveniyorsanız bağlanın.",
         "keepSavedServer": "Kayıtlı sunucuyu koru"
       },
@@ -3546,8 +3531,6 @@
         "3618579df6": "Gizlilik ve Telemetri",
         "65ec7d1968": "Terminalden başlatılan geliştirici araçları için macOS gizlilik erişimi.",
         "d91ae31fbd": "macOS İzinleri",
-        "95a1886d94": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
-        "1cd25673df": "Mobil",
         "31e57d1c70": "Dosyalar, terminaller, Git ve çalışma alanları için SSH üzerinden mevcut makineleri kullanın.",
         "94a5afe910": "SSH Sunucuları",
         "40d80bad8a": "Beta",
@@ -3613,8 +3596,6 @@
         "tasksDescription": "Sağlayıcıları bağlayın, Linear becerisini yükleyin ve Görevler bölümünde nelerin görüneceğini seçin.",
         "artifactsTitle": "Artifact'ler",
         "artifactsDescription": "HTML ve Markdown dosyalarını ekibinizle paylaşın ve genel bağlantılarını yönetin.",
-        "automationsTitle": "Otomasyonlar",
-        "automationsDescription": "Ajan işini zamanlayın ve Otomasyonlar'ın kenar çubuğunda görünüp görünmeyeceğini seçin.",
         "shareSkillsTitle": "Becerileri paylaş",
         "shareSkillsDescription": "Becerilerinizi listelenmemiş bir bağlantıyla paylaşın. Bağlantıya sahip olan herkes onları yükleyebilir."
       },
@@ -3680,7 +3661,6 @@
         "b9e1b966c7": "Bildirimi kapat",
         "94cc673726": "Anladım",
         "fc5cc29955": "Vazgeç",
-        "d1deebb050": "Gizlilik politikası",
         "958d2cc31b": "Hangi özellikleri kullandığınızın anonim sayıları, neyi öncelikli geliştireceğimize karar vermemize yardımcı olur. Dosya içeriği, istemler, terminal çıktısı veya sizi tanımlayan hiçbir şey gönderilmez. Ayarlar -> Gizlilik ve Telemetri'den istediğiniz zaman değiştirebilirsiniz.",
         "9784b4d7bc": "Sırada neyi geliştireceğimize karar vermemize yardımcı olun",
         "fcbee32f08": "Telemetri bildirimi"
@@ -3980,9 +3960,6 @@
       },
       "Landing": {
         "f9eaa9e12d": "Proje ekle",
-        "6ca6ff404e": "ORCA",
-        "520304a067": "Orca logosu",
-        "c1cf168479": "Gizle",
         "00cee697c1": "GitHub hesabınızı bağlamak için bir terminalde \"gh auth login\" komutunu çalıştırın.",
         "9f96d018b7": "GitHub CLI kimlik doğrulaması yapılmamış",
         "73e1ad4282": "Orca, pull request'leri, sorunları ve kontrolleri göstermek için GitHub CLI'yi (gh) kullanır.",
@@ -3991,9 +3968,6 @@
         "e5b7296d9d": "Git kurulu değil",
         "cd21242762": "Başlamak için bir proje ekleyin.",
         "9c00bd4adf": "Başlamak için kenar çubuğundan bir çalışma alanı seçin.",
-        "0d0ace8861": "GitHub'da yıldızla",
-        "ec43b38ba7": "GitHub'da yıldızlandı",
-        "157bb5ecbb": "GitHub'ı aç",
         "preflightDismiss": "Kapat",
         "moveUpWorkspace": "Önceki çalışma alanını seç",
         "moveDownWorkspace": "Sonraki çalışma alanını seç",
@@ -4969,9 +4943,6 @@
           "ProjectViewWrapper": {
             "463f1205c0": "Proje görünümü yükleniyor",
             "23b87ba9f7": "GitHub'da aç",
-            "4d2a77a119": "Özellik isteği oluştur",
-            "55de4fb57a": "{{value0}}. {{value1}} {{value2}} adresinden özellik isteği oluşturun.",
-            "2edf5e7e77": "{{value0}}: Orca henüz {{value1}} proje görünümlerini desteklemiyor. {{value2}} adresinden özellik isteği oluşturun.",
             "7245c3d7ac": "Aramayı temizle",
             "c5bc7ec007": "Görünüm filtresi: {{value0}}",
             "840c268665": "Repo ekle",
@@ -5527,8 +5498,6 @@
             "retrying": "Yeniden deneniyor…",
             "retryUnavailable": "Yeniden deneme henüz bağlanamadı. Kısa süre sonra tekrar deneyin.",
             "openNewTerminal": "Yeni terminal aç",
-            "a7e2fd2699": "bir sorun bildirin",
-            "5c8ce20be6": "Bu sorun devam ederse, lütfen",
             "cc6d997c65": "Eski arka plan süreci durumunu temizlemek için terminal arka plan sürecini buradan yeniden başlatın.",
             "ownerUnknown": "Orca bu terminalin sahibini doğrulayamadı.",
             "42b283ecfc": "Orca, ana bilgisayar kayıtlı oturumu doğrulayamadığı için bu terminale güvenli şekilde yeniden bağlanamadı. Orca kayıtlı oturumu değiştirmeden bıraktı. Şimdi yeniden bağlanmayı denemek için Yeniden Dene'ye tıklayın. Hâlâ bağlanamıyorsa yeni bir terminal açın.",
@@ -6772,7 +6741,6 @@
           "6adac63cfe": "tur"
         },
         "StatsPane": {
-          "42d3e0bdf7": "Kullanım analizi sağlayıcısı: {{value0}}",
           "c79f073d4c": "Kullanım Analizleri",
           "a58aba506f": "Oluşturulan PR'lar",
           "1c96f433e2": "Ajanların çalıştığı süre",
@@ -6781,15 +6749,11 @@
           "1e696db2f6": "OpenCode",
           "7d26110cea": "Codex",
           "85457c02fe": "Claude",
-          "b2cf4310ce": "Genel bakış",
           "grokUsageTab": "Grok",
           "trackingSince": "{{value0}} tarihinden beri takip ediliyor"
         },
         "UsageOverviewPane": {
           "33f7b043d2": "Sağlayıcılar",
-          "70f36452d4": "Önbellek payı",
-          "327603fe8b": "Etkin gün",
-          "0eaf937335": "Tahmini maliyet",
           "3887b94ce5": "Toplam token",
           "2d13e57f72": "OpenCode'u etkinleştir",
           "2f1ee2878b": "Codex'i etkinleştir",
@@ -6799,9 +6763,7 @@
           "ca6bc5fded": "Yenile",
           "e06d1baf5c": "Kullanım genel bakışını yenile",
           "c760c481c5": "Kullanım Genel Bakışı",
-          "55c910f4f1": "- bazı model fiyatları kullanılamıyor",
           "enableMuse": "Muse'u etkinleştir",
-          "noLocalUsageYet": "Henüz yerel Claude, Codex, OpenCode veya Muse kullanımı bulunamadı. Bir sonraki ajan oturumu token günlüklerini yazdığında genel görünüm doldurulacak.",
           "providersEnabledWithData": "{{enabled}} etkin - {{withData}} tanesinde veri var",
           "sessionCount_other": "{{formatted}} oturum",
           "sessionCount_one": "{{formatted}} oturum"
@@ -6809,7 +6771,6 @@
         "share": {
           "card": {
             "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
               "d864fc5f98": "çıktı",
               "5d66fdd7c2": "girdi",
               "7080aeaebb": "Akıl yürütme",
@@ -6855,8 +6816,6 @@
             "sections": {
               "32330a6e66": "{{value0}}: {{value1}} token",
               "57d1448ef8": "Etkinleştir",
-              "f6df0d7d6d": "Daha fazla",
-              "1dd166c920": "Daha az",
               "52d9221dc0": "Son token etkinliği ısı haritası",
               "c424eb3f8e": "En iyi:",
               "69e2b50427": "Günlük yoğunluk",
@@ -6891,9 +6850,7 @@
           "g8h9i0j1k2": "Grok kullanımı",
           "b2d3e4f5c6": "Grok CLI OAuth'tan (~/.grok/auth.json) haftalık abonelik kredileri. Durum çubuğuyla aynı kaynak.",
           "c3e4f5a6b7": "Hesaplar bölümünde ayarla",
-          "h9i0j1k2l3": " • {{value0}}",
           "i0j1k2l3m4": "Grok kullanımını yenile",
-          "d4f5a6b7c8": "Yenile",
           "e5a6b7c8d9": "Kullanılan haftalık kredi",
           "f6b7c8d9e0": "Fatura dönemi sıfırlanması",
           "a7b8c9d0e1": "Grok hesap ayarları"
@@ -7808,10 +7765,6 @@
           "5b120b9634": "Anonim olarak gönder",
           "c9e5ea0791": "GitHub:",
           "d46ddd66fc": "Neyi geliştirebiliriz?",
-          "3460258a54": "X'te takip edin",
-          "26108d3699": "Discord'a katılın",
-          "d245c4ef6c": "GitHub issue'ları",
-          "9b33530b3d": "Bize ulaşmanın diğer yolları",
           "a828fa4aee": "Neyin işe yaradığını, neyin bozuk olduğunu veya Orca'nın bundan sonra ne yapması gerektiğini paylaşın.",
           "0eb643f07f": "Geri Bildirim Gönder",
           "60b721e857": "Geri bildirim gönderilemedi. Lütfen tekrar deneyin.",
@@ -7854,7 +7807,6 @@
         "SidebarNav": {
           "80611a8b10": "Ara",
           "0c3395fd32": "Worktree'lerde ve tarayıcı sekmelerinde ara",
-          "c86d83b5c3": "Yeni",
           "1b5c41caee": "Orca Mobile",
           "f323383e9a": "Otomasyonlar",
           "e7ad3c540d": "Jira görevlerini aç",
@@ -7880,21 +7832,13 @@
           "selectedProjects_other": "{{count}} proje"
         },
         "SidebarSettingsHelpMenu": {
-          "ad3d3ed7f1": "Orca'yı Yeniden Başlat",
-          "29c56f30ee": "Güncellemeleri Kontrol Et",
-          "eb9884e55b": "Discord",
-          "5687ab246a": "GitHub",
-          "5f83d86d92": "Değişiklik Günlüğü",
-          "cdc87f897e": "Belgeler",
           "e565171a7c": "Klavye Kısayolları",
-          "4cf5b868d7": "Geri Bildirim Gönder",
           "a428c25998": "Ayarlar",
           "2991a0106c": "Yardım",
           "4e8f5710d3": "Orca yeniden başlatılamadı.",
           "5161eef55d": "Orca yeniden başlatılıyor…",
           "f8a2c91d4e": "Dönüm noktaları",
-          "b7e4d2a19c": "Başlangıç",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Başlangıç"
         },
         "SidebarToolbar": {
           "87d0064026": "Çalışma alanı panosu alt çubuğa taşındı",
@@ -9260,7 +9204,6 @@
         "AppearancePane": {
           "b707773a0d": "Etkinleştirildiğinde, pencereyi kapatmak Orca'dan çıkmak yerine onu sistem tepsisinde çalışır durumda tutar.",
           "0cd9b8228f": "Dock ve pencere değiştiricide gösterilen uygulama simgesini seçin.",
-          "61d842eca0": "Orca Mobile kısayolunu kenar çubuğunda gösterin. Araç kutusundan erişilebilir olmaya devam eder.",
           "dc29f3cc0d": "Kenar Çubuğu",
           "ef89200c1f": "bir terminal bölmesinde değilken.",
           "fd89b5487c": "Açık",
@@ -9292,9 +9235,7 @@
           "907888cd09": "Uygulama Simgesi",
           "8e374ce9a3": "Dosya Gezgini",
           "3a5d06686d": "Durum Çubuğu",
-          "7be0027489": "Otomasyonlar Düğmesini Göster",
           "8063dd3b6b": "Başlık Çubuğu Uygulama Adı",
-          "d2b4ddbea0": "Orca Mobile Düğmesini Göster",
           "657a7230a2": "IDE Yazı Tipi",
           "95a5581f66": "Kapatınca Tepsiye Küçült",
           "e90c5d745a": "Pencere ve Kenar Çubuğu"
@@ -9721,10 +9662,6 @@
           "confirm_running_work_close": "Etkin sohbetleri veya terminalleri kapatmadan önce onayla",
           "5cb5475664": "Sabitlenmiş sekmeleri kapatmadan önce onayla"
         },
-        "GeneralSupportSection": {
-          "6922c1fa2b": "Orca'yı GitHub'da Yıldızlayın",
-          "964acc6bb4": "Yıldızla"
-        },
         "GeneralUpdateSettingsSection": {
           "02dc082e70": "Güncelleme indirmesi başlatılamadı.",
           "ceb579abaf": "Uygulama güncellemelerini kontrol edin ve daha yeni bir Orca sürümü yükleyin.",
@@ -10004,10 +9941,6 @@
           "5f539ff331": "Eşleştirilmiş Cihazlar"
         },
         "MobileSettingsPane": {
-          "b5a2ed83ff": "App Store",
-          "installIntro": "Orca Mobile'ı",
-          "installOutro": " üzerinden yükleyin, ardından aşağıdan eşleştirin.",
-          "androidApkLabel": "Android APK",
           "e7a3ae8c4e": "Mobil",
           "174f4a3c6d": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
           "682293cadf": "Sol kenar çubuğunun üst kısmında Orca Mobile düğmesini gösterin.",
@@ -10116,38 +10049,6 @@
           "fullCoverage_other": "Algılanan {{value0}} ajanın tamamında bu beceri var.",
           "noCoverage": "Yukarıdaki beceriyi yükleyin, ardından yeniden kontrol edin.",
           "partialCoverage": "Algılanan {{value1}} ajandan {{value0}} tanesinde bu beceri var."
-        },
-        "PrivacyDiagnosticBundleControls": {
-          "dc8404a930": "Tanılama dosyası oluştur",
-          "a5acaffdb6": "At",
-          "aca2c8a367": "Destek ekibine gönder",
-          "798b6f0be5": "İnceleme dosyasını aç",
-          "2ae9a6b63e": "Tamam",
-          "7f14a1733c": "Gönderilen dosyayı sil",
-          "2801d4ce22": "Referans kimliğini kopyala",
-          "d8be621237": "Önce inceleme dosyasını açın.",
-          "61676df223": "Tanılama bilgileri gönderildi. Bu referans kimliğini destek ekibiyle paylaşın: {{value0}}.",
-          "fd7b3891af": "İnceleme dosyasını açtınız ({{value0}}). Bu dosyayı destek ekibine gönderin veya atın.",
-          "62340d4439": "İnceleme dosyanız hazır ({{value0}}). Neyin gönderileceğini görmek için açın, ardından destek ekibine gönderip göndermeyeceğinize karar verin.",
-          "19ec5e29b3": "Son uygulama etkinliğini ve hataları, göndermeden önce inceleyebileceğiniz sansürlenmiş bir dosyada toplar. Siz göndermeyi seçene kadar hiçbir şey yüklenmez."
-        },
-        "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Uygulama tanılama bilgilerini destek ekibine gönder",
-          "c18cbe45df": "Gönderilen tanılama bilgileri silindi",
-          "7a4944595b": "Referans kimliği kopyalanamadı",
-          "13eb2c65a1": "Referans kimliği kopyalandı",
-          "860bca9ec9": "İnceleme dosyası atıldı",
-          "49fc6c80e8": "Tanılama bilgileri gönderildi",
-          "db3228e01a": "İnceleme dosyası açıldı",
-          "a2b3505c77": "İnceleme dosyası oluşturuldu"
-        },
-        "PrivacyPane": {
-          "36e0e2e63b": "ortam değişkeni. Yeniden etkinleştirmek için değişkeni kaldırın ve yeniden başlatın.",
-          "79a0f3c16c": "Telemetri şu nedenle devre dışı:",
-          "e3970bbbf5": "Bir CI ortam değişkeni ayarlandığı için telemetri devre dışı. Değişkeni kaldırın ve yeniden başlatın.",
-          "fe904ac984": "Anonim kullanım verilerini paylaş",
-          "77410e0566": "Gizlilik politikası",
-          "8bfdd23a88": "Sırada neyi geliştireceğimizi belirlememize yardımcı olun. Orca, hangi özellikleri kullandığınızın ve nerede sorun yaşandığının anonim sayımlarını gönderir."
         },
         "QuickCommandsList": {
           "noSearchMatches": "Bu aramayla eşleşen komut yok."
@@ -11337,18 +11238,10 @@
             "1f2880a9d5": "orca",
             "2cfb3420c0": "uygulama simgesi",
             "e80c2af428": "Dock ve pencere değiştiricide gösterilen uygulama simgesini seçin.",
-            "839fb1e3ed": "araç kutusu",
             "ac79fe4a04": "göster",
             "648eeada79": "gizle",
             "6cf5f54ce1": "düğme",
             "5bff6a2ef0": "kenar çubuğu",
-            "5e5b8878bf": "telefon",
-            "74618577c7": "mobil",
-            "682293cadf": "Sol kenar çubuğunun üstünde Orca Mobile düğmesini gösterin.",
-            "4c920ab2d1": "zamanlama",
-            "58f4e22fa2": "otomasyon",
-            "b186f3cefb": "otomasyonlar",
-            "ae13a0d340": "Sol kenar çubuğunun üstünde Otomasyonlar düğmesini gösterin.",
             "6b846424cc": "linear",
             "2ee4810f38": "github",
             "0d5a74b606": "görevler",
@@ -11481,12 +11374,10 @@
             "matchTerminal": "Terminalle Eşleştir",
             "37e6b58b0e": "UI Yakınlaştırma",
             "931c53cd16": "Claude Kullanımı",
-            "1b404ee6ad": "Orca Mobile Düğmesini Göster",
             "183e6b8ef9": "ZCode Kullanımı",
             "d408ece868": "Kapatınca Sistem Tepsisine Küçült",
             "20e7d30150": "OpenCode Go Kullanımı",
             "ca64c95969": "Grok Kullanımı",
-            "7f5d534f81": "Otomasyonlar Düğmesini Göster",
             "fb2353b8dd": "Başlık Çubuğu Uygulama Adı",
             "4af9002a0c": "Git Tarafından Yok Sayılan Dosyaları Göster",
             "b8dc238d07": "Kaynak Yöneticisi",
@@ -12357,33 +12248,13 @@
         "privacy": {
           "search": {
             "3922051573": "veri",
-            "e8bc614a18": "devre dışı bırak",
-            "d8191ae5ca": "ortam değişkeni",
-            "94e04427f6": "env",
-            "664f1a8984": "sürekli entegrasyon",
-            "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "izleme reddi",
-            "f7a2d9f137": "Telemetri iletimini devre dışı bırakan ortam değişkenleri.",
-            "e058a3c98d": "Telemetri ortam değişkenleri",
-            "1686c07fee": "destek",
             "c0494ff48a": "tanılama",
-            "8b08f32366": "Uygulama tanılama ve destek paylaşımı denetimleri.",
-            "6d258d2ed6": "Tanılama",
             "ead1deded2": "paylaş",
-            "27a27b2f63": "vazgeç",
-            "4d4bb76bf4": "katıl",
-            "b021b9cb81": "anonim",
             "79c319948b": "kullanım",
             "77d3180def": "telemetri",
-            "b707cc3981": "Anonim özellik kullanım olayları göndererek Orca'nın geliştirilmesine yardımcı olun.",
             "2b5a5c312f": "posthog",
             "4104f6f0f3": "analitik",
-            "10124159f1": "gizlilik",
-            "aa3b794c17": "Anonim ürün kullanım verileri, tanılama ve telemetri denetimleri.",
-            "a966af0840": "Gizlilik ve Telemetri",
-            "6776226be7": "Anonim Kullanım Verilerini Paylaş"
+            "10124159f1": "gizlilik"
           }
         },
         "quick": {
@@ -13226,13 +13097,6 @@
           "pendingRuntimeChange": "Çalışma zamanı değişikliği bekliyor. Uygula demenizin ardından yeni proje çalışmaları seçilen çalışma zamanını kullanacak.",
           "cancel": "İptal",
           "applyRuntimeChange": "Çalışma zamanı değişikliğini uygula"
-        },
-        "PrivacyDiagnosticsRows": {
-          "5a7cbe069a": "DO_NOT_TRACK=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
-          "63d03261d1": "ORCA_TELEMETRY_DISABLED=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
-          "d37e92a06b": "ORCA_DIAGNOSTICS_DISABLED=1 ayarlı; uygulama tanılaması kapalı.",
-          "5ebb31e1fb": "CI'de çalışıyor; tanılama kapalı.",
-          "e27c8d45bf": "Tanılama bir ortam değişkeni tarafından devre dışı bırakıldı."
         },
         "ShortcutCommandBlock": {
           "retryAfterError": "Başka bir kısayola basın veya iptal etmek için Esc tuşuna basın.",
@@ -21215,14 +21079,12 @@
         },
         "looks": {
           "activeNow": "şimdi",
-          "browsePlugins": "Eklentilere göz at",
           "browseThemePlugins": "Tema eklentilerine göz at",
           "colorMode": "Renk modu",
           "darkLook": "Koyu görünüm",
           "darkLooks": "Koyu görünümler",
           "lightLook": "Açık görünüm",
           "lightLooks": "Açık görünümler",
-          "moreThemes": "Daha fazla tema",
           "next": "Daha fazla görünüm",
           "orcaDark": "Orca Koyu",
           "orcaLight": "Orca Açık",
@@ -21783,9 +21645,6 @@
         "showFullOutput": "Çıktının tamamını göster",
         "fullOutputFailed": "Çıktının tamamı yüklenemedi.",
         "fullOutputPartial": "{{total}} öğeden {{shown}} tanesi gösteriliyor.",
-        "copyDiff": "Diff'i kopyala",
-        "diffGap": "Gösterilmeyen satırlar",
-        "diffTruncated": "Diff kısaltıldı",
         "row": {
           "running": "Çalıştırılıyor",
           "reading": "Okunuyor",
@@ -31372,9 +31231,7 @@
     "suggestionTitle": "Orca: <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Yükle",
-    "suggestionUse": "Kullan",
-    "browseOnline": "Gözat",
-    "browseOnlineLabel": "orca.dev üzerinde topluluk çevirilerine göz atın (tarayıcınızda açılır)"
+    "suggestionUse": "Kullan"
   },
   "backgroundWorkerPaused": {
     "title": "Bazı arka plan işleri art arda çöktüğü için duraklatıldı",

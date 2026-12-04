@@ -60,7 +60,10 @@ export class ServerAuthStore {
   private readonly defaultAdminUsername: string
   private readonly devAutoAuth: boolean
   private readonly publicUrl: string | null
-  private state: StoredServerAuthState
+  private state: StoredServerAuthState = { version: 1, admin: null, sessions: [] }
+  private readonly readyPromise: Promise<void>
+  private writeChain: Promise<void> = Promise.resolve()
+  private setupInFlight = false
 
   constructor({ userDataPath, env = process.env, now = Date.now }: ServerAuthStoreOptions) {
     this.filePath = join(userDataPath, SERVER_AUTH_FILENAME)
@@ -70,21 +73,16 @@ export class ServerAuthStore {
       parseValidUsername(readNonEmptyEnv(env, 'MMP_ADMIN_USER')) ?? DEFAULT_ADMIN_USERNAME
     this.devAutoAuth = env.MMP_DEV_AUTO_AUTH === '1'
     this.publicUrl = readNonEmptyEnv(env, 'MMP_PUBLIC_URL') ?? null
-    this.state = readServerAuthState(this.filePath, this.now())
+    this.readyPromise = this.hydrateFromDisk(env.MMP_ADMIN_PASSWORD)
+  }
 
-    const seedPassword = env.MMP_ADMIN_PASSWORD
-    if (
-      this.state.admin === null &&
-      typeof seedPassword === 'string' &&
-      seedPassword.trim().length > 0
-    ) {
-      this.state = {
-        version: 1,
-        admin: createAdminRecord(this.defaultAdminUsername, seedPassword, this.now()),
-        sessions: this.state.sessions
-      }
-      this.persist()
-    }
+  ready(): Promise<void> {
+    return this.readyPromise
+  }
+
+  async flush(): Promise<void> {
+    await this.readyPromise
+    await this.writeChain
   }
 
   getFilePath(): string {
@@ -107,8 +105,12 @@ export class ServerAuthStore {
     return this.state.admin !== null
   }
 
-  setupAdmin(input: { username?: unknown; password?: unknown }): ServerAuthMutationResult {
-    if (this.state.admin !== null) {
+  async setupAdmin(input: {
+    username?: unknown
+    password?: unknown
+  }): Promise<ServerAuthMutationResult> {
+    await this.readyPromise
+    if (this.state.admin !== null || this.setupInFlight) {
       return {
         ok: false,
         code: 'already_initialized',
@@ -139,15 +141,24 @@ export class ServerAuthStore {
     }
     const password = input.password as string
 
-    const createdAt = this.now()
-    const admin = createAdminRecord(username, password, createdAt)
-    const { token, record } = mintSessionRecord(username, createdAt)
-    this.state = { version: 1, admin, sessions: [record] }
-    this.persist()
-    return { ok: true, username, token }
+    this.setupInFlight = true
+    try {
+      const createdAt = this.now()
+      const admin = await createAdminRecord(username, password, createdAt)
+      const { token, record } = mintSessionRecord(username, createdAt)
+      this.state = { version: 1, admin, sessions: [record] }
+      await this.persist()
+      return { ok: true, username, token }
+    } finally {
+      this.setupInFlight = false
+    }
   }
 
-  login(input: { username?: unknown; password?: unknown }): ServerAuthMutationResult {
+  async login(input: {
+    username?: unknown
+    password?: unknown
+  }): Promise<ServerAuthMutationResult> {
+    await this.readyPromise
     if (this.state.admin === null) {
       return {
         ok: false,
@@ -172,7 +183,11 @@ export class ServerAuthStore {
 
     const admin = this.state.admin
     // Always run scrypt verification before combining with username match to avoid timing differences.
-    const passwordMatches = verifyPassword(password, admin.passwordSaltHex, admin.passwordHashHex)
+    const passwordMatches = await verifyPassword(
+      password,
+      admin.passwordSaltHex,
+      admin.passwordHashHex
+    )
     const usernameMatches = timingSafeStringEqual(username, admin.username)
     if (!passwordMatches || !usernameMatches) {
       return {
@@ -186,7 +201,7 @@ export class ServerAuthStore {
     const liveSessions = pruneExpiredSessions(this.state.sessions, createdAt)
     const { token, record } = mintSessionRecord(admin.username, createdAt)
     this.state = { ...this.state, sessions: [...liveSessions, record].slice(-MAX_ACTIVE_SESSIONS) }
-    this.persist()
+    await this.persist()
     return { ok: true, username: admin.username, token }
   }
 
@@ -214,7 +229,8 @@ export class ServerAuthStore {
     return this.devAutoAuth ? { username: 'dev', devAutoAuth: true } : null
   }
 
-  revokeSessions(tokens: readonly string[]): boolean {
+  async revokeSessions(tokens: readonly string[]): Promise<boolean> {
+    await this.readyPromise
     const now = this.now()
     const hashes = tokens.filter((token) => token.length > 0).map(hashSessionToken)
     const nextSessions = this.state.sessions.filter(
@@ -226,20 +242,45 @@ export class ServerAuthStore {
       return false
     }
     this.state = { ...this.state, sessions: nextSessions }
-    this.persist()
+    await this.persist()
     return true
   }
 
-  private persist(): void {
-    writeServerAuthStateAtomic(this.filePath, this.state)
+  private async hydrateFromDisk(seedPassword: string | undefined): Promise<void> {
+    const loaded = await readServerAuthState(this.filePath, this.now())
+    this.state = loaded
+    if (
+      this.state.admin === null &&
+      typeof seedPassword === 'string' &&
+      seedPassword.trim().length > 0
+    ) {
+      const admin = await createAdminRecord(this.defaultAdminUsername, seedPassword, this.now())
+      this.state = { version: 1, admin, sessions: this.state.sessions }
+      try {
+        await this.persist()
+      } catch (error) {
+        console.warn('[server-auth] Failed to persist seeded admin credentials:', error)
+      }
+    }
+  }
+
+  private persist(): Promise<void> {
+    const snapshot: StoredServerAuthState = {
+      version: 1,
+      admin: this.state.admin ? { ...this.state.admin } : null,
+      sessions: this.state.sessions.map((session) => ({ ...session }))
+    }
+    const next = this.writeChain
+      .catch(() => {})
+      .then(() => writeServerAuthStateAtomic(this.filePath, snapshot))
+    this.writeChain = next.catch(() => {})
+    return next
   }
 
   private persistBestEffort(): void {
-    try {
-      this.persist()
-    } catch (error) {
+    void this.persist().catch((error) => {
       console.warn('[server-auth] Failed to prune expired sessions on disk:', error)
-    }
+    })
   }
 }
 

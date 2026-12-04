@@ -2,10 +2,15 @@ import path from 'node:path'
 import { hashSessionToken, timingSafeHexEqual } from '../server-auth-crypto'
 import { ClusterJobStore } from './cluster-job-store'
 import {
+  applyNodeConfigPatch,
+  buildMasterNodeSummary,
+  buildWorkerNodeSummary,
   CLUSTER_STATE_FILENAME,
+  createDefaultClusterState,
   deriveProjectNameFromGitUrl,
   isValidGitUrl,
   loadPersistedClusterState,
+  mergeLoadedClusterState,
   sanitizeClusterLabels,
   savePersistedClusterState,
   upsertPersistedProject,
@@ -35,6 +40,20 @@ import {
 export { deriveProjectNameFromGitUrl, isValidGitUrl, sanitizeClusterLabels }
 export type { RedeemJoinTokenResult }
 
+type LiveStatePatch = {
+  status?: ClusterNodeStatus
+  telemetry?: ClusterNodeTelemetry
+  agentVersion?: string | null
+  runtimeBridge?: ClusterRuntimeBridgeMode
+}
+
+type JobStatusPatch = {
+  status?: ClusterJobStatus
+  exitCode?: number | null
+  error?: string | null
+  result?: Record<string, unknown> | null
+}
+
 export class ClusterStore {
   private readonly filePath: string
   private readonly now: () => number
@@ -43,14 +62,28 @@ export class ClusterStore {
   private readonly liveTelemetry = new Map<string, ClusterNodeTelemetry>()
   private readonly liveStatus = new Map<string, ClusterNodeStatus>()
   private readonly liveRuntimeBridge = new Map<string, ClusterRuntimeBridgeMode>()
+  private readonly readyPromise: Promise<void>
+  private writeChain: Promise<void> = Promise.resolve()
+  private loaded = false
+  private mutatedBeforeLoad = false
 
   constructor(options: { userDataPath: string; masterName?: string; now?: () => number }) {
     this.filePath = path.join(options.userDataPath, CLUSTER_STATE_FILENAME)
     this.now = options.now ?? (() => Date.now())
     this.jobStore = new ClusterJobStore(this.now)
-    this.state = loadPersistedClusterState(this.filePath, options.masterName, this.now())
+    this.state = createDefaultClusterState(options.masterName, this.now())
     this.liveStatus.set(MASTER_BUILTIN_NODE_ID, 'online')
     this.liveRuntimeBridge.set(MASTER_BUILTIN_NODE_ID, 'builtin')
+    this.readyPromise = this.hydrateFromDisk(options.masterName)
+  }
+
+  ready(): Promise<void> {
+    return this.readyPromise
+  }
+
+  async flush(): Promise<void> {
+    await this.readyPromise
+    await this.writeChain
   }
 
   getStateFilePath(): string {
@@ -58,20 +91,12 @@ export class ClusterStore {
   }
 
   listNodes(): ClusterNodeSummary[] {
-    const master = this.state.masterNode
-    const masterNode: ClusterNodeSummary = {
-      id: MASTER_BUILTIN_NODE_ID,
-      name: master.name,
-      kind: 'master-builtin',
-      status: this.liveStatus.get(MASTER_BUILTIN_NODE_ID) ?? 'online',
-      cordoned: master.cordoned,
-      labels: [...master.labels],
-      agentVersion: 'builtin',
-      runtimeBridge: 'builtin',
-      createdAt: master.createdAt,
-      lastSeenAt: this.liveTelemetry.get(MASTER_BUILTIN_NODE_ID)?.collectedAt ?? this.now(),
-      telemetry: this.liveTelemetry.get(MASTER_BUILTIN_NODE_ID) ?? null
-    }
+    const masterNode = buildMasterNodeSummary(
+      this.state.masterNode,
+      this.liveStatus.get(MASTER_BUILTIN_NODE_ID),
+      this.liveTelemetry.get(MASTER_BUILTIN_NODE_ID),
+      this.now()
+    )
     return [masterNode, ...this.state.workers.map((worker) => this.toWorkerSummary(worker))]
   }
 
@@ -84,15 +109,7 @@ export class ClusterStore {
     this.liveStatus.set(MASTER_BUILTIN_NODE_ID, 'online')
   }
 
-  setNodeLiveState(
-    nodeId: string,
-    patch: {
-      status?: ClusterNodeStatus
-      telemetry?: ClusterNodeTelemetry
-      agentVersion?: string | null
-      runtimeBridge?: ClusterRuntimeBridgeMode
-    }
-  ): ClusterNodeSummary | null {
+  setNodeLiveState(nodeId: string, patch: LiveStatePatch): ClusterNodeSummary | null {
     if (nodeId === MASTER_BUILTIN_NODE_ID) {
       if (patch.status) {
         this.liveStatus.set(nodeId, patch.status)
@@ -109,6 +126,9 @@ export class ClusterStore {
     let dirty = false
     if (patch.status) {
       this.liveStatus.set(nodeId, patch.status)
+      if (patch.status === 'offline') {
+        this.jobStore.failActiveJobsForNode(nodeId, 'Worker disconnected before job completed.')
+      }
     }
     if (patch.telemetry) {
       this.liveTelemetry.set(nodeId, patch.telemetry)
@@ -142,15 +162,7 @@ export class ClusterStore {
     if (!target) {
       return null
     }
-    if (typeof patch.name === 'string' && patch.name.trim()) {
-      target.name = patch.name.trim().slice(0, 64)
-    }
-    if (typeof patch.cordoned === 'boolean') {
-      target.cordoned = patch.cordoned
-    }
-    if (patch.labels !== undefined) {
-      target.labels = sanitizeClusterLabels(patch.labels)
-    }
+    applyNodeConfigPatch(target, patch)
     this.save()
     return this.getNode(nodeId)
   }
@@ -167,16 +179,15 @@ export class ClusterStore {
     this.liveTelemetry.delete(nodeId)
     this.liveStatus.delete(nodeId)
     this.liveRuntimeBridge.delete(nodeId)
+    this.jobStore.failActiveJobsForNode(nodeId, 'Worker node was removed before job completed.')
     this.save()
     return true
   }
 
-  createJoinToken(options: {
-    label?: string
-    defaultLabels?: string[]
-    ttlSeconds?: number
-    singleUse?: boolean
-  }): { token: string; summary: ClusterJoinTokenSummary } {
+  createJoinToken(options: Parameters<typeof createPersistedJoinToken>[2]): {
+    token: string
+    summary: ClusterJoinTokenSummary
+  } {
     const created = createPersistedJoinToken(this.state, this.now(), options)
     this.save()
     return created
@@ -194,14 +205,7 @@ export class ClusterStore {
     return revoked
   }
 
-  redeemJoinToken(input: {
-    joinToken: string
-    name?: string
-    labels?: string[]
-    agentVersion?: string | null
-    runtimeBridge?: ClusterRuntimeBridgeMode
-    telemetry?: ClusterNodeTelemetry | null
-  }): RedeemJoinTokenResult {
+  redeemJoinToken(input: Parameters<typeof redeemPersistedJoinToken>[2]): RedeemJoinTokenResult {
     const outcome = redeemPersistedJoinToken(this.state, this.now(), input)
     if (!outcome.ok) {
       return outcome
@@ -231,23 +235,16 @@ export class ClusterStore {
   }
 
   listProjects(): ClusterProjectRecord[] {
-    return this.state.projects.map((project) => ({
-      ...project,
-      requiredLabels: [...project.requiredLabels]
-    }))
+    return this.state.projects.map((p) => ({ ...p, requiredLabels: [...p.requiredLabels] }))
   }
 
   getProject(projectId: string): ClusterProjectRecord | null {
     return this.state.projects.find((project) => project.id === projectId) ?? null
   }
 
-  upsertProject(input: {
-    gitUrl: string
-    name?: string
-    defaultBranch?: string
-    requiredLabels?: string[]
-    preferredCli?: string | null
-  }): { ok: true; project: ClusterProjectRecord } | { ok: false; message: string } {
+  upsertProject(
+    input: Parameters<typeof upsertPersistedProject>[2]
+  ): { ok: true; project: ClusterProjectRecord } | { ok: false; message: string } {
     const result = upsertPersistedProject(this.state, this.now(), input)
     if (result.ok) {
       this.save()
@@ -269,15 +266,7 @@ export class ClusterStore {
     return this.jobStore.create(nodeId, nodeName, payload)
   }
 
-  updateJobStatus(
-    jobId: string,
-    patch: {
-      status?: ClusterJobStatus
-      exitCode?: number | null
-      error?: string | null
-      result?: Record<string, unknown> | null
-    }
-  ): ClusterJobRecord | null {
+  updateJobStatus(jobId: string, patch: JobStatusPatch): ClusterJobRecord | null {
     return this.jobStore.updateStatus(jobId, patch)
   }
 
@@ -297,23 +286,47 @@ export class ClusterStore {
     return this.jobStore.subscribe(listener)
   }
 
-  private toWorkerSummary(worker: PersistedWorkerNode): ClusterNodeSummary {
-    return {
-      id: worker.id,
-      name: worker.name,
-      kind: 'probe-worker',
-      status: this.liveStatus.get(worker.id) ?? 'offline',
-      cordoned: worker.cordoned,
-      labels: [...worker.labels],
-      agentVersion: worker.agentVersion,
-      runtimeBridge: this.liveRuntimeBridge.get(worker.id) ?? worker.runtimeBridge,
-      createdAt: worker.createdAt,
-      lastSeenAt: worker.lastSeenAt,
-      telemetry: this.liveTelemetry.get(worker.id) ?? null
+  failActiveJobsForNode(nodeId: string, reason: string): ClusterJobRecord[] {
+    return this.jobStore.failActiveJobsForNode(nodeId, reason)
+  }
+
+  private async hydrateFromDisk(masterName: string | undefined): Promise<void> {
+    const loaded = await loadPersistedClusterState(this.filePath, masterName, this.now())
+    if (loaded) {
+      if (!this.mutatedBeforeLoad) {
+        this.state = loaded
+      } else {
+        mergeLoadedClusterState(this.state, loaded)
+      }
+      for (const worker of this.state.workers) {
+        if (!this.liveRuntimeBridge.has(worker.id)) {
+          this.liveRuntimeBridge.set(worker.id, worker.runtimeBridge)
+        }
+      }
     }
+    this.loaded = true
+  }
+
+  private toWorkerSummary(worker: PersistedWorkerNode): ClusterNodeSummary {
+    return buildWorkerNodeSummary(
+      worker,
+      this.liveStatus.get(worker.id),
+      this.liveRuntimeBridge.get(worker.id),
+      this.liveTelemetry.get(worker.id)
+    )
   }
 
   private save(): void {
-    savePersistedClusterState(this.filePath, this.state)
+    if (!this.loaded) {
+      this.mutatedBeforeLoad = true
+    }
+    const snapshot = structuredClone(this.state)
+    this.writeChain = this.writeChain
+      .catch(() => {})
+      .then(() => this.readyPromise)
+      .then(() => savePersistedClusterState(this.filePath, snapshot))
+      .catch((error) => {
+        console.warn('[cluster-store] Failed to persist cluster state:', error)
+      })
   }
 }

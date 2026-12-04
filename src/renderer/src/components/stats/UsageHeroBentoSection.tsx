@@ -51,7 +51,7 @@ export function UsageHeroBentoSection({
     heroPercent === null ? 0 : Math.min(100, Math.max(heroPercent > 0 ? 3 : 0, heroPercent))
 
   return (
-    <section className="space-y-5">
+    <section className="w-full space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground shadow-xs">
@@ -69,7 +69,7 @@ export function UsageHeroBentoSection({
         ) : null}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(15.5rem,0.85fr)] lg:items-stretch">
+      <div className="grid w-full gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,0.9fr)] lg:items-stretch lg:gap-8">
         <div className="flex min-w-0 flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-3">
@@ -106,7 +106,7 @@ export function UsageHeroBentoSection({
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-3 gap-4 pt-1 sm:gap-6">
+          <div className="mt-6 grid grid-cols-3 gap-4 pt-1 sm:gap-6 lg:gap-8">
             {triplets.map((triplet) => (
               <div key={triplet.label} className="min-w-0 space-y-1">
                 <p className="truncate text-xs text-muted-foreground">{triplet.label}</p>
@@ -118,7 +118,7 @@ export function UsageHeroBentoSection({
           </div>
         </div>
 
-        <div className="mmp-bento-card flex flex-col justify-between rounded-2xl border border-border bg-card p-5">
+        <div className="mmp-bento-card flex flex-col justify-between rounded-2xl border border-border bg-card p-5 lg:p-6">
           <div>
             <p className="text-xs text-muted-foreground">{accountLabel}</p>
             <p className="mt-1 truncate text-xl font-semibold tracking-tight text-foreground">

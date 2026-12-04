@@ -16,6 +16,18 @@
 
 All UI work — layout, color, typography, spacing, component selection, UX behavior — must follow [`docs/STYLEGUIDE.md`](./docs/STYLEGUIDE.md). Use the tokens defined in `src/renderer/src/assets/main.css` (the canonical source) and the shadcn primitives in `src/renderer/src/components/ui/`. Don't invent new color values, font sizes, or shadow tiers when a documented one already covers the role.
 
+# MMP Server-First
+
+- **Architecture & Entrypoint**: See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md). Launch locally via `node deploy/server-first/mmp-serve.mjs --local --dev-auto-auth` after `pnpm run build:mobile-web && pnpm run build:orcad && pnpm run build:web`.
+- **Server-First Code Boundaries**:
+  - `src/main/server-first/`: Auth store/HTTP handler, cluster control plane, scheduler, and reverse-tunnel gateway. Must avoid blocking `*Sync` `node:fs` and sync `crypto` calls on the `orcad` event loop; persist credentials/state atomically with `0600` permissions.
+  - `deploy/server-first/worker/`: Standalone reverse-tunnel Probe Worker (`mmp-worker*.mjs`) with zero external npm dependencies (Node 22+ for `probe-only`, pinned Node 24 for `full` loopback `orcad` bridge).
+  - `src/renderer/src/web/server-first/` & `src/renderer/src/components/cluster/`: Web auth/bootstrap state machine, reactive `__MMP_SERVER_AUTH__` store (`useMmpServerAuth` / `isServerFirstActive`), visibility-aware cluster polling (`installWindowVisibilityInterval`), and cluster management/scheduling UI. Wrap all UI copy in `t('mmp.*')` (`en.json` + `zh.json`; Server-First Web defaults to `zh` when the user has not chosen another language).
+- **Obsidian Glass UI & Chat Surface Rules**:
+  - Preserve the Obsidian Glass tokens and classes (`src/renderer/src/assets/mmp-server-theme.css`: `mmp-glass-shell`, `mmp-bento-card`, `mmp-silver-emblem`, `mmp-status-capsule`, `mmp-vitality-bar`) and pass `pnpm run lint:design-system`.
+  - Keep chat conversations free of inline file-diff blocks (zero-diff chat stream) and keep tool-call rows collapsed by default.
+  - Validate Web Workbench UI with headless Playwright (`ORCA_BACKGROUND_LAUNCH=1`, `chromium.launch({ headless: true })`) against `http://127.0.0.1:<port>/` without stealing desktop focus.
+
 # Electron UI Validation
 
 - Always run tests and agent-launched apps in the background with `ORCA_BACKGROUND_LAUNCH=1`.
