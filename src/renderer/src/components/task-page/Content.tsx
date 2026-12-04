@@ -62,7 +62,7 @@ export function TaskPageContent({
       />
     )
   ) : taskSource === 'github' && githubMode === 'project' ? (
-    <div className="mt-3 flex min-h-0 min-w-0 max-h-full flex-col overflow-hidden rounded-md border border-border/50 bg-muted/50 shadow-sm">
+    <div className="mmp-bento-card mx-(--rail-page-gutter) my-3 flex max-h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <ProjectViewWrapper
         selectedRepoIds={repoSelection}
         sourceHostId={accountBackedTaskSourceHostId}

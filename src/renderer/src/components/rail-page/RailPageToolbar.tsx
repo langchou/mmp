@@ -1,19 +1,18 @@
 import React from 'react'
+import * as ToggleGroupPrimitive from 'radix-ui/toggle-group'
 import { ListFilter } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import {
-  RAIL_UNDERLINE_ITEM_CLASS,
-  ToggleGroup,
-  ToggleGroupItem
-} from '@/components/ui/toggle-group'
-import { toggleVariants } from '@/components/ui/toggle'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { RAIL_PAGE_GUTTER_X } from './RailPage'
 import { RAIL_PAGE_HIDE_NARROW } from './RailPageHeader'
+import {
+  RAIL_CAPSULE_PILL_ACTIVE_CLASS,
+  RAIL_CAPSULE_PILL_BASE_CLASS,
+  RAIL_CAPSULE_PILL_IDLE_CLASS
+} from './RailPageFilterPill'
 
-/** The 42px band under the header: views on the left, Filter and Search on the right. */
+/** The capsule filter & search band under the header: views on the left, Filter and Search on the right. */
 export function RailPageToolbar({
   start,
   end,
@@ -56,18 +55,17 @@ export function RailPageToolbar({
     <div
       data-rail-page-toolbar=""
       className={cn(
-        'relative flex h-10.5 shrink-0 items-stretch justify-between gap-3 border-b border-border',
+        'relative flex min-h-12 shrink-0 items-center justify-between gap-3 border-b border-border/60 py-2',
         RAIL_PAGE_GUTTER_X,
         className
       )}
     >
-      {/* Views scroll sideways when narrow instead of wrapping into a second row. */}
       <div
         ref={viewRef}
         onScroll={fadeOverflow ? updateOverflow : undefined}
         data-rail-page-views=""
         className={cn(
-          'scrollbar-none flex min-w-0 flex-1 items-stretch overflow-x-auto',
+          'scrollbar-none flex min-w-0 flex-1 items-center overflow-x-auto',
           fadeOverflow &&
             overflowEnd &&
             '[mask-image:linear-gradient(to_right,black_calc(100%_-_1rem),transparent)]'
@@ -79,7 +77,7 @@ export function RailPageToolbar({
         <div
           ref={endRef}
           {...endProps}
-          className={cn('flex shrink-0 items-center gap-1.5', endProps?.className)}
+          className={cn('flex shrink-0 items-center gap-2', endProps?.className)}
         >
           {end}
         </div>
@@ -91,6 +89,7 @@ export function RailPageToolbar({
 export type RailPageViewItem<T extends string> = {
   value: T
   label: React.ReactNode
+  icon?: React.ReactNode
   /** Counts show only when every item has a true total (UX-D #5). */
   count?: number | null
   tooltip?: React.ReactNode
@@ -102,21 +101,24 @@ export type RailPageViewItem<T extends string> = {
 }
 
 function ViewLabel({
+  icon,
   label,
   count,
   hideCountWhenNarrow
 }: {
+  icon?: React.ReactNode
   label: React.ReactNode
   count?: number | null
   hideCountWhenNarrow?: boolean
 }) {
   return (
     <>
-      {label}
+      {icon}
+      <span>{label}</span>
       {typeof count === 'number' ? (
         <span
           className={cn(
-            'text-2xs font-normal tabular-nums text-muted-foreground',
+            'font-mono text-3xs opacity-75 tabular-nums',
             hideCountWhenNarrow && '@max-[40rem]/rail-page:sr-only'
           )}
         >
@@ -128,9 +130,8 @@ function ViewLabel({
 }
 
 /**
- * Views of one list (radio semantics, stock ToggleGroup). Arrows move focus only; Enter/Space/click selects, so
- * arrowing never fires a provider fetch. With nothing selected the group itself is the tab stop.
- * Radix emits '' when the active item is pressed again; that is a re-press, never "no view" (D1 R3).
+ * Capsule view pills (radio semantics, Radix ToggleGroup). Arrows move focus only; Enter/Space/click selects, so
+ * arrowing never fires a provider fetch. Radix emits '' when the active item is pressed again; that is a re-press.
  */
 export function RailPageViews<T extends string>({
   label,
@@ -152,12 +153,11 @@ export function RailPageViews<T extends string>({
 }): React.JSX.Element {
   const showCounts = items.length > 0 && items.every((item) => typeof item.count === 'number')
   return (
-    <ToggleGroup
+    <ToggleGroupPrimitive.Root
       type="single"
-      variant="underline"
-      size="sm"
       value={value ?? ''}
       aria-label={label}
+      className="flex shrink-0 items-center gap-1.5"
       {...groupProps}
       onValueChange={(next) => {
         if (next === '') {
@@ -173,20 +173,26 @@ export function RailPageViews<T extends string>({
       }}
     >
       {items.map((item) => {
+        const active = value === item.value
         const node = (
-          <ToggleGroupItem
+          <ToggleGroupPrimitive.Item
             key={item.value}
             value={item.value}
             disabled={item.disabled}
             onContextMenu={item.onContextMenu}
+            className={cn(
+              RAIL_CAPSULE_PILL_BASE_CLASS,
+              active ? RAIL_CAPSULE_PILL_ACTIVE_CLASS : RAIL_CAPSULE_PILL_IDLE_CLASS
+            )}
             {...item.itemProps}
           >
             <ViewLabel
+              icon={item.icon}
               label={item.label}
               count={showCounts ? item.count : null}
               hideCountWhenNarrow={hideCountsWhenNarrow}
             />
-          </ToggleGroupItem>
+          </ToggleGroupPrimitive.Item>
         )
         const withTooltip = item.tooltip ? (
           <Tooltip key={item.value}>
@@ -200,27 +206,28 @@ export function RailPageViews<T extends string>({
         )
         return item.separatorBefore ? (
           <React.Fragment key={item.value}>
-            <span aria-hidden className="my-3 w-px shrink-0 bg-border" />
+            <span aria-hidden className="mx-1 h-4 w-px shrink-0 bg-border" />
             {withTooltip}
           </React.Fragment>
         ) : (
           withTooltip
         )
       })}
-    </ToggleGroup>
+    </ToggleGroupPrimitive.Root>
   )
 }
 
 export type RailPageNavItem = {
   key: string
   label: React.ReactNode
+  icon?: React.ReactNode
   count?: number | null
   current: boolean
   onSelect: () => void
   itemProps?: Record<`data-${string}`, string>
 }
 
-/** Page locations with history (Automations / Runs): buttons with aria-current, no roving (D1 B2). */
+/** Page locations with history (Automations / Runs): capsule buttons with aria-current, no roving (D1 B2). */
 export function RailPageNav({
   label,
   items
@@ -230,7 +237,7 @@ export function RailPageNav({
 }): React.JSX.Element {
   const showCounts = items.length > 0 && items.every((item) => typeof item.count === 'number')
   return (
-    <nav aria-label={label} className="flex h-full shrink-0 items-stretch gap-4.5">
+    <nav aria-label={label} className="flex shrink-0 items-center gap-1.5">
       {items.map((item) => (
         <button
           key={item.key}
@@ -238,45 +245,49 @@ export function RailPageNav({
           aria-current={item.current ? 'page' : undefined}
           onClick={item.onSelect}
           className={cn(
-            toggleVariants({ variant: 'default', size: 'sm' }),
-            'w-auto min-w-0 shrink-0',
-            RAIL_UNDERLINE_ITEM_CLASS
+            RAIL_CAPSULE_PILL_BASE_CLASS,
+            item.current ? RAIL_CAPSULE_PILL_ACTIVE_CLASS : RAIL_CAPSULE_PILL_IDLE_CLASS
           )}
           {...item.itemProps}
         >
-          <ViewLabel label={item.label} count={showCounts ? item.count : null} />
+          <ViewLabel icon={item.icon} label={item.label} count={showCounts ? item.count : null} />
         </button>
       ))}
     </nav>
   )
 }
 
-/** The toolbar's Filter trigger. Use as a Popover/DropdownMenu trigger (`asChild`). */
+/** The toolbar's Filter capsule trigger. Use as a Popover/DropdownMenu trigger (`asChild`). */
 export const RailPageFilterButton = React.forwardRef<
   HTMLButtonElement,
-  Omit<React.ComponentProps<typeof Button>, 'variant' | 'size' | 'children'> & {
+  Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
     activeCount: number
   }
->(function RailPageFilterButton({ activeCount, ...props }, ref) {
+>(function RailPageFilterButton({ activeCount, className, ...props }, ref) {
   const t = useTranslate()
   const label = t('auto.components.github.PRFilterDropdowns.79c54552f7', 'Filters')
   return (
-    <Button
+    <button
       ref={ref}
       type="button"
-      variant="outline"
-      size="toolbar"
       aria-label={activeCount > 0 ? `${label} (${activeCount})` : label}
       data-rail-page-filter=""
+      className={cn(
+        'inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 @max-[40rem]/rail-page:px-2.5',
+        activeCount > 0
+          ? 'border-border bg-accent text-foreground shadow-xs'
+          : 'border-border bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground',
+        className
+      )}
       {...props}
     >
-      <ListFilter className="size-3.5" />
+      <ListFilter className="size-3.5 shrink-0" />
       <span className={RAIL_PAGE_HIDE_NARROW}>{label}</span>
       {activeCount > 0 ? (
-        <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-muted px-1 text-3xs font-semibold tabular-nums text-foreground">
+        <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-secondary px-1 font-mono text-3xs font-semibold text-foreground tabular-nums">
           {activeCount}
         </span>
       ) : null}
-    </Button>
+    </button>
   )
 })

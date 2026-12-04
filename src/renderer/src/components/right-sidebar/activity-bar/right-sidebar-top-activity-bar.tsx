@@ -88,7 +88,7 @@ export function RightSidebarTopActivityBar({
   )
   return (
     <ContextMenu onOpenChange={setContextMenuOpen}>
-      <div className="flex h-(--app-header-height) min-h-(--app-header-height) items-center overflow-hidden border-b border-border right-sidebar-header-inset right-sidebar-header-drag">
+      <div className="right-sidebar-header-inset right-sidebar-header-drag flex h-11 min-h-11 items-center gap-1.5 overflow-hidden px-1.5 pt-1">
         {!hasDesktopWindowChrome && (
           <TooltipProvider>
             <ContextMenuTrigger
@@ -100,7 +100,12 @@ export function RightSidebarTopActivityBar({
                 ref={topActivityStripRef}
                 className={RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_CLASS_NAME}
               >
-                <div className={cn('flex min-w-0 shrink', RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME)}>
+                <div
+                  className={cn(
+                    'inline-flex min-w-0 shrink items-center gap-0.5 rounded-full border border-border/70 bg-secondary/65 p-0.5',
+                    RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME
+                  )}
+                >
                   {/* Use More for overflow because this narrow titlebar also holds close/window controls. */}
                   <div className={cn('flex min-w-0 shrink items-center', pillGap)}>{tabs}</div>
                   {overflowMenu}
@@ -141,9 +146,10 @@ export function RightSidebarTopActivityBar({
               ref={topActivityStripRef}
               className={RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_CLASS_NAME}
             >
-              {/* Keep navigation in the body so custom desktop titlebars remain visually native and uncrowded. */}
-              <div className={cn('flex min-w-0 flex-1 shrink items-center', pillGap)}>{tabs}</div>
-              {overflowMenu}
+              <div className="inline-flex min-w-0 flex-1 shrink items-center gap-0.5 rounded-full border border-border/70 bg-secondary/65 p-0.5">
+                <div className={cn('flex min-w-0 flex-1 shrink items-center', pillGap)}>{tabs}</div>
+                {overflowMenu}
+              </div>
             </div>
           </ContextMenuTrigger>
         </TooltipProvider>

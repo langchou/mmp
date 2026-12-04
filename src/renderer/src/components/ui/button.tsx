@@ -5,10 +5,9 @@ import * as Slot from 'radix-ui/slot'
 import { cn } from '@/lib/class-names'
 
 const outlineButtonClasses =
-  'border border-border bg-background text-foreground shadow-xs hover:border-muted-foreground/35 hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50'
+  'border border-border bg-card/80 text-foreground shadow-xs hover:border-muted-foreground/35 hover:bg-accent hover:text-accent-foreground dark:border-border dark:bg-secondary/75 dark:hover:bg-accent'
 
-const mutedGhostButtonClasses =
-  'text-muted-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50'
+const mutedGhostButtonClasses = 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
 
 const disabledOnAccentButtonClasses =
   'disabled:bg-accent disabled:text-muted-foreground disabled:opacity-100 disabled:hover:bg-accent disabled:hover:text-muted-foreground'
@@ -18,7 +17,7 @@ const insetFocusRingClasses =
   'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md cursor-pointer text-sm font-medium whitespace-nowrap transition-[color,background-color,opacity] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md cursor-pointer text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,opacity] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -29,22 +28,21 @@ const buttonVariants = cva(
         'orchestration-tab': `${outlineButtonClasses} border-(--crew-border) bg-(--crew-surface) text-card-foreground shadow-floating dark:border-(--crew-border) dark:bg-(--crew-surface) dark:hover:bg-accent dark:hover:text-accent-foreground`,
         // An outline that must read as a control on a card: its border reaches 3:1 in both themes.
         'outline-strong': `${outlineButtonClasses} border-muted-foreground/75 hover:border-muted-foreground dark:border-muted-foreground/60 dark:hover:border-muted-foreground`,
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        secondary:
+          'border border-border/50 bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground',
+        capsule:
+          'rounded-full border border-border/80 bg-secondary/80 text-secondary-foreground shadow-xs hover:border-border hover:bg-accent hover:text-accent-foreground',
         // A tonal pill in dense app/connector rows: slightly higher contrast and a 1px inset hairline than shared `secondary`.
         'secondary-pill':
-          'bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_4.5%)] text-secondary-foreground outline-solid outline-1 -outline-offset-1 outline-black/12 hover:bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_10.5%)] dark:bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_6.5%)] dark:outline-white/12 dark:hover:bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_11.5%)]',
-        // A notice's one solid call to action, filled with the theme's accent (its link colour, which
-        // each theme sets) and the label derived for it; the built-in accent when no label reads on
-        // the theme's. Hover moves 12% toward the neutral opposite of that label (see main.css), so
-        // it darkens under a light label and lightens under a dark one.
+          'bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_4.5%)] text-secondary-foreground outline-solid outline-1 -outline-offset-1 outline-border hover:bg-accent dark:bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_6.5%)] dark:outline-border dark:hover:bg-accent',
+        // A notice's one solid call to action, filled with the theme's accent.
         'theme-accent':
           'bg-theme-accent-fill text-theme-accent-foreground hover:bg-theme-accent-fill-hover',
-        ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
+        ghost: 'hover:bg-accent hover:text-accent-foreground',
         // A quiet secondary action under a title, such as a toast's "Show list": muted until hovered.
         'ghost-muted': mutedGhostButtonClasses,
         // `ghost-muted` for a quiet Remove that turns red only while hovered.
-        'ghost-muted-destructive':
-          'text-muted-foreground hover:bg-accent hover:text-destructive dark:hover:bg-accent/50',
+        'ghost-muted-destructive': 'text-muted-foreground hover:bg-accent hover:text-destructive',
         // `ghost-muted` for a Details toggle that stays filled while its list is open.
         'ghost-muted-disclosure': `${mutedGhostButtonClasses} aria-expanded:bg-accent aria-expanded:text-accent-foreground`,
         // A row action over its hovered row's accent fill, where ghost's accent hover would not show.
@@ -53,24 +51,22 @@ const buttonVariants = cva(
         'ghost-on-accent-inset': `text-accent-foreground hover:bg-foreground/10 ${disabledOnAccentButtonClasses} ${insetFocusRingClasses}`,
         // `ghost-on-accent`'s outlined partner: outline's accent hover would not show on the accent fill.
         'outline-on-accent': `${outlineButtonClasses} hover:bg-foreground/5 ${disabledOnAccentButtonClasses} disabled:border-border disabled:shadow-none disabled:hover:border-border dark:disabled:border-border dark:disabled:bg-accent dark:disabled:hover:bg-accent`,
-        disclosure:
-          'text-xs focus-visible:ring-inset hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
-        'ghost-inset': `hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 transition-colors ${insetFocusRingClasses}`,
+        disclosure: 'text-xs focus-visible:ring-inset hover:bg-accent hover:text-accent-foreground',
+        'ghost-inset': `hover:bg-accent hover:text-accent-foreground transition-colors ${insetFocusRingClasses}`,
         // Keep icon states visible on muted fields, which share accent's light-theme fill.
         'muted-field-icon':
           'text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground focus-visible:bg-foreground/[0.08] focus-visible:text-foreground aria-expanded:bg-foreground/[0.08] aria-expanded:text-foreground data-[state=open]:bg-foreground/[0.08] data-[state=open]:text-foreground aria-pressed:bg-foreground/15 aria-pressed:text-foreground data-[active=true]:bg-foreground/15 data-[active=true]:text-foreground',
         // The head queued card's Steer: ghost, filled as the primary while the composer previews Steer queued.
         'queued-head-steer':
-          'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 [[data-native-chat-root]:has([data-native-chat-steer-preview=steer-queued])_&]:bg-primary [[data-native-chat-root]:has([data-native-chat-steer-preview=steer-queued])_&]:text-primary-foreground',
+          'hover:bg-accent hover:text-accent-foreground [[data-native-chat-root]:has([data-native-chat-steer-preview=steer-queued])_&]:bg-primary [[data-native-chat-root]:has([data-native-chat-steer-preview=steer-queued])_&]:text-primary-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
-        // A link in muted prose that must read as clickable at rest, such as a held ask's "send anyway":
-        // foreground, always underlined, at the sentence's weight.
+        // A link in muted prose that must read as clickable at rest.
         'link-underlined':
           'font-normal text-foreground underline underline-offset-2 focus-visible:ring-2',
         // A quiet secondary link, such as a dialog footer's "Manual steps".
         'link-muted':
           'text-muted-foreground underline-offset-4 hover:text-foreground hover:underline',
-        // A body-weight link beside muted status text, such as "Couldn't check devbox  Retry": foreground so it reads as a link, underlined on hover.
+        // A body-weight link beside muted status text.
         'link-quiet': 'font-normal text-foreground underline-offset-4 hover:underline',
         // A link-style action on an error line, e.g. "Delete anyway" under a failed row.
         'destructive-link': 'text-destructive underline-offset-4 hover:underline',
@@ -90,14 +86,15 @@ const buttonVariants = cva(
         'chat-tool':
           'text-chat-foreground-faint hover:bg-accent hover:text-chat-foreground aria-expanded:bg-accent aria-expanded:text-chat-foreground aria-pressed:bg-theme-accent/16 aria-pressed:text-theme-accent aria-pressed:hover:bg-theme-accent/22 aria-pressed:hover:text-theme-accent',
         // A pull request's Merge: the one solid green action, in both themes.
-        merge: 'bg-workspace-status-review text-white hover:bg-workspace-status-review/90',
+        merge:
+          'bg-workspace-status-review text-primary-foreground hover:bg-workspace-status-review/90',
         // A small red failure chip the user can open, e.g. a failed rebase.
         'destructive-chip':
           'border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive',
         // A sidebar card details-row chip (e.g. agent mark stack): no background fill, subtle text emphasis on hover or while expanded.
         'sidebar-chip':
           'text-muted-foreground hover:text-worktree-sidebar-foreground aria-expanded:text-worktree-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring',
-        // A filled sidebar card details-row chip (e.g. inline child worktree toggle): separates clearly from idle and active sidebar cards in every theme.
+        // A filled sidebar card details-row chip (e.g. inline child worktree toggle).
         'sidebar-chip-filled':
           'border border-worktree-sidebar-foreground/8 bg-worktree-sidebar-foreground/8 text-worktree-sidebar-foreground hover:bg-worktree-sidebar-foreground/14 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-worktree-sidebar-ring dark:border-worktree-sidebar-foreground/10 dark:bg-worktree-sidebar-foreground/10 dark:hover:bg-worktree-sidebar-foreground/16'
       },
@@ -145,10 +142,10 @@ const buttonVariants = cva(
         'icon-round-compact': 'size-6 rounded-full pointer-coarse:size-8',
         'icon-lg': 'size-10',
         chip: "h-4 gap-0.5 rounded px-0.5 text-[10px] leading-none has-[>svg]:px-0.5 [&_svg:not([class*='size-'])]:size-2.5",
-        // A sidebar card details-row chip (e.g. inline child toggle): `chip`'s height with 6px horizontal padding and 4px gap.
+        // A sidebar card details-row chip (e.g. inline child toggle).
         'chip-padded':
           "h-4 gap-1 rounded px-1.5 text-[10px] leading-none has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-2.5",
-        // A fill-free sidebar card details-row chip (agent mark stack): `chip-padded`'s height and gap, flush with the row's left edge.
+        // A fill-free sidebar card details-row chip (agent mark stack).
         'chip-flush':
           "h-4 gap-1 rounded px-0 text-[10px] leading-none has-[>svg]:px-0 [&_svg:not([class*='size-'])]:size-2.5"
       }

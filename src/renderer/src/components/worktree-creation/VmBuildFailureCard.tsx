@@ -49,7 +49,7 @@ export function VmBuildFailureCard({
   return (
     <VmBuildReveal open={failure !== null} className="pt-4">
       {visible ? (
-        <div className="flex flex-col gap-3 rounded-lg border border-border bg-card px-4 py-3">
+        <div className="mmp-bento-card flex flex-col gap-3 rounded-2xl border border-border bg-card px-4 py-3.5">
           <div className="text-sm font-medium text-destructive">
             {checks
               ? t(
@@ -71,27 +71,27 @@ export function VmBuildFailureCard({
             <p className="break-words text-xs text-muted-foreground">{visible.error}</p>
           )}
           <div className="flex flex-wrap items-center gap-1.5">
-            <Button type="button" size="xs" onClick={onFixWithAgent} disabled={!canFixWithAgent}>
+            <Button type="button" size="pill" onClick={onFixWithAgent} disabled={!canFixWithAgent}>
               <Bot />
               {t('auto.components.worktree.creation.VmBuildSheet.fixWithAgent', 'Fix with agent')}
             </Button>
-            <Button type="button" variant="outline" size="xs" onClick={onRetry}>
+            <Button type="button" variant="outline" size="pill" onClick={onRetry}>
               <RotateCcw />
               {checks
                 ? t('auto.components.worktree.creation.VmBuildSheet.retryChecks', 'Retry checks')
                 : t('auto.components.worktree.creation.WorktreeCreationPanel.34dd5ee38b', 'Retry')}
             </Button>
-            <Button type="button" variant="outline" size="xs" onClick={onEditRecipe}>
+            <Button type="button" variant="outline" size="pill" onClick={onEditRecipe}>
               <Pencil />
               {t('auto.components.worktree.creation.VmBuildSheet.editRecipe', 'Edit recipe')}
             </Button>
             {checks ? (
-              <Button type="button" variant="outline" size="xs" onClick={onOpenAnyway}>
+              <Button type="button" variant="outline" size="pill" onClick={onOpenAnyway}>
                 <SquareArrowOutUpRight />
                 {t('auto.components.worktree.creation.VmBuildSheet.openAnyway', 'Open anyway')}
               </Button>
             ) : null}
-            <Button type="button" variant="ghost" size="xs" onClick={onDismiss}>
+            <Button type="button" variant="ghost" size="pill" onClick={onDismiss}>
               {t('auto.components.worktree.creation.WorktreeCreationPanel.dabd226118', 'Dismiss')}
             </Button>
           </div>
@@ -125,7 +125,7 @@ function CheckRow({
       <div className="flex items-baseline gap-2">
         <span
           className={cn(
-            'w-9 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wide',
+            'w-9 shrink-0 font-mono text-3xs font-semibold tracking-wide uppercase',
             check.status === 'fail' ? 'text-destructive' : 'text-muted-foreground'
           )}
         >

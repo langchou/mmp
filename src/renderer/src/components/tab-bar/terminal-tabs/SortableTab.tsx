@@ -6,6 +6,7 @@ import { Minimize2 } from 'lucide-react'
 import { stripLeadingAgentTitleDecoration } from '../../../../../shared/agent-status/title/agent-title-decoration'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { basename } from '@/lib/path'
+import { cn } from '@/lib/class-names'
 import { Input } from '@/components/ui/input'
 import { TabHoverCard } from '../strip/TabHoverCard'
 import type { SortableTabProps } from './sortable-tab-props'
@@ -202,7 +203,13 @@ export default function SortableTab({
       aria-label={identityDetail ? `${tabTitle}, ${identityDetail}` : undefined}
       {...attributes}
       {...dragListeners}
-      className={`${fork ? '@container/tab ' : ''}w-full group relative flex items-center h-full px-1.5 text-xs cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none ${getTabStripBorderClasses(hasTabsToRight, { includeTopBorder: includeTopTabBorder })} ${getDropIndicatorClasses(dropIndicator ?? null)} ${getTabRootStateClasses(isActive)}`}
+      className={cn(
+        fork && '@container/tab',
+        'group relative flex h-7 w-full cursor-pointer items-center gap-1 px-2.5 text-xs font-medium select-none outline-none focus:outline-none focus-visible:outline-none',
+        getTabStripBorderClasses(hasTabsToRight, { includeTopBorder: includeTopTabBorder }),
+        getDropIndicatorClasses(dropIndicator ?? null),
+        getTabRootStateClasses(isActive)
+      )}
       onDoubleClick={(e) => {
         if (isEditing) {
           return
@@ -237,7 +244,10 @@ export default function SortableTab({
       {isBotHome && <BotHomeTabAccent />}
       {showUnreadActivity && (
         // Why: a real DOM child keeps both drop-indicator pseudo-elements free and pointer events reaching the tab.
-        <span aria-hidden className="pointer-events-none absolute inset-0 bg-amber-500/10" />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-full bg-unread/12"
+        />
       )}
       <TerminalTabLeadingIcon
         agent={tabAgent}
@@ -274,26 +284,25 @@ export default function SortableTab({
           spellCheck={false}
         />
       ) : (
-        <span
-          className={`${TAB_LABEL_WIDTH_CLASSES} mr-1 ${isBotHome ? BOT_HOME_TAB_LABEL_CLASSES : ''}`}
-        >
+        <span className={cn(TAB_LABEL_WIDTH_CLASSES, isBotHome && BOT_HOME_TAB_LABEL_CLASSES)}>
           {titleNode}
         </span>
       )}
       {tab.color && !isEditing && (
         <span
           data-tab-color-dot=""
-          className="mr-1.5 size-2 rounded-full shrink-0"
+          className="size-2 shrink-0 rounded-full"
           style={{ backgroundColor: tab.color }}
         />
       )}
       {isExpanded && !isEditing && (
         <button
-          className={`mr-1 flex items-center justify-center w-4 h-4 rounded-sm shrink-0 ${
+          className={cn(
+            'flex size-4 shrink-0 items-center justify-center rounded-full transition-colors',
             isActive
-              ? 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              : 'text-transparent group-hover:text-muted-foreground hover:!text-foreground hover:!bg-muted'
-          }`}
+              ? 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+              : 'text-transparent group-hover:text-muted-foreground hover:!bg-secondary hover:!text-foreground'
+          )}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation()

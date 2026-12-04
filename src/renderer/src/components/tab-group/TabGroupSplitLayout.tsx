@@ -24,7 +24,7 @@ export default function TabGroupSplitLayout({
           className="workspace-sidebar-seam flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden border-l border-worktree-sidebar-border"
         >
           <div
-            className="workspace-tab-drag-strip h-[4px] shrink-0 bg-tab-bar"
+            className="workspace-tab-drag-strip h-[4px] shrink-0 bg-background"
             data-terminal-focus-release-surface="true"
           />
           <div className="flex flex-1 min-w-0 min-h-0 overflow-hidden">

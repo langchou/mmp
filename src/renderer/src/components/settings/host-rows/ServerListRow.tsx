@@ -16,7 +16,7 @@ export type ServerRowStatus = {
 }
 
 const STATUS_DOT_CLASS: Record<ServerRowStatusTone, string> = {
-  success: 'bg-status-success',
+  success: 'mmp-vitality-bar',
   warning: 'bg-status-warning',
   destructive: 'bg-destructive',
   muted: 'bg-muted-foreground'
@@ -31,15 +31,19 @@ const STATUS_LABEL_CLASS: Record<ServerRowStatusTone, string> = {
 
 export function ServerRowChip({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    <span className="max-w-full shrink-0 truncate rounded border border-border bg-accent px-1.5 py-px text-3xs leading-4 text-muted-foreground">
+    <span className="max-w-full shrink-0 truncate rounded-full border border-border bg-secondary/75 px-2 py-0.5 text-2xs leading-4 font-medium text-muted-foreground">
       {children}
     </span>
   )
 }
 
-/** A plain muted label beside the name, such as Default, for rows that drop chip boxes. */
+/** A capsule muted label beside the name, such as Default. */
 export function ServerRowTag({ children }: { children: React.ReactNode }): React.JSX.Element {
-  return <span className="shrink-0 text-xs text-muted-foreground">{children}</span>
+  return (
+    <span className="shrink-0 rounded-full border border-border/70 bg-secondary/65 px-2 py-0.5 text-2xs font-medium text-muted-foreground">
+      {children}
+    </span>
+  )
 }
 
 export function ServerRowStatusLabel({ status }: { status: ServerRowStatus }): React.JSX.Element {
@@ -103,7 +107,7 @@ function ServerRowMenu({
             <Button
               ref={triggerRef}
               type="button"
-              variant="ghost"
+              variant="ghost-muted"
               size="icon-xs"
               disabled={menuDisabled}
               aria-label={t(
@@ -149,13 +153,12 @@ function InlineStatusServerListRow({
   const healthy = status ? isHealthyServerRowStatus(status) : false
   return (
     <div data-settings-section={sectionId} className="@container/server-row scroll-mt-8">
-      {/* Narrow rows move the recovery action under the text so neither overlaps the other. */}
-      <div className="grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto_1.5rem] items-center gap-x-2 gap-y-1 px-4 py-2">
-        <span className="col-start-1 row-start-1 shrink-0 text-muted-foreground">
+      <div className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto_1.5rem] items-center gap-x-3 gap-y-1 px-5 py-3">
+        <span className="mmp-silver-emblem col-start-1 row-start-1 flex size-8 shrink-0 items-center justify-center rounded-xl">
           {icon ?? <Server className="size-4" />}
         </span>
         <div className="col-start-2 row-start-1 min-w-0 @max-xs/server-row:col-end-4">
-          <div className="flex min-w-0 items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-2">
             {status ? (
               status.busy ? (
                 <LoadingSpinner className="size-3 shrink-0" />
@@ -166,7 +169,7 @@ function InlineStatusServerListRow({
                 />
               )
             ) : null}
-            <span className="min-w-0 truncate text-sm font-medium">{name}</span>
+            <span className="min-w-0 truncate text-sm font-medium text-foreground">{name}</span>
             {status && healthy ? <span className="sr-only">{status.label}</span> : null}
             {descriptor ? (
               <span className="min-w-0 truncate text-xs text-muted-foreground">{descriptor}</span>
@@ -174,7 +177,7 @@ function InlineStatusServerListRow({
             {chips}
           </div>
           {(status && !healthy) || meta ? (
-            <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+            <div className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
               {status && !healthy ? (
                 <>
                   <span
@@ -212,7 +215,7 @@ function InlineStatusServerListRow({
           ) : null}
         </div>
       </div>
-      {footer ? <div className="space-y-2 px-4 pb-3 pl-10">{footer}</div> : null}
+      {footer ? <div className="space-y-2 px-5 pb-3.5 pl-16">{footer}</div> : null}
     </div>
   )
 }
@@ -234,8 +237,8 @@ function ColumnServerListRow({
 }: ServerListRowProps): React.JSX.Element {
   return (
     <div data-settings-section={sectionId} className="@container/server-row scroll-mt-8">
-      <div className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 px-4 py-2.5 @lg/server-row:grid-cols-[auto_minmax(0,1fr)_8rem_minmax(6rem,max-content)_1.5rem]">
-        <span className="shrink-0 text-muted-foreground">
+      <div className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 px-5 py-3 @lg/server-row:grid-cols-[auto_minmax(0,1fr)_8rem_minmax(6rem,max-content)_1.5rem]">
+        <span className="mmp-silver-emblem flex size-8 shrink-0 items-center justify-center rounded-xl">
           {icon ?? <Server className="size-4" />}
         </span>
         <div className="contents @lg/server-row:block">
@@ -246,7 +249,7 @@ function ColumnServerListRow({
                 stackPrimaryActionOnNarrow && '@max-xs/server-row:col-end-4'
               )}
             >
-              <span className="max-w-full truncate text-sm font-medium @max-lg/server-row:shrink-0">
+              <span className="max-w-full truncate text-sm font-medium text-foreground @max-lg/server-row:shrink-0">
                 {name}
               </span>
               {descriptor ? (
@@ -286,7 +289,7 @@ function ColumnServerListRow({
           ) : null}
         </div>
       </div>
-      {footer ? <div className="space-y-2 px-4 pb-3 pl-11">{footer}</div> : null}
+      {footer ? <div className="space-y-2 px-5 pb-3.5 pl-16">{footer}</div> : null}
     </div>
   )
 }

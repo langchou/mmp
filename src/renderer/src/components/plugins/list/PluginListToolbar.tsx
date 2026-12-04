@@ -1,7 +1,7 @@
 import { RefreshCw } from 'lucide-react'
 import type { PluginMarketplaceHostSourceState } from '../../../../../preload/api/plugins/plugin-host-api'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '../../ui/button'
+import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import type { PluginListFilter } from './plugin-list-filter'
 import { PluginFilterPopover } from './PluginFilterPopover'
@@ -30,24 +30,28 @@ export function PluginListToolbar({
   return (
     <>
       {updateCount > 0 ? (
-        <Button variant="outline" size="sm" onClick={onUpdateAll}>
+        <button
+          type="button"
+          onClick={onUpdateAll}
+          className="inline-flex h-8 cursor-pointer items-center rounded-full bg-primary px-3.5 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+        >
           {t('auto.components.settings.PluginManager.updateAll', 'Update all…')}
-        </Button>
+        </button>
       ) : null}
       {sources.length > 0 ? (
         <PluginFilterPopover filter={filter} sources={sources} onChange={onFilterChange} />
       ) : null}
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <button
+            type="button"
             disabled={refreshBusy}
             aria-label={refreshLabel}
             onClick={onRefresh}
+            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
           >
-            <RefreshCw className={refreshBusy ? 'animate-spin' : undefined} />
-          </Button>
+            <RefreshCw className={cn('size-3.5', refreshBusy && 'animate-spin')} />
+          </button>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4}>
           {refreshLabel}

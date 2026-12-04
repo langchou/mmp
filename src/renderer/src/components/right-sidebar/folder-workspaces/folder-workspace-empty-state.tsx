@@ -56,10 +56,10 @@ export const FolderWorkspaceEmptyState = memo(function FolderWorkspaceEmptyState
   }, [projectGroupId, folderHostId, projectGroups, repos])
 
   return (
-    <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-4 text-center">
-      <div className="m-auto flex w-full flex-col items-center">
-        <div className="px-4 text-sm font-medium text-foreground">{title}</div>
-        <div className="mt-2 max-w-64 px-4 text-xs leading-5 text-muted-foreground">{copy}</div>
+    <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col overflow-y-auto p-3 text-center">
+      <div className="mmp-bento-card m-auto flex w-full flex-col items-center px-4 py-6">
+        <div className="px-2 text-sm font-medium text-foreground">{title}</div>
+        <div className="mt-1.5 max-w-64 px-2 text-xs leading-5 text-muted-foreground">{copy}</div>
         {folder && folderRepos.length > 0 ? (
           <ul className="mt-4 flex w-full max-w-72 flex-col gap-1 text-left">
             {folderRepos.map((repo) => {
@@ -69,7 +69,7 @@ export const FolderWorkspaceEmptyState = memo(function FolderWorkspaceEmptyState
               return (
                 <li
                   key={repo.id}
-                  className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-md px-2 py-1 hover:bg-accent/50"
+                  className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-xl px-2.5 py-1.5 hover:bg-accent/60"
                 >
                   <span className="flex min-w-16 flex-1 items-center gap-2">
                     <FolderGit2 className="size-3.5 shrink-0 text-muted-foreground" />

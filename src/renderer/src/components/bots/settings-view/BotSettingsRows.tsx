@@ -9,9 +9,9 @@ export const SettingsControlsOffContext = createContext(false)
 
 // Hairlines between rows start at the text, under an icon only when both rows have one.
 const INSET_GROUP = cn(
-  'overflow-hidden rounded-[10px] bg-foreground/[0.035]',
+  'mmp-bento-card overflow-hidden rounded-2xl border border-border bg-card',
   '[&>*+*]:relative [&>*+*]:before:pointer-events-none [&>*+*]:before:absolute [&>*+*]:before:top-0',
-  "[&>*+*]:before:right-0 [&>*+*]:before:left-3 [&>*+*]:before:border-t [&>*+*]:before:border-border [&>*+*]:before:content-['']",
+  "[&>*+*]:before:right-0 [&>*+*]:before:left-3 [&>*+*]:before:border-t [&>*+*]:before:border-border/60 [&>*+*]:before:content-['']",
   '[&>[data-row-icon]+[data-row-icon]]:before:left-[38px]'
 )
 

@@ -8,6 +8,7 @@ import type { RemoteServerUpdateEntry } from '../../../../../../shared/remote-ru
 import type { UpdateCheckOptions } from '../../../../../../shared/updater/update-status-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { duplicatePairedServerNames } from '@/lib/workspace/ownership/duplicate-paired-servers'
+import { MmpBrandMark } from '@/components/icons/MmpBrandMark'
 import { LoadingSpinner } from '../../../ui/LoadingSpinner'
 import { Button } from '../../../ui/button'
 import { migrationPhaseLabel } from '../managed-servers/managed-server-copy'
@@ -83,11 +84,15 @@ export function RuntimeServerList({
   const { api, pending, targets, resumingId, resume, reload } = managedCatalog
 
   if (environments.length === 0 && pending.length === 0) {
-    // The Servers caption above already holds Add server, so the empty list is one quiet line.
     return (
-      <p className="border-x border-transparent px-4 text-xs text-muted-foreground">
-        {t('auto.components.settings.serverList.noServers', 'No servers')}
-      </p>
+      <div className="mmp-bento-card flex items-center gap-3.5 rounded-2xl border border-border bg-card px-5 py-4">
+        <span className="mmp-silver-emblem flex size-9 shrink-0 items-center justify-center rounded-xl">
+          <MmpBrandMark className="size-4.5" />
+        </span>
+        <p className="text-xs text-muted-foreground">
+          {t('auto.components.settings.serverList.noServers', 'No servers')}
+        </p>
+      </div>
     )
   }
 
@@ -95,7 +100,7 @@ export function RuntimeServerList({
   return (
     <div
       data-settings-section={firstManagedId ? undefined : 'managed-servers'}
-      className="divide-y divide-border rounded-lg border border-border bg-card"
+      className="mmp-bento-card divide-y divide-border/65 overflow-hidden rounded-2xl border border-border bg-card"
     >
       {environments.map((environment) => {
         const rowProps = {
@@ -128,7 +133,6 @@ export function RuntimeServerList({
           ) : (
             <RuntimeServerRow {...rowProps} onChanged={onChanged} />
           )
-        // Preserve the managed-servers deep link on the first managed row.
         return environment.id === firstManagedId ? (
           <div key={environment.id} data-settings-section="managed-servers" className="scroll-mt-8">
             {row}

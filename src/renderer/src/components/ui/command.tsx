@@ -24,43 +24,48 @@ import {
 } from './command-list-variants'
 
 // Why outline-none: a list without a search field takes focus itself; its highlighted row shows focus.
-const commandVariants = cva('flex h-full w-full flex-col overflow-hidden rounded-md outline-none', {
-  variants: {
-    surface: {
-      default: 'bg-popover text-popover-foreground',
-      inline: 'bg-transparent text-foreground',
-      menu: 'rounded-none bg-transparent text-foreground'
+const commandVariants = cva(
+  'flex h-full w-full flex-col overflow-hidden rounded-2xl outline-none',
+  {
+    variants: {
+      surface: {
+        default: 'bg-popover text-popover-foreground',
+        inline: 'bg-transparent text-foreground',
+        menu: 'rounded-none bg-transparent text-foreground'
+      },
+      density: {
+        default: '',
+        dialog:
+          '[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:py-3',
+        // Why: matches DropdownMenuItem type so a searchable picker reads like its sibling menus.
+        menu: '[&_[cmdk-item]]:py-[4px] [&_[cmdk-item]]:text-[12px]',
+        // Why: the agent picker's flat pane: a 36px search row over full-width 36px model rows.
+        model: [
+          '[&_[data-cmdk-input-wrapper]]:h-9 [&_[data-cmdk-input-wrapper]]:bg-transparent [&_[data-cmdk-input-wrapper]]:px-2.5 [&_[data-cmdk-input-wrapper]]:py-0 [&_[data-cmdk-input-wrapper]_svg]:size-3.5',
+          '[&_[cmdk-input]]:h-9 [&_[cmdk-input]]:py-0 [&_[cmdk-input]]:text-[13px] [&_[cmdk-group]]:p-0',
+          '[&_[cmdk-item]]:h-9 [&_[cmdk-item]]:rounded-none [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:py-0 [&_[cmdk-item]]:text-[13px]'
+        ],
+        // Why: a flat launcher card (split-pane landing): field on a divider over a fixed-height list of 36px rows.
+        card: [
+          'mmp-bento-card rounded-2xl border border-border',
+          // Field height, list padding, list height (5 rows + padding) and field inset (list padding + row px, so icons align) move as one set.
+          '[&_[data-cmdk-input-wrapper]]:h-10 [&_[cmdk-list]]:p-2 [&_[cmdk-list]]:h-[196px] [&_[data-cmdk-input-wrapper]]:px-[18px]',
+          '[&_[data-cmdk-input-wrapper]]:gap-2.5 [&_[data-cmdk-input-wrapper]]:bg-transparent [&_[data-cmdk-input-wrapper]]:py-0 [&_[data-cmdk-input-wrapper]_svg]:mr-0 [&_[data-cmdk-input-wrapper]_svg]:opacity-80',
+          '[&_[cmdk-input]]:h-full [&_[cmdk-input]]:py-0 [&_[cmdk-input]]:leading-none [&_[cmdk-input]]:text-ellipsis [&_[cmdk-group]]:p-0',
+          '[&_[cmdk-item]]:h-9 [&_[cmdk-item]]:gap-2.5 [&_[cmdk-item]]:rounded-xl [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:py-0'
+        ]
+      }
     },
-    density: {
-      default: '',
-      // Why: matches DropdownMenuItem type so a searchable picker reads like its sibling menus.
-      menu: '[&_[cmdk-item]]:py-[4px] [&_[cmdk-item]]:text-[12px]',
-      // Why: the agent picker's flat pane: a 36px search row over full-width 36px model rows.
-      model: [
-        '[&_[data-cmdk-input-wrapper]]:h-9 [&_[data-cmdk-input-wrapper]]:bg-transparent [&_[data-cmdk-input-wrapper]]:px-2.5 [&_[data-cmdk-input-wrapper]]:py-0 [&_[data-cmdk-input-wrapper]_svg]:size-3.5',
-        '[&_[cmdk-input]]:h-9 [&_[cmdk-input]]:py-0 [&_[cmdk-input]]:text-[13px] [&_[cmdk-group]]:p-0',
-        '[&_[cmdk-item]]:h-9 [&_[cmdk-item]]:rounded-none [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:py-0 [&_[cmdk-item]]:text-[13px]'
-      ],
-      // Why: a flat launcher card (split-pane landing): field on a divider over a fixed-height list of 36px rows.
-      card: [
-        'rounded-[12px] border border-border',
-        // Field height, list padding, list height (5 rows + padding) and field inset (list padding + row px, so icons align) move as one set.
-        '[&_[data-cmdk-input-wrapper]]:h-10 [&_[cmdk-list]]:p-2 [&_[cmdk-list]]:h-[196px] [&_[data-cmdk-input-wrapper]]:px-[18px]',
-        '[&_[data-cmdk-input-wrapper]]:gap-2.5 [&_[data-cmdk-input-wrapper]]:bg-transparent [&_[data-cmdk-input-wrapper]]:py-0 [&_[data-cmdk-input-wrapper]_svg]:mr-0 [&_[data-cmdk-input-wrapper]_svg]:opacity-80',
-        '[&_[cmdk-input]]:h-full [&_[cmdk-input]]:py-0 [&_[cmdk-input]]:leading-none [&_[cmdk-input]]:text-ellipsis [&_[cmdk-group]]:p-0',
-        '[&_[cmdk-item]]:h-9 [&_[cmdk-item]]:gap-2.5 [&_[cmdk-item]]:rounded-[7px] [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:py-0'
-      ]
-    }
-  },
-  compoundVariants: [
-    {
-      density: 'menu',
-      className:
-        '[&_[cmdk-empty]]:text-[12px] [&_[cmdk-input-wrapper]_svg]:size-3.5 [&_[cmdk-input]]:h-8 [&_[cmdk-input]]:text-[12px] [&_[cmdk-item]]:rounded-md [&_[cmdk-item]]:leading-[17px] [&_[cmdk-item]]:font-[450]'
-    }
-  ],
-  defaultVariants: { surface: 'default', density: 'default' }
-})
+    compoundVariants: [
+      {
+        density: 'menu',
+        className:
+          '[&_[cmdk-empty]]:text-[12px] [&_[cmdk-input-wrapper]_svg]:size-3.5 [&_[cmdk-input]]:h-8 [&_[cmdk-input]]:text-[12px] [&_[cmdk-item]]:rounded-md [&_[cmdk-item]]:leading-[17px] [&_[cmdk-item]]:font-[450]'
+      }
+    ],
+    defaultVariants: { surface: 'default', density: 'default' }
+  }
+)
 
 function Command({
   className,
@@ -115,9 +120,8 @@ function CommandDialog({
             ref={focusScopeRef}
             // Match DialogContent’s surface/border/shadow recipe so the palette remains distinct in dark mode.
             className={cn(
-              'fixed top-[20%] left-[50%] z-50 w-[660px] max-w-[90vw] translate-x-[-50%] rounded-lg border border-floating-border bg-dialog-surface text-foreground shadow-[0_20px_60px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.08)] outline-none dark:shadow-[0_24px_72px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
-              surface === 'palette' &&
-                'rounded-xl border-floating-border/70 shadow-[0_26px_84px_rgba(0,0,0,0.32)]',
+              'mmp-bento-card fixed top-[18%] left-[50%] z-50 w-[660px] max-w-[90vw] translate-x-[-50%] overflow-hidden rounded-2xl border border-floating-border bg-dialog-surface text-foreground shadow-floating backdrop-blur-2xl outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+              surface === 'palette' && 'rounded-2xl border-floating-border',
               contentClassName
             )}
             onEscapeKeyDown={(event) => handleImeOverlayEscape(event)}
@@ -134,16 +138,14 @@ function CommandDialog({
                   'Search for a command to run...'
                 )}
             </DialogPrimitive.Description>
-            <Command
+            <CommandPrimitive
+              data-slot="command"
               shouldFilter={shouldFilter}
-              className={cn(
-                '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3',
-                commandClassName
-              )}
+              className={cn(commandVariants({ density: 'dialog' }), commandClassName)}
               {...commandRootProps}
             >
               {children}
-            </Command>
+            </CommandPrimitive>
           </DialogPrimitive.Content>
         </OverlayFocusScope>
       </DialogPrimitive.Portal>
@@ -151,11 +153,11 @@ function CommandDialog({
   )
 }
 
-const commandInputVariants = cva('flex items-center bg-muted/30 px-3 py-1', {
+const commandInputVariants = cva('flex items-center bg-secondary/40 px-3.5 py-1', {
   variants: {
     variant: {
-      default: 'border-b border-border',
-      framed: 'rounded-md border border-input',
+      default: 'border-b border-border/80',
+      framed: 'rounded-full border border-border bg-secondary/75',
       menu: 'h-8 border-b border-menu-separator bg-transparent px-2.5 py-0'
     }
   },

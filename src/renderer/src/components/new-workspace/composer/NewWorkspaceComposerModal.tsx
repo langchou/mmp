@@ -312,9 +312,9 @@ function QuickTabBody({
 
   return (
     <>
-      <DialogHeader className="gap-1">
+      <DialogHeader>
         <div className="flex items-center justify-between gap-2 pr-6">
-          <DialogTitle className="text-base font-semibold">
+          <DialogTitle>
             {isFolderWorkspaceTarget
               ? t(
                   'auto.components.sidebar.FolderWorkspaceComposerDialog.title',

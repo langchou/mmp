@@ -12,7 +12,6 @@ import {
 import type { LucideIcon } from 'lucide-react'
 import type { ArtifactListItem } from '../../../../shared/artifacts/artifacts'
 import { formatBytesOneDecimal } from '../../../../shared/text/format-bytes'
-import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   ContextMenu,
@@ -262,21 +261,19 @@ export function ArtifactListRow({
           </span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
+              <button
                 type="button"
-                variant="ghost-muted"
-                size="icon-toolbar"
-                className="scroll-mt-12 justify-self-end"
+                className="inline-flex size-7 scroll-mt-12 cursor-pointer items-center justify-center justify-self-end rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 aria-label={t('auto.components.artifacts.actions', 'Artifact actions')}
                 aria-busy={deleting || undefined}
                 onClick={(event) => event.stopPropagation()}
               >
                 {deleting ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 ) : (
-                  <MoreHorizontal className="size-4" />
+                  <MoreHorizontal className="size-3.5" />
                 )}
-              </Button>
+              </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               {rowActions.map(({ key, label, icon: Icon, onSelect, destructive, disabled }) => (

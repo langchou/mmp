@@ -77,7 +77,7 @@ const StatusIndicator = React.memo(function StatusIndicator({
         data-status-glyph-ink={glyphInk}
         {...rest}
       >
-        <span className="block size-1.5 rounded-full bg-red-500" />
+        <span className="block size-2 rounded-full border-[1.5px] border-destructive bg-destructive/20" />
       </span>
     )
   } else if (status === 'interrupted') {
@@ -88,7 +88,7 @@ const StatusIndicator = React.memo(function StatusIndicator({
         data-status-glyph-ink={glyphInk}
         {...rest}
       >
-        <span className="block size-1.5 rounded-full bg-muted-foreground" />
+        <span className="block size-2 rounded-full border-[1.5px] border-muted-foreground/60" />
       </span>
     )
   } else if (status === 'unconfirmed') {
@@ -121,11 +121,11 @@ const StatusIndicator = React.memo(function StatusIndicator({
       >
         <span
           className={cn(
-            'block size-2 rounded-full',
+            'block rounded-full',
             status === 'done' || status === 'active'
-              ? // Quiet active terminals share the completed-session dot.
-                'bg-emerald-500'
-              : 'bg-neutral-500/40'
+              ? // Quiet active terminals share the completed-session emerald vitality ring.
+                'size-2.5 border-[1.75px] border-status-success bg-status-success/15'
+              : 'size-2 border-[1.5px] border-muted-foreground/45'
           )}
         />
       </span>

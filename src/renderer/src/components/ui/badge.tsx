@@ -5,17 +5,18 @@ import * as Slot from 'radix-ui/slot'
 import { cn } from '@/lib/class-names'
 
 const badgeVariants = cva(
-  'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3',
+  'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,background-color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3',
   {
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground [a&]:hover:bg-primary/90',
-        secondary: 'bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90',
-        dot: 'bg-background text-foreground border-border shadow-xs dark:bg-secondary dark:border-white/20',
+        secondary:
+          'border-border/60 bg-secondary text-secondary-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
+        dot: 'border-border bg-background text-foreground shadow-xs dark:border-border dark:bg-secondary',
         destructive:
           'bg-destructive text-white focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40 [a&]:hover:bg-destructive/90',
         outline:
-          'border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
+          'border-border bg-card/60 text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         ghost: '[a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 [a&]:hover:underline',
         /** Workspace execution-host context, quieter and squarer than status chips. */
@@ -35,6 +36,8 @@ const badgeVariants = cva(
         /** An account card's sign-in to fix, such as Needs re-auth. */
         accountAttentionTag:
           'h-4 rounded bg-destructive px-1.5 text-3xs leading-none text-white dark:bg-destructive/60',
+        /** Luminous emerald vitality chip for healthy/online/quota states. */
+        success: 'border-status-success-border bg-status-success-background text-status-success',
         /** A caution next to a name, such as a community plugin asking for trust. */
         warning:
           'border-status-warning-border bg-status-warning-background text-status-warning-text',

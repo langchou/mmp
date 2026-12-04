@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { cn } from '@/lib/class-names'
 import { Toggle } from '../ui/toggle'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
 import { useIntlLocale } from '@/i18n/use-translate'
@@ -9,7 +10,6 @@ type UsageDailyTokenSeries<T> = {
   label: string
   className: string
   value: (entry: T) => number
-  // Defaults to `value`; lets a segment drawn as a part still report its provider total.
   tooltipValue?: (entry: T) => number
 }
 
@@ -18,11 +18,8 @@ type UsageDailyTokenChartProps<T extends { day: string }> = {
   description: string
   tokensLabel: string
   daily: T[]
-  // Listed in legend order.
   series: UsageDailyTokenSeries<T>[]
-  // Where the first series sits in each bar; keeps each provider's established stack order.
   firstSeriesAt: 'bottom' | 'top'
-  // Provider-reported day total, shown while every series is visible.
   total: (entry: T) => number
 }
 
@@ -43,7 +40,7 @@ export function UsageDailyTokenChart<T extends { day: string }>({
   const getDayTotal = (entry: T): number =>
     hiddenKeys.size === 0 ? total(entry) : getStackHeight(entry)
 
-  const shownDays = daily.slice(-10)
+  const shownDays = daily.slice(-14)
   const maxDailyTotal = Math.max(1, ...shownDays.map(getStackHeight))
 
   const toggleSeries = (key: string): void => {
@@ -57,21 +54,25 @@ export function UsageDailyTokenChart<T extends { day: string }>({
   }
 
   return (
-    <section className="rounded-lg border border-border/60 bg-card/40 p-4">
-      <div className="mb-3">
+    <section className="mmp-bento-card rounded-2xl border border-border bg-card p-5">
+      <div className="mb-4">
         <h4 className="text-sm font-semibold text-foreground">{title}</h4>
         <p className="text-xs text-muted-foreground">{description}</p>
       </div>
-      <div className="grid h-56 grid-cols-10 items-end gap-3">
+
+      <div className="flex h-52 items-end gap-2 sm:gap-3">
         {shownDays.map((entry) => (
-          <div key={entry.day} className="flex h-full min-w-0 flex-col justify-end gap-2">
-            <span className="text-center text-[11px] text-muted-foreground">
+          <div key={entry.day} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2">
+            <span className="truncate text-center text-2xs tabular-nums text-muted-foreground">
               {formatTokens(getDayTotal(entry), intlLocale)}
             </span>
             <div className="flex min-h-0 flex-1 items-end justify-center">
-              <div className="flex h-full w-full max-w-12 overflow-hidden rounded-t-sm bg-muted/60">
+              <div className="flex h-full w-full max-w-10 overflow-hidden rounded-t-[4px] bg-muted/50">
                 <div
-                  className={`flex h-full w-full ${firstSeriesAt === 'bottom' ? 'flex-col-reverse' : 'flex-col justify-end'}`}
+                  className={cn(
+                    'flex h-full w-full',
+                    firstSeriesAt === 'bottom' ? 'flex-col-reverse' : 'flex-col justify-end'
+                  )}
                 >
                   {visibleSeries.map((item) => {
                     const value = item.value(entry)
@@ -86,7 +87,7 @@ export function UsageDailyTokenChart<T extends { day: string }>({
                             />
                           </TooltipTrigger>
                           <TooltipContent side="top" sideOffset={8}>
-                            <div className="text-xs">
+                            <div className="text-xs tabular-nums">
                               <div>{entry.day}</div>
                               <div>
                                 {item.label}: {tooltipValue.toLocaleString(intlLocale)}{' '}
@@ -101,13 +102,14 @@ export function UsageDailyTokenChart<T extends { day: string }>({
                 </div>
               </div>
             </div>
-            <span className="text-center text-[11px] text-muted-foreground">
+            <span className="truncate text-center text-2xs tabular-nums text-muted-foreground">
               {entry.day.slice(5)}
             </span>
           </div>
         ))}
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
+
+      <div className="mt-4 flex flex-wrap gap-2">
         {series.map((item) => {
           const isHidden = hiddenKeys.has(item.key)
           return (
@@ -116,12 +118,11 @@ export function UsageDailyTokenChart<T extends { day: string }>({
               variant="chip"
               size="xs"
               pressed={!isHidden}
-              // Keep at least one type shown so the chart never collapses to empty 0 bars.
               disabled={!isHidden && visibleSeries.length === 1}
               onPressedChange={() => toggleSeries(item.key)}
             >
               <span
-                className={`size-2 rounded-full ${item.className} ${isHidden ? 'opacity-30' : ''}`}
+                className={cn('size-2 rounded-full', item.className, isHidden && 'opacity-30')}
               />
               {item.label}
             </Toggle>

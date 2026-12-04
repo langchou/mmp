@@ -82,7 +82,7 @@ export function StatusBarSurface({
     <div
       data-orca-status-bar=""
       // Why: one line at any width. overflow-clip (not hidden) so focus can't scroll the bar; the clip margin spares focus rings and badge dots.
-      className="flex items-center h-6 min-h-[24px] px-3 gap-4 overflow-clip [overflow-clip-margin:3px] whitespace-nowrap border-t border-border bg-[var(--bg-titlebar,var(--card))] text-xs select-none shrink-0 relative"
+      className="relative flex h-9 min-h-9 shrink-0 items-center gap-2.5 overflow-clip bg-background px-3 py-1 text-xs whitespace-nowrap select-none [overflow-clip-margin:4px]"
       onContextMenuCapture={(event) => {
         if (!shouldOpenStatusBarContextMenu(event.target)) {
           return
@@ -103,7 +103,7 @@ export function StatusBarSurface({
         ref={attachSidewaysWheel}
         className="-mx-1 flex min-w-0 items-center self-stretch overflow-x-auto scrollbar-none"
       >
-        <div className="flex w-max items-center gap-3 px-1">
+        <div className="flex w-max items-center gap-1.5 px-1">
           {!isPairedWebClientWindow() ? (
             <>
               <PluginStatusBarItems />
@@ -123,7 +123,7 @@ export function StatusBarSurface({
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    className="relative inline-flex size-5 cursor-pointer items-center justify-center rounded border border-border bg-secondary text-secondary-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground"
+                    className="relative inline-flex size-6.5 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-foreground"
                     aria-label={
                       showFloatingWorkspaceAttentionDot
                         ? t(
@@ -139,11 +139,10 @@ export function StatusBarSurface({
                   >
                     <PanelsTopLeft className="size-3.5" />
                     {showFloatingWorkspaceAttentionDot ? (
-                      // Why: amber = Orca's "needs attention" convention; ring matches the fill so the dot reads on the icon.
                       <span
                         aria-hidden
                         data-floating-terminal-attention
-                        className="pointer-events-none absolute right-0.5 top-0.5 size-1.5 rounded-full bg-amber-500 ring-1 ring-secondary"
+                        className="pointer-events-none absolute top-0.5 right-0.5 size-1.5 rounded-full bg-status-warning ring-1 ring-card"
                       />
                     ) : null}
                   </button>

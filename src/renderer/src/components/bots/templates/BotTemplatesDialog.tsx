@@ -17,11 +17,15 @@ import {
   Wrench,
   X
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import * as ToggleGroupPrimitive from 'radix-ui/toggle-group'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import {
+  RAIL_CAPSULE_PILL_ACTIVE_CLASS,
+  RAIL_CAPSULE_PILL_BASE_CLASS,
+  RAIL_CAPSULE_PILL_IDLE_CLASS
+} from '@/components/rail-page/RailPageFilterPill'
 import { cn } from '@/lib/class-names'
 import { bindHorizontalWheelScroll } from '@/lib/horizontal-wheel-scroll'
 import { useTranslate } from '@/i18n/use-translate'
@@ -176,36 +180,40 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
         }}
         onKeyDown={onKeyDown}
       >
-        <div className="flex items-center gap-2 border-b border-border py-3.5 pr-4 pl-6">
+        <div className="flex items-center gap-2 border-b border-border/70 py-3.5 pr-4 pl-6">
           <DialogTitle className="min-w-0 flex-1">
             {t('bots.templates.title', 'Bot templates')}
           </DialogTitle>
-          <Button
-            variant="ghost"
-            size="sm"
+          <button
+            type="button"
             onClick={() => {
               onClose()
               openBotShareLink(null)
             }}
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
-            <Link2 className="size-4" />
+            <Link2 className="size-3.5" />
             {t('bots.templates.fromLink', 'From a link')}
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => openNewBot({ template: null })}>
-            <Plus className="size-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => openNewBot({ template: null })}
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+          >
+            <Plus className="size-3.5" />
             {t('bots.templates.blank', 'Blank bot')}
-          </Button>
+          </button>
           <div className="mx-1 h-5 w-px bg-border/50" aria-hidden />
           <Tooltip>
             <TooltipTrigger asChild>
               <DialogClose asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
+                <button
+                  type="button"
                   aria-label={t('bots.templates.close', 'Close')}
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
-                  <X className="size-4" />
-                </Button>
+                  <X className="size-3.5" />
+                </button>
               </DialogClose>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
@@ -214,12 +222,11 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
           </Tooltip>
         </div>
         <div className="flex min-h-0">
-          {/* Narrow toggles sit on wrappers without a display class, so the two never compete. */}
           <div className={cn('min-w-0 flex-1', inPlace && '@max-[56rem]:hidden')}>
             <div className="flex h-full flex-col">
               <div className="shrink-0 px-6 pt-4 pb-2">
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <div className="relative [&_input]:rounded-full [&_input]:border-border [&_input]:bg-secondary/60 [&_input]:shadow-none">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     ref={searchRef}
                     value={query}
@@ -231,17 +238,14 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
                 </div>
                 <div
                   ref={bindHorizontalWheelScroll}
-                  className="-mx-1 mt-1 overflow-x-auto p-1 hover-scrollbar-x"
+                  className="hover-scrollbar-x -mx-1 mt-2 overflow-x-auto p-1"
                 >
-                  <ToggleGroup
+                  <ToggleGroupPrimitive.Root
                     type="single"
                     orientation="horizontal"
-                    variant="chip"
-                    size="xs"
-                    spacing={1.5}
                     value={category ?? 'all'}
                     aria-label={t('bots.templates.filterCategory', 'Filter by category')}
-                    className="w-max"
+                    className="flex w-max items-center gap-1.5"
                     onValueChange={(value) => {
                       setCategory(
                         BOT_TEMPLATE_CATEGORIES.find((option) => option === value) ?? null
@@ -249,20 +253,36 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
                       listRef.current?.scrollTo({ top: 0 })
                     }}
                   >
-                    <ToggleGroupItem value="all">
-                      <LayoutGrid className="size-3" aria-hidden />
+                    <ToggleGroupPrimitive.Item
+                      value="all"
+                      className={cn(
+                        RAIL_CAPSULE_PILL_BASE_CLASS,
+                        category === null
+                          ? RAIL_CAPSULE_PILL_ACTIVE_CLASS
+                          : RAIL_CAPSULE_PILL_IDLE_CLASS
+                      )}
+                    >
+                      <LayoutGrid className="size-3.5" aria-hidden />
                       {t('bots.templates.allCategories', 'All')}
-                    </ToggleGroupItem>
+                    </ToggleGroupPrimitive.Item>
                     {BOT_TEMPLATE_CATEGORIES.map((option) => {
                       const Icon = CATEGORY_ICONS[option]
+                      const active = category === option
                       return (
-                        <ToggleGroupItem key={option} value={option}>
-                          <Icon className="size-3" aria-hidden />
+                        <ToggleGroupPrimitive.Item
+                          key={option}
+                          value={option}
+                          className={cn(
+                            RAIL_CAPSULE_PILL_BASE_CLASS,
+                            active ? RAIL_CAPSULE_PILL_ACTIVE_CLASS : RAIL_CAPSULE_PILL_IDLE_CLASS
+                          )}
+                        >
+                          <Icon className="size-3.5" aria-hidden />
                           {label(option)}
-                        </ToggleGroupItem>
+                        </ToggleGroupPrimitive.Item>
                       )
                     })}
-                  </ToggleGroup>
+                  </ToggleGroupPrimitive.Root>
                 </div>
               </div>
               <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
@@ -326,10 +346,14 @@ function BotTemplatesDialogContent({ onClose }: { onClose: () => void }): React.
             <div className="min-w-0 flex-1 @min-[56rem]:hidden">
               <div className="flex h-full flex-col">
                 <div className="shrink-0 px-4 pt-3">
-                  <Button variant="ghost" size="xs" onClick={() => setInPlace(false)}>
-                    <ChevronLeft />
+                  <button
+                    type="button"
+                    onClick={() => setInPlace(false)}
+                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-border bg-secondary/70 px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                  >
+                    <ChevronLeft className="size-3.5 text-muted-foreground" />
                     {t('bots.templates.allTemplates', 'All templates')}
-                  </Button>
+                  </button>
                 </div>
                 <BotTemplateDetail
                   key={selected.id}

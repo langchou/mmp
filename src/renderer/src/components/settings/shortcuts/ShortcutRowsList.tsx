@@ -49,7 +49,7 @@ export function ShortcutRowsList({
     return (
       <div
         className={cn(
-          'rounded-md border border-dashed border-border/70 px-4 py-8 text-center text-sm text-muted-foreground',
+          'mmp-bento-card flex items-center justify-center rounded-2xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground',
           className
         )}
       >

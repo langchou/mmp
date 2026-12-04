@@ -1,13 +1,15 @@
 import React from 'react'
 import { Search, X } from 'lucide-react'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
-import { Button } from '@/components/ui/button'
 import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useRailPageRoot } from './RailPage'
 import { useRailPageSearchShortcut } from './rail-page-search-shortcut'
+
+const SEARCH_ICON_PILL_CLASS =
+  'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50'
 
 export function RailPageSearch({
   inputRef,
@@ -71,11 +73,9 @@ export function RailPageSearch({
   const showHint = shortcutEnabled && !webClient && !hasValue && combos.length > 0
   return (
     <div data-rail-page-search="" className={cn('flex flex-none items-center', className)}>
-      <Button
+      <button
         ref={triggerRef}
         type="button"
-        variant="outline"
-        size="icon-toolbar"
         data-rail-page-search-trigger=""
         disabled={disabled}
         data-rail-page-focus-target={focusTarget === 'page' ? '' : undefined}
@@ -85,9 +85,10 @@ export function RailPageSearch({
         aria-expanded={expanded}
         tabIndex={expanded ? -1 : undefined}
         onClick={() => setExpanded(true)}
+        className={SEARCH_ICON_PILL_CLASS}
       >
         <Search className="size-3.5" />
-      </Button>
+      </button>
       <div
         id={fieldId}
         data-rail-page-search-field=""
@@ -97,14 +98,14 @@ export function RailPageSearch({
             setExpanded(false)
           }
         }}
-        className="group/rail-search relative flex w-full min-w-0 items-center"
+        className="group/rail-search relative flex w-full min-w-0 items-center [&_input]:h-8 [&_input]:rounded-full [&_input]:border-border [&_input]:bg-secondary/60 [&_input]:text-xs [&_input]:shadow-none [&_input:focus-visible]:bg-secondary"
       >
         {children}
         {showHint ? (
           <span
             aria-hidden
             data-rail-page-search-hint=""
-            className="pointer-events-none absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center group-focus-within/rail-search:hidden"
+            className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center group-focus-within/rail-search:hidden"
           >
             {combos.slice(0, 1).map((combo) => (
               <ShortcutKeyCombo
@@ -116,19 +117,18 @@ export function RailPageSearch({
             ))}
           </span>
         ) : null}
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="icon-toolbar"
           data-rail-page-search-close=""
           aria-label={t('auto.components.railPage.closeSearch', 'Close search')}
           onClick={() => {
             triggerRef.current?.focus({ preventScroll: true })
             setExpanded(false)
           }}
+          className={SEARCH_ICON_PILL_CLASS}
         >
           <X className="size-3.5" />
-        </Button>
+        </button>
       </div>
     </div>
   )

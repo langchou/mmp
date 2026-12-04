@@ -12,7 +12,7 @@ type CreateRowScroller = ReturnType<typeof useCreateRowScroller>
 import type { TabBarCreateRowItem } from './tab-bar-create-row-item'
 import { isPressedPointer } from './use-create-row-hover-tooltip'
 
-export const CREATE_ROW_HIGHLIGHT_CLASS = 'bg-black/8 text-foreground dark:bg-white/14'
+export const CREATE_ROW_HIGHLIGHT_CLASS = 'bg-accent text-foreground'
 
 /** The create row's scrolling strip of icon buttons, each labelled by a tooltip. */
 export function TabBarCreateRowIcons({
@@ -72,7 +72,7 @@ export function TabBarCreateRowIcons({
                   aria-label={item.label}
                   data-create-row-item={item.id}
                   className={cn(
-                    'flex h-7 w-9 shrink-0 items-center justify-center rounded-[7px] text-muted-foreground outline-hidden',
+                    'flex h-7 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-hidden transition-colors',
                     highlighted && CREATE_ROW_HIGHLIGHT_CLASS
                   )}
                   // Why move, not enter: scrolling slides icons under a resting cursor without a real hover.

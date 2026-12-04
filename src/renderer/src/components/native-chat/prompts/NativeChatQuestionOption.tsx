@@ -37,10 +37,10 @@ export function NativeChatQuestionOption({
     // Focus is an outline outside the tile and picked is a ring inside it, so a focused row never reads as picked.
     <div
       className={cn(
-        'rounded-[10px] outline-offset-2 outline-foreground/45 transition-colors has-[>button:focus-visible]:outline-2 has-[>button:focus-visible]:outline-solid',
+        'rounded-xl border transition-colors has-[>button:focus-visible]:ring-2 has-[>button:focus-visible]:ring-ring',
         selected
-          ? 'bg-accent text-accent-foreground ring-[1.5px] ring-inset ring-foreground/45'
-          : 'bg-foreground/5 text-foreground has-[>button:hover]:bg-foreground/8'
+          ? 'border-border bg-accent text-accent-foreground shadow-xs'
+          : 'border-border/60 bg-secondary/50 text-foreground has-[>button:hover]:bg-secondary'
       )}
     >
       <button
@@ -65,11 +65,11 @@ export function NativeChatQuestionOption({
           }
         }}
         aria-pressed={selected}
-        className="flex w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-left focus-visible:outline-none disabled:pointer-events-none"
+        className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left focus-visible:outline-none disabled:pointer-events-none"
       >
         <span
           className={cn(
-            'flex size-5.5 shrink-0 items-center justify-center rounded-md text-xs font-semibold',
+            'flex size-5.5 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
             selected
               ? 'bg-primary text-primary-foreground'
               : 'bg-chat-composer-surface ring-1 ring-inset ring-question-option-border'
@@ -85,14 +85,14 @@ export function NativeChatQuestionOption({
               <span
                 aria-hidden
                 data-native-chat-question-recommended
-                className="ml-1.5 inline-block rounded-full bg-status-success/16 px-1.5 align-[1px] text-2xs leading-4 font-semibold whitespace-nowrap text-status-success"
+                className="ml-1.5 inline-block rounded-full bg-status-success/16 px-2 align-[1px] text-2xs leading-4 font-semibold whitespace-nowrap text-status-success"
               >
                 {t('components.native-chat.question.recommended', 'Recommended')}
               </span>
             ) : null}
           </span>
           {description ? (
-            <span className="mt-px block whitespace-pre-wrap break-words text-[length:calc(var(--text-sm)*13/14)] leading-snug text-muted-foreground">
+            <span className="mt-0.5 block whitespace-pre-wrap break-words text-xs leading-snug text-muted-foreground">
               {description}
             </span>
           ) : null}

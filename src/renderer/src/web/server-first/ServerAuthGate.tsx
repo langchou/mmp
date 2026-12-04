@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ChevronDown, ChevronRight, KeyRound, Loader2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { MmpBrandMark } from '@/components/icons/MmpBrandMark'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -20,21 +20,16 @@ type ServerAuthGateProps = {
 
 const MIN_ADMIN_PASSWORD_LENGTH = 6
 
-function MmpBrandMark(): React.JSX.Element {
-  return (
-    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground">
-      <svg viewBox="0 0 24 24" fill="none" className="size-5" aria-hidden="true" focusable="false">
-        <path
-          d="M5.5 17.5V7.5L12 13.5L18.5 7.5V17.5"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="12" cy="6.5" r="1.5" fill="currentColor" />
-      </svg>
-    </div>
-  )
+async function runSubmittingTask(
+  setSubmitting: (submitting: boolean) => void,
+  task: () => Promise<void>
+): Promise<void> {
+  setSubmitting(true)
+  try {
+    await task()
+  } finally {
+    setSubmitting(false)
+  }
 }
 
 function formatServerAuthError(error: unknown, initialized: boolean): string {
@@ -106,42 +101,51 @@ export function ServerAuthGate({
       }
     }
 
-    setSubmitting(true)
-    try {
-      const session = isSetup
-        ? await setupServerAdmin(trimmedUsername, password)
-        : await loginServer(trimmedUsername, password)
-      onAuthenticated(session)
-    } catch (err) {
-      setError(formatServerAuthError(err, !isSetup))
-      if (err instanceof ServerAuthClientError && err.status === 409 && onStatusReload) {
-        void onStatusReload()
+    await runSubmittingTask(setSubmitting, async () => {
+      try {
+        const session = isSetup
+          ? await setupServerAdmin(trimmedUsername, password)
+          : await loginServer(trimmedUsername, password)
+        onAuthenticated(session)
+      } catch (err) {
+        setError(formatServerAuthError(err, !isSetup))
+        if (err instanceof ServerAuthClientError && err.status === 409 && onStatusReload) {
+          void onStatusReload()
+        }
       }
-    } finally {
-      setSubmitting(false)
-    }
+    })
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-8 text-foreground">
-      <div className="w-full max-w-[400px] rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xs">
-        <div className="flex items-start gap-3.5">
-          <MmpBrandMark />
-          <div className="min-w-0">
-            <p className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
-              MMP Workbench
-            </p>
-            <h1 className="mt-0.5 text-base font-semibold leading-6 text-foreground">
-              {isSetup ? '初始化管理员账号' : '登录工作台'}
-            </h1>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              <span>{serverName}</span>
-              {currentHost ? <span className="font-mono"> · {currentHost}</span> : null}
-            </p>
+    <div className="mmp-glass-shell relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground">
+      <div className="mmp-bento-card w-full max-w-[420px] rounded-2xl border border-border bg-card p-7 text-card-foreground">
+        <div className="flex items-center justify-between gap-3">
+          <div className="mmp-silver-emblem flex size-12 shrink-0 items-center justify-center rounded-xl border border-border">
+            <MmpBrandMark className="size-6" />
           </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3 py-1 text-2xs font-medium text-muted-foreground">
+            <span
+              aria-hidden="true"
+              className="size-2.5 rounded-full border-2 border-status-success bg-status-success-background"
+            />
+            <span>Server-First</span>
+          </span>
         </div>
 
-        <form onSubmit={(event) => void handleSubmit(event)} className="mt-5 space-y-4" noValidate>
+        <div className="mt-5">
+          <p className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
+            MMP Workbench
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+            {isSetup ? '初始化管理员账号' : '登录工作台'}
+          </h1>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            <span>{serverName}</span>
+            {currentHost ? <span className="font-mono"> · {currentHost}</span> : null}
+          </p>
+        </div>
+
+        <form onSubmit={(event) => void handleSubmit(event)} className="mt-6 space-y-4" noValidate>
           <div className="space-y-1.5">
             <Label htmlFor="mmp-server-auth-username">用户名</Label>
             <Input
@@ -212,61 +216,70 @@ export function ServerAuthGate({
           {error ? (
             <div
               role="alert"
-              className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm leading-5 text-destructive"
+              className="rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs leading-5 text-destructive"
             >
               {error}
             </div>
           ) : null}
 
-          <Button type="submit" disabled={submitting} className="w-full">
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+          >
             {submitting ? (
               <>
                 <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
-                {isSetup ? '正在初始化…' : '正在登录…'}
+                <span>{isSetup ? '正在初始化…' : '正在登录…'}</span>
               </>
             ) : isSetup ? (
               '创建管理员并进入工作台'
             ) : (
               '登录工作台'
             )}
-          </Button>
+          </button>
         </form>
 
-        <div className="mt-5 border-t border-border pt-3">
-          <Button
+        <div className="mt-6 border-t border-border/70 pt-4">
+          <button
             type="button"
-            variant="ghost-muted"
-            size="sm"
             aria-expanded={manualOpen}
             onClick={() => setManualOpen((open) => !open)}
-            className="w-full justify-start"
+            className="flex w-full cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             {manualOpen ? (
               <ChevronDown className="size-3.5" aria-hidden />
             ) : (
               <ChevronRight className="size-3.5" aria-hidden />
             )}
-            使用手动配对码连接
-          </Button>
+            <span>使用手动配对码连接</span>
+          </button>
 
           {manualOpen ? (
-            <div className="mt-2 space-y-2.5 rounded-md border border-border bg-muted px-3 py-2.5">
+            <div className="mt-2.5 space-y-2.5 rounded-xl border border-border bg-secondary/40 p-3.5">
               <p className="text-xs leading-5 text-muted-foreground">
                 如需连接其他远程运行时，可切换至手动配对码模式并粘贴配对链接。
               </p>
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
                 onClick={onUseManualPairing}
-                className="w-full"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-secondary px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent"
               >
                 <KeyRound className="size-3.5" aria-hidden />
-                切换至手动配对
-              </Button>
+                <span>切换至手动配对</span>
+              </button>
             </div>
           ) : null}
         </div>
+      </div>
+
+      <div className="mmp-status-capsule mt-6 inline-flex items-center gap-2.5 rounded-full border border-border bg-card/90 px-4 py-1.5 text-xs">
+        <span
+          aria-hidden="true"
+          className="size-3 shrink-0 rounded-full border-2 border-status-success bg-status-success-background"
+        />
+        <span className="text-muted-foreground">{serverName}</span>
+        <span className="font-semibold text-foreground">{isSetup ? '待初始化' : '控制面在线'}</span>
       </div>
     </div>
   )

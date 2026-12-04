@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Button } from '../../ui/button'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { applyUIZoom } from '@/app-shell/chrome/ui-zoom'
 import {
@@ -31,35 +30,38 @@ export function UIZoomControl(): React.JSX.Element {
 
   return (
     <div className="flex items-center gap-2">
-      <Button
-        variant="outline"
-        size="icon-sm"
-        onClick={() => applyZoom(zoomLevel - ZOOM_STEP)}
-        disabled={zoomLevel <= ZOOM_MIN}
-        aria-label={t('settings.appearance.uiZoom.zoomOut', 'Zoom out')}
-      >
-        <Minus className="size-3" />
-      </Button>
-      <span className="w-14 text-center text-sm tabular-nums text-foreground">{percent}%</span>
-      <Button
-        variant="outline"
-        size="icon-sm"
-        onClick={() => applyZoom(zoomLevel + ZOOM_STEP)}
-        disabled={zoomLevel >= ZOOM_MAX}
-        aria-label={t('settings.appearance.uiZoom.zoomIn', 'Zoom in')}
-      >
-        <Plus className="size-3" />
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
+      <div className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/65 p-1">
+        <button
+          type="button"
+          onClick={() => applyZoom(zoomLevel - ZOOM_STEP)}
+          disabled={zoomLevel <= ZOOM_MIN}
+          aria-label={t('settings.appearance.uiZoom.zoomOut', 'Zoom out')}
+          className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+        >
+          <Minus className="size-3.5" />
+        </button>
+        <span className="w-13 text-center text-xs font-medium tabular-nums text-foreground">
+          {percent}%
+        </span>
+        <button
+          type="button"
+          onClick={() => applyZoom(zoomLevel + ZOOM_STEP)}
+          disabled={zoomLevel >= ZOOM_MAX}
+          aria-label={t('settings.appearance.uiZoom.zoomIn', 'Zoom in')}
+          className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+        >
+          <Plus className="size-3.5" />
+        </button>
+      </div>
+      <button
+        type="button"
         onClick={() => applyZoom(0)}
         disabled={zoomLevel === 0}
-        className="ml-1 gap-1.5"
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/75 px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
       >
-        <RotateCcw className="size-3" />
-        {t('auto.components.settings.UIZoomControl.c2c64b24d0', 'Reset')}
-      </Button>
+        <RotateCcw className="size-3 text-muted-foreground" />
+        <span>{t('auto.components.settings.UIZoomControl.c2c64b24d0', 'Reset')}</span>
+      </button>
     </div>
   )
 }

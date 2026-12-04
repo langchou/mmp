@@ -1,6 +1,5 @@
 import { BookOpen, Download, RefreshCw } from 'lucide-react'
 import { RailPageNotice } from '@/components/rail-page/RailPage'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { SKILLS_PAGE_COLUMN } from './skills-page-column'
@@ -18,18 +17,20 @@ export function SkillsListSkeleton(): React.JSX.Element {
       >
         {t('auto.components.skills.SkillsPage.cd7893fbc1', 'Scanning skills')}
       </p>
-      {SKELETON_ROWS.map((row) => (
-        <div
-          key={row}
-          className="flex items-start gap-3 border-b border-border/50 px-(--rail-page-gutter) py-2.5"
-        >
-          <div className="mt-0.5 size-4 shrink-0 animate-pulse rounded bg-muted/70" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="h-3.5 w-48 animate-pulse rounded bg-muted/70" />
-            <div className="h-3 w-full max-w-lg animate-pulse rounded bg-muted/50" />
+      <div className="mmp-bento-card mx-(--rail-page-gutter) overflow-hidden rounded-2xl border border-border bg-card">
+        {SKELETON_ROWS.map((row) => (
+          <div
+            key={row}
+            className="flex items-start gap-3 border-b border-border/50 px-4 py-3 last:border-b-0"
+          >
+            <div className="mt-0.5 size-4 shrink-0 animate-pulse rounded bg-muted/70" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-3.5 w-48 animate-pulse rounded bg-muted/70" />
+              <div className="h-3 w-full max-w-lg animate-pulse rounded bg-muted/50" />
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   )
 }
@@ -41,8 +42,8 @@ export function SkillsNoMatchesState({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex flex-col items-center gap-2 px-2 py-12 text-center">
-      <p className="text-sm font-semibold">
+    <div className="mmp-bento-card mx-(--rail-page-gutter) my-6 flex flex-col items-center gap-2.5 rounded-2xl border border-border bg-card px-6 py-12 text-center">
+      <p className="text-sm font-semibold text-foreground">
         {t('auto.components.skills.SkillsPage.6a62a0168c', 'No matches')}
       </p>
       <p className="max-w-sm text-xs leading-5 text-muted-foreground">
@@ -51,9 +52,13 @@ export function SkillsNoMatchesState({
           'No skill matches the current search and filters.'
         )}
       </p>
-      <Button variant="outline" size="sm" className="mt-1" onClick={onClearFilters}>
+      <button
+        type="button"
+        onClick={onClearFilters}
+        className="mt-1 inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-secondary/70 px-4 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+      >
         {t('auto.components.skills.SkillsPage.clearFilters', 'Clear filters')}
-      </Button>
+      </button>
     </div>
   )
 }
@@ -67,10 +72,12 @@ export function SkillsEmptyState({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex flex-col items-center gap-3 px-2 py-12 text-center">
-      <BookOpen className="size-7 text-muted-foreground" />
+    <div className="mmp-bento-card mx-(--rail-page-gutter) my-6 flex flex-col items-center gap-3.5 rounded-2xl border border-border bg-card px-6 py-12 text-center">
+      <div className="mmp-silver-emblem flex size-12 items-center justify-center rounded-xl">
+        <BookOpen className="size-5" />
+      </div>
       <div className="space-y-1">
-        <h2 className="text-sm font-semibold">
+        <h2 className="text-sm font-semibold text-foreground">
           {t('auto.components.skills.SkillsPage.4acd6d68ec', 'No skills found')}
         </h2>
         <p className="max-w-sm text-xs leading-5 text-muted-foreground">
@@ -81,14 +88,22 @@ export function SkillsEmptyState({
         </p>
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={onInstallFromLink}>
-          <Download className="size-4" />
+        <button
+          type="button"
+          onClick={onInstallFromLink}
+          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+        >
+          <Download className="size-3.5" />
           {t('auto.components.skills.SkillsPage.aee7b99cc6', 'Install from link')}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={onRefresh}>
-          <RefreshCw className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={onRefresh}
+          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-4 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+        >
+          <RefreshCw className="size-3.5" />
           {t('auto.components.skills.SkillsPage.cb142070b4', 'Refresh')}
-        </Button>
+        </button>
       </div>
     </div>
   )
@@ -109,21 +124,24 @@ export function SkillsScanErrorBand({
       <div
         className={cn(SKILLS_PAGE_COLUMN, 'flex flex-wrap items-center justify-between gap-3 py-2')}
       >
-        {/* Announce the detail with the headline. */}
         <div className="min-w-0 flex-1" role="alert">
           <p className={cn('text-xs text-destructive', detail && 'font-medium')}>
             {t('auto.components.skills.SkillsPage.ea72d6185b', 'Could not scan skills')}
           </p>
           {detail ? (
-            // Preserve multi-line git and SSH errors.
-            <p className="whitespace-pre-line break-words text-xs leading-snug text-destructive">
+            <p className="break-words whitespace-pre-line text-xs leading-snug text-destructive">
               {detail}
             </p>
           ) : null}
         </div>
-        <Button type="button" variant="outline" size="xs" disabled={disabled} onClick={onRetry}>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onRetry}
+          className="inline-flex h-7 cursor-pointer items-center rounded-full border border-border bg-secondary/70 px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
+        >
           {t('auto.components.skills.SkillsPage.retry', 'Retry')}
-        </Button>
+        </button>
       </div>
     </div>
   )

@@ -235,14 +235,14 @@ export function NativeChatComposerField({
             data-native-chat-dock-pinned={launch ? undefined : ''}
             className={cn(
               // Use a constant container border so focus changes cannot flash it.
-              'group/composer border p-1.5 shadow-xs',
-              // Inside the queue card, no rounder than the card around it.
-              editSession ? 'rounded-lg' : 'rounded-xl',
+              'group/composer border p-2 shadow-xs',
+              // Inside the queue card, no rounder than the card around it; docked composer uses Bento geometry.
+              editSession ? 'rounded-xl' : 'mmp-bento-card rounded-2xl',
               // A joined card above makes the two one shape.
               joinedCard !== null && 'rounded-t-none',
               !launch && 'native-chat-composer-card',
               launch
-                ? 'border-foreground/10 bg-background dark:bg-foreground/[0.04]'
+                ? 'border-border bg-card'
                 : 'border-chat-composer-border bg-chat-composer-surface',
               // Contain caret-blink repaint to the composer; keep 4px slack around overhanging attachment buttons, while menus use portals.
               '[contain:paint]',

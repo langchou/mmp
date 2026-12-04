@@ -59,10 +59,10 @@ function PresetChip({
           : undefined
       }
       className={cn(
-        'rounded-md border px-2.5 py-1 text-xs font-medium transition',
+        'cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors',
         active
-          ? 'border-border/50 bg-foreground/90 text-background shadow-xs'
-          : 'border-border/60 bg-background text-foreground shadow-xs hover:bg-muted/60'
+          ? 'border-border bg-accent text-foreground shadow-xs'
+          : 'border-transparent bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground'
       )}
     >
       {label}
@@ -129,7 +129,29 @@ export function TaskPageGitHubListChrome({
       getGitHubRepoRoutingTarget(s, primaryGithubFilterRepoId, null, primaryGithubFilterHostId)
     )
   )
-  const views = <TaskPageGitHubViews model={model} />
+  const views =
+    model.githubMode === 'items' ? (
+      <div className="flex items-center gap-2">
+        <TaskPageGitHubViews model={model} />
+        <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
+        <div className="flex items-center gap-1">
+          {(['open', 'closed', 'all'] as const).map((state) => (
+            <PresetChip
+              key={state}
+              label={
+                state === 'all'
+                  ? t('auto.components.github.PRFilterDropdowns.anyState', 'Any')
+                  : filterStateLabel(state, t)
+              }
+              active={prStateChip === state}
+              onSelect={() => applyPRFilterChange({ state })}
+            />
+          ))}
+        </div>
+      </div>
+    ) : (
+      <TaskPageGitHubViews model={model} />
+    )
   const scope = <TaskPageRepositoryScope model={model} />
   if (model.githubMode !== 'items') {
     return <TaskPageListBands model={model} scope={scope} views={views} />
@@ -321,7 +343,6 @@ export function TaskPageGitHubListChrome({
                     : t('auto.components.TaskPage.b15ceb409d', 'Search GitHub issues...')
                 }
                 density="compact"
-                surface="background"
                 inset="leadingIcon"
                 adornment={taskSearchInput === defaultQuery ? 'shortcutAndClear' : 'trailing'}
               />

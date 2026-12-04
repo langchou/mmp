@@ -51,11 +51,15 @@ export default function PortsPanel({ isVisible }: { isVisible: boolean }): React
     case 'host-scoped':
     case 'unknown':
       return (
-        <div className="flex flex-col items-center justify-center h-full px-4 text-center text-muted-foreground">
-          <Server size={32} className="mb-3 opacity-50" />
-          <p className="text-sm">
-            {t('auto.components.right.sidebar.PortsPanel.153d3a8026', 'Workspace host unknown')}
-          </p>
+        <div className="flex h-full items-center justify-center p-4">
+          <div className="mmp-bento-card flex w-full max-w-68 flex-col items-center px-5 py-7 text-center text-muted-foreground">
+            <span className="mb-2.5 flex size-9 items-center justify-center rounded-full border border-border bg-secondary/70">
+              <Server size={16} />
+            </span>
+            <p className="text-xs">
+              {t('auto.components.right.sidebar.PortsPanel.153d3a8026', 'Workspace host unknown')}
+            </p>
+          </div>
         </div>
       )
   }

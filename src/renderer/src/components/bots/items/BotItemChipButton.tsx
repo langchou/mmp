@@ -28,7 +28,7 @@ export function BotItemChipButton({
       {...buttonProps}
       aria-describedby={described ? descriptionId : buttonProps['aria-describedby']}
       className={cn(
-        'flex h-6 min-w-0 max-w-60 items-center gap-1.5 rounded-md border border-border bg-background px-1.5 text-xs text-foreground outline-none hover:bg-accent focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-muted-foreground disabled:hover:bg-background',
+        'flex h-6 min-w-0 max-w-60 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-2.5 text-xs text-foreground transition-colors outline-none hover:bg-accent focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-muted-foreground disabled:hover:bg-secondary/60',
         className
       )}
     >

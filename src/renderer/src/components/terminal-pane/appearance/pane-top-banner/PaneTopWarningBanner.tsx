@@ -279,12 +279,12 @@ export function PaneTopBanner({
         >
           {primaryAction}
           {onDontShowAgain ? (
-            <Button type="button" variant="ghost" size="xs" onClick={onDontShowAgain}>
+            <Button type="button" variant="ghost" size="pill" onClick={onDontShowAgain}>
               {t('terminal.paneTopBanner.dontShowAgain', "Don't show again")}
             </Button>
           ) : null}
           {onDismiss ? (
-            <Button type="button" variant="ghost" size="xs" onClick={onDismiss}>
+            <Button type="button" variant="ghost" size="pill" onClick={onDismiss}>
               {t('terminal.paneTopBanner.dismiss', 'Dismiss')}
             </Button>
           ) : null}

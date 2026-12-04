@@ -1,7 +1,6 @@
 import { githubCommentImageUploadAddress } from '@/components/github/github-comment-image-upload-address'
 import React from 'react'
 import { ExternalLink, MessageSquarePlus } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { cn } from '@/lib/class-names'
@@ -64,12 +63,12 @@ export function ConversationCommentCard({
   return (
     <div
       className={cn(
-        'min-w-0 overflow-hidden rounded-lg border border-border/40 bg-card shadow-xs',
+        'mmp-bento-card min-w-0 overflow-hidden rounded-2xl border border-border bg-card',
         isReply && 'ml-6 max-w-[calc(100%-1.5rem)]',
         comment.isResolved && PR_COMMENT_RESOLVED_CONTAINER_CLASS
       )}
     >
-      <div className="flex min-w-0 items-center gap-2 border-b border-border/40 px-3 py-2">
+      <div className="flex min-w-0 items-center gap-2 border-b border-border/60 px-4 py-2.5">
         <GitHubUserAvatar
           login={comment.author}
           avatarUrl={comment.authorAvatarUrl}
@@ -105,15 +104,14 @@ export function ConversationCommentCard({
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                className="size-7"
+              <button
+                type="button"
                 onClick={() => onToggleReply(comment.id)}
                 aria-label={t('auto.components.PullRequestPage.d6c6679de7', 'Reply to comment')}
+                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <MessageSquarePlus className="size-3.5" />
-              </Button>
+              </button>
             </TooltipTrigger>
             <TooltipContent>
               {t('auto.components.PullRequestPage.d6c6679de7', 'Reply to comment')}
@@ -122,19 +120,17 @@ export function ConversationCommentCard({
           {comment.url && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  className="size-7"
                   onClick={(event) => openAppHttpLink(comment.url, { event })}
                   aria-label={t(
                     'auto.components.PullRequestPage.0ac19bb52e',
                     'Open comment on GitHub'
                   )}
+                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
                   <ExternalLink className="size-3.5" />
-                </Button>
+                </button>
               </TooltipTrigger>
               <TooltipContent>
                 {t('auto.components.PullRequestPage.0ac19bb52e', 'Open comment on GitHub')}

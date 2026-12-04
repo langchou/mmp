@@ -106,6 +106,7 @@ function ContextMenuSubContent({
             className={cn(
               'z-[70] min-w-[11rem] origin-(--radix-context-menu-content-transform-origin) overflow-hidden',
               MENU_SURFACE_CLASS,
+              'rounded-2xl border-floating-border bg-floating-surface p-1.5 shadow-floating backdrop-blur-2xl',
               contentAnimationVariants({ animation }),
               className
             )}
@@ -144,6 +145,7 @@ function ContextMenuContent({
             className={cn(
               'z-[70] max-h-(--radix-context-menu-content-available-height) min-w-[11rem] origin-(--radix-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto scrollbar-sleek',
               MENU_SURFACE_CLASS,
+              'rounded-2xl border-floating-border bg-floating-surface p-1.5 shadow-floating backdrop-blur-2xl',
               contentAnimationVariants({ animation }),
               className
             )}

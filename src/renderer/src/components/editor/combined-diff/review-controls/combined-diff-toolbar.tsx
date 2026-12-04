@@ -98,7 +98,7 @@ export function CombinedDiffToolbar({
   return (
     <div
       className={cn(
-        'shrink-0 items-center justify-between gap-3 border-b border-border bg-background/50 px-3 py-1.5',
+        'shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background px-4 py-2',
         hasSections ? 'flex' : 'hidden has-[[data-send-notes-slot]_button]:flex'
       )}
     >
@@ -108,8 +108,8 @@ export function CombinedDiffToolbar({
             <TooltipTrigger asChild>
               <Button
                 type="button"
-                variant="ghost"
-                size="icon-xs"
+                variant="secondary"
+                size="icon-xs-round"
                 aria-label={t(
                   'auto.components.editor.CombinedDiffViewer.b6c3b84476',
                   'Show file tree'
@@ -124,7 +124,10 @@ export function CombinedDiffToolbar({
             </TooltipContent>
           </Tooltip>
         )}
-        <span className="min-w-0 truncate text-xs text-muted-foreground" title={summary}>
+        <span
+          className="min-w-0 truncate text-xs font-medium text-muted-foreground"
+          title={summary}
+        >
           {summary}
         </span>
         <SendNotesSlot className="ml-1">
@@ -139,10 +142,11 @@ export function CombinedDiffToolbar({
           />
         </SendNotesSlot>
       </div>
-      <div className={hasSections ? 'flex shrink-0 items-center gap-2' : 'hidden'}>
+      <div className={hasSections ? 'flex shrink-0 items-center gap-1.5' : 'hidden'}>
         {file.combinedAlternate && (
           <button
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            type="button"
+            className="inline-flex h-6.5 items-center rounded-full border border-border/70 bg-secondary/60 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             onClick={onOpenAlternateDiff}
           >
             {file.combinedAlternate.source === 'combined-branch'
@@ -151,7 +155,8 @@ export function CombinedDiffToolbar({
           </button>
         )}
         <button
-          className="w-20 text-left text-xs text-muted-foreground hover:text-foreground transition-colors"
+          type="button"
+          className="inline-flex h-6.5 items-center rounded-full border border-border/70 bg-secondary/60 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           onClick={() => setAllSectionsCollapsed(!allSectionsCollapsed)}
         >
           {allSectionsCollapsed
@@ -159,7 +164,8 @@ export function CombinedDiffToolbar({
             : t('auto.components.editor.CombinedDiffViewer.ea08dae15b', 'Collapse All')}
         </button>
         <button
-          className="w-24 px-2 py-0.5 text-center text-xs rounded border border-border text-muted-foreground hover:text-foreground transition-colors"
+          type="button"
+          className="inline-flex h-6.5 min-w-22 items-center justify-center rounded-full border border-border/70 bg-secondary/60 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           onClick={toggleSideBySide}
         >
           {sideBySide
@@ -167,9 +173,13 @@ export function CombinedDiffToolbar({
             : t('auto.components.editor.CombinedDiffViewer.ec5053c7f5', 'Side by Side')}
         </button>
         <button
-          className={`inline-flex h-6 items-center gap-1 rounded border border-border px-2 text-xs transition-colors hover:text-foreground ${
-            diffWordWrap === true ? 'bg-accent text-foreground' : 'text-muted-foreground'
-          }`}
+          type="button"
+          className={cn(
+            'inline-flex h-6.5 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors hover:text-foreground',
+            diffWordWrap === true
+              ? 'border-border bg-accent text-foreground shadow-xs'
+              : 'border-border/70 bg-secondary/60 text-muted-foreground hover:bg-accent'
+          )}
           onClick={toggleDiffWordWrap}
           aria-pressed={diffWordWrap === true}
         >
@@ -179,9 +189,13 @@ export function CombinedDiffToolbar({
             : t('auto.components.editor.CombinedDiffViewer.dde325ddfe', 'Wrap Off')}
         </button>
         <button
-          className={`inline-flex h-6 items-center gap-1 rounded border border-border px-2 text-xs transition-colors hover:text-foreground ${
-            diffShowWhitespace === true ? 'bg-accent text-foreground' : 'text-muted-foreground'
-          }`}
+          type="button"
+          className={cn(
+            'inline-flex h-6.5 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors hover:text-foreground',
+            diffShowWhitespace === true
+              ? 'border-border bg-accent text-foreground shadow-xs'
+              : 'border-border/70 bg-secondary/60 text-muted-foreground hover:bg-accent'
+          )}
           onClick={toggleDiffShowWhitespace}
           aria-pressed={diffShowWhitespace === true}
         >

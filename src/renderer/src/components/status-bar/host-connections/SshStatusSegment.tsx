@@ -203,14 +203,23 @@ export function SshStatusSegment(): React.JSX.Element | null {
         <button
           ref={triggerRef}
           type="button"
-          className="inline-flex shrink-0 items-center gap-1.5 cursor-pointer rounded px-1 py-0.5 text-muted-foreground hover:bg-accent/70"
+          className="inline-flex h-6.5 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-2.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           aria-label={t(
             'auto.components.status.bar.SshStatusSegment.fdc57e9970',
             'Remote host connection status'
           )}
         >
-          <Server className="size-3" />
-          <span className="text-2xs tabular-nums">{connectedHostCount}</span>
+          {connectedHostCount > 0 ? (
+            <span
+              aria-hidden="true"
+              className="size-2 shrink-0 rounded-full border-[1.5px] border-status-success bg-status-success/15"
+            />
+          ) : (
+            <Server className="size-3" />
+          )}
+          <span className="text-2xs font-medium text-foreground tabular-nums">
+            {connectedHostCount}
+          </span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

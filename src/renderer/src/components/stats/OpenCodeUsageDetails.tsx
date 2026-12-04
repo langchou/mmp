@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import type {
   OpenCodeUsageBreakdownRow,
   OpenCodeUsageDailyPoint,
@@ -6,8 +8,13 @@ import type {
 } from '../../../../shared/agent-usage/analytics/opencode-usage-types'
 import { CodexUsageDailyChart } from './CodexUsageDailyChart'
 import { UsageBreakdownSection } from './UsageBreakdownSection'
+import { UsageCostEstimateBarStrip } from './UsageCostEstimateBarStrip'
+import { UsageHeroBentoSection } from './UsageHeroBentoSection'
 import { UsageRecentSessionsTable } from './UsageRecentSessionsTable'
-import { useTranslate } from '@/i18n/use-translate'
+import { UsageTokenActivityMatrix } from './UsageTokenActivityMatrix'
+import { formatCost, formatTokens } from './usage-formatters'
+import { getUsageDashboardCopy, summarizeRecentDayTokens } from './usage-dashboard-copy'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 
 type OpenCodeUsageDetailsProps = {
   daily: OpenCodeUsageDailyPoint[]
@@ -25,8 +32,66 @@ export function OpenCodeUsageDetails({
   summary
 }: OpenCodeUsageDetailsProps): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
+  const copy = getUsageDashboardCopy(intlLocale)
+
+  const { last1dTokens, last30dTokens } = useMemo(
+    () => summarizeRecentDayTokens(daily, (entry) => entry.totalTokens),
+    [daily]
+  )
+  const dailyPoints = useMemo(
+    () => daily.map((entry) => ({ day: entry.day, tokens: entry.totalTokens })),
+    [daily]
+  )
+
+  const totalTokens = summary?.totalTokens ?? 0
+  const inputTokens = summary?.inputTokens ?? 0
+  const cachedTokens = summary?.cachedInputTokens ?? 0
+  const cacheRatePct = inputTokens > 0 ? Math.round((cachedTokens / inputTokens) * 100) : null
+  const activeDaysCount = daily.filter((entry) => entry.totalTokens > 0).length
+  const estimatedCost = summary?.estimatedCostUsd ?? null
+  const estimated1dCost =
+    estimatedCost !== null && totalTokens > 0 ? (estimatedCost * last1dTokens) / totalTokens : null
+
   return (
-    <>
+    <div className="space-y-6">
+      <UsageHeroBentoSection
+        icon={<AgentIcon agent="opencode" size={16} />}
+        heading="OpenCode"
+        quotaTitle={copy.cacheEfficiency}
+        heroPercent={cacheRatePct}
+        heroPrimaryText={cacheRatePct !== null ? `${cacheRatePct}%` : '—'}
+        heroPrimaryUnit={copy.cached}
+        heroSecondaryText={
+          cacheRatePct !== null ? `${copy.uncachedPrefix} ${100 - cacheRatePct}%` : ''
+        }
+        triplets={[
+          { label: copy.recent1dTokens, value: formatTokens(last1dTokens, intlLocale) },
+          { label: copy.recent30dTokens, value: formatTokens(last30dTokens, intlLocale) },
+          { label: copy.allTimeTokens, value: formatTokens(totalTokens, intlLocale) }
+        ]}
+        accountLabel={copy.account}
+        accountTitle={summary?.topModel ?? 'OpenCode CLI'}
+        accountMiddleLabel={copy.sessionsCount}
+        accountMiddleValue={(summary?.sessions ?? 0).toLocaleString(intlLocale)}
+        accountBottomLabel={copy.activeDays}
+        accountBottomValue={activeDaysCount.toLocaleString(intlLocale)}
+        emblemIcon={<AgentIcon agent="opencode" size={18} />}
+      />
+
+      <UsageCostEstimateBarStrip
+        leftTitle={copy.estimatedCost}
+        leftValue={formatCost(estimatedCost)}
+        leftSubtitle={copy.last30Days}
+        rightTitle={copy.last1Day}
+        rightValue={formatCost(estimated1dCost)}
+        rightSubtitle={copy.estimatedValue}
+        points={dailyPoints}
+        intlLocale={intlLocale}
+      />
+
+      <UsageTokenActivityMatrix points={dailyPoints} intlLocale={intlLocale} />
+
       <CodexUsageDailyChart daily={daily} />
 
       <div className="grid gap-4 xl:grid-cols-2">
@@ -79,6 +144,6 @@ export function OpenCodeUsageDetails({
         getActivity={(row) => row.events}
         getTrailingTokens={(row) => row.totalTokens}
       />
-    </>
+    </div>
   )
 }

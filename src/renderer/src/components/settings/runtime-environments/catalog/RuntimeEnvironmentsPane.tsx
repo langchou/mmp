@@ -20,6 +20,7 @@ import { RuntimeInstallServerDialog } from '../managed-servers/runtime-install-s
 import { RuntimeServerList } from '../server-rows/runtime-server-list'
 import { RuntimeServerListHeader } from '../server-rows/runtime-server-list-header'
 import { RuntimeShareComputerSection } from '../pairing/runtime-share-computer-section'
+import { RuntimeServersKpiSummary } from './RuntimeServersKpiSummary'
 import { useRuntimeServersPage } from '../runtime-servers-page-context'
 import { openRemoteServerUpdateDialog } from '../updates/RemoteServerUpdateDialog'
 import { WslHostsSection } from '../../wsl/hosts/WslHostsSection'
@@ -193,6 +194,12 @@ export function RuntimeEnvironmentsPane({
       keywords={searchEntry.keywords}
       className="max-w-none space-y-6"
     >
+      <RuntimeServersKpiSummary
+        environments={environments}
+        detailsByEnvironmentId={detailsByEnvironmentId}
+        defaultHostLabel={getEnvironmentLabel(activeValue)}
+      />
+
       {canGeneratePairingUrl ? <RuntimeShareComputerSection /> : null}
 
       {/* Default-host deep links land on the list, where each row's menu changes the default. */}

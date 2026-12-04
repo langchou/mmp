@@ -41,9 +41,10 @@ export function CommitMessageComposer({
         aria-label={t('auto.components.right.sidebar.SourceControl.b94112eb9e', 'Commit message')}
         aria-describedby={describedBy || undefined}
         // Reserve Generate icon space and pin disabled borders so Chromium cannot wash out the field outline.
-        className={`mt-0.5 min-h-14 w-full resize-none appearance-none rounded-md border border-input bg-background shadow-xs px-2 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-input disabled:bg-background disabled:text-foreground disabled:shadow-xs dark:bg-input/30 dark:disabled:bg-input/30 ${
-          showGenerate ? 'pr-8' : ''
-        }`}
+        className={cn(
+          'min-h-14 w-full resize-none appearance-none rounded-xl border border-border/80 bg-secondary/45 px-2.5 py-2 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-border/60 disabled:bg-secondary/25 disabled:text-muted-foreground',
+          showGenerate && 'pr-8'
+        )}
       />
       {showGenerate &&
         (isGenerating ? (
@@ -57,7 +58,7 @@ export function CommitMessageComposer({
                   'auto.components.right.sidebar.SourceControl.ddc1fbd690',
                   'Stop generating commit message'
                 )}
-                className="group absolute right-1.5 top-1.5 inline-flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-destructive/40"
+                className="group absolute top-1.5 right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:bg-destructive/10 focus-visible:text-destructive focus-visible:ring-1 focus-visible:ring-destructive/40 focus-visible:outline-none"
               >
                 <RefreshCw className="size-3.5 animate-spin group-hover:hidden group-focus-visible:hidden" />
                 <Square className="hidden size-3.5 fill-current group-hover:block group-focus-visible:block" />
@@ -88,7 +89,7 @@ export function CommitMessageComposer({
                   'Generate commit message with AI'
                 )}
                 className={cn(
-                  'absolute right-1.5 top-1.5 inline-flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  'absolute top-1.5 right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none',
                   isGenerateDisabled &&
                     'cursor-not-allowed opacity-40 hover:bg-transparent hover:text-muted-foreground'
                 )}

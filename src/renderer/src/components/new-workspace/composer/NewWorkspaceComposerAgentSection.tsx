@@ -57,11 +57,11 @@ export function NewWorkspaceComposerAgentSection({
             <TooltipTrigger asChild>
               <Button
                 type="button"
-                variant="ghost"
-                size="icon-xs"
+                variant="ghost-muted"
+                size="icon-xs-round"
                 onClick={(event) => onOpenAgentSettings(event.currentTarget)}
                 tabIndex={-1}
-                className="size-5 shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
+                className="size-5 shrink-0"
                 aria-label={t(
                   'auto.components.NewWorkspaceComposerCard.ab63f25397',
                   'Open agent settings'
@@ -94,11 +94,11 @@ export function NewWorkspaceComposerAgentSection({
         <Button
           type="button"
           variant="disclosure"
-          size="sm"
+          size="pill"
           onClick={onToggleAdvanced}
           disabled={advancedLocked}
           aria-expanded={advancedOpen}
-          className="-ml-2"
+          className="-ml-2.5"
         >
           {t('auto.components.NewWorkspaceComposerCard.f0470c7383', 'Advanced')}
           <ChevronDown

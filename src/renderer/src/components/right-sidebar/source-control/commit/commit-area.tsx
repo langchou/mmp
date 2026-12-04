@@ -217,57 +217,59 @@ export function CommitArea({
   )
 
   return (
-    <div className="px-3 pb-2">
-      {showComposer ? (
-        <CommitMessageComposer
-          rows={rows}
-          commitMessage={commitMessage}
-          disabled={isCommitMessageDisabled}
-          onCommitMessageChange={onCommitMessageChange}
-          describedBy={describedBy}
-          showGenerate={showGenerate}
-          isGenerating={isGenerating}
-          onCancelGenerate={onCancelGenerate}
-          isGenerateDisabled={isGenerateDisabled}
-          onGenerate={onGenerate}
-          generateTooltip={generateTooltip}
+    <div className="px-2.5 pb-2">
+      <div className="mmp-bento-card p-2.5">
+        {showComposer ? (
+          <CommitMessageComposer
+            rows={rows}
+            commitMessage={commitMessage}
+            disabled={isCommitMessageDisabled}
+            onCommitMessageChange={onCommitMessageChange}
+            describedBy={describedBy}
+            showGenerate={showGenerate}
+            isGenerating={isGenerating}
+            onCancelGenerate={onCancelGenerate}
+            isGenerateDisabled={isGenerateDisabled}
+            onGenerate={onGenerate}
+            generateTooltip={generateTooltip}
+          />
+        ) : null}
+        <CommitActionMenu
+          showComposer={showComposer}
+          primaryAction={primaryAction}
+          PrimaryIcon={PrimaryIcon}
+          showSpinner={showSpinner}
+          showChevronSpinner={showChevronSpinner}
+          moreCommitAndRemoteActionsLabel={moreCommitAndRemoteActionsLabel}
+          dropdownMenuContent={dropdownMenuContent}
+          onPrimaryAction={onPrimaryAction}
         />
-      ) : null}
-      <CommitActionMenu
-        showComposer={showComposer}
-        primaryAction={primaryAction}
-        PrimaryIcon={PrimaryIcon}
-        showSpinner={showSpinner}
-        showChevronSpinner={showChevronSpinner}
-        moreCommitAndRemoteActionsLabel={moreCommitAndRemoteActionsLabel}
-        dropdownMenuContent={dropdownMenuContent}
-        onPrimaryAction={onPrimaryAction}
-      />
-      <CommitNotices
-        worktreeId={worktreeId}
-        groupId={groupId}
-        connectionId={connectionId}
-        repoId={repoId}
-        launchPlatform={launchPlatform}
-        commitError={commitError}
-        commitFailureSummary={commitFailureSummary}
-        commitFailureKindLabel={commitFailureKindLabel}
-        hasCommitFailureDetails={hasCommitFailureDetails}
-        commitFailureRecoveryPrompt={commitFailureRecoveryPrompt}
-        pushRecovery={pushRecovery}
-        remoteActionError={remoteActionError}
-        createPrIntentNotice={createPrIntentNotice}
-        generateError={generateError}
-        sourceControlAiActionsVisible={sourceControlAiActionsVisible}
-        isFixingCommitFailureWithAI={isFixingCommitFailureWithAI}
-        isFixingPushFailureWithAI={isFixingPushFailureWithAI}
-        fixCommitFailureRecipe={fixCommitFailureRecipe}
-        fixPushFailureRecipe={fixPushFailureRecipe}
-        onSaveLaunchActionDefault={onSaveLaunchActionDefault}
-        onOpenSourceControlAiSettings={onOpenSourceControlAiSettings}
-        onFixCommitFailureWithAI={onFixCommitFailureWithAI}
-        onFixPushFailureWithAI={onFixPushFailureWithAI}
-      />
+        <CommitNotices
+          worktreeId={worktreeId}
+          groupId={groupId}
+          connectionId={connectionId}
+          repoId={repoId}
+          launchPlatform={launchPlatform}
+          commitError={commitError}
+          commitFailureSummary={commitFailureSummary}
+          commitFailureKindLabel={commitFailureKindLabel}
+          hasCommitFailureDetails={hasCommitFailureDetails}
+          commitFailureRecoveryPrompt={commitFailureRecoveryPrompt}
+          pushRecovery={pushRecovery}
+          remoteActionError={remoteActionError}
+          createPrIntentNotice={createPrIntentNotice}
+          generateError={generateError}
+          sourceControlAiActionsVisible={sourceControlAiActionsVisible}
+          isFixingCommitFailureWithAI={isFixingCommitFailureWithAI}
+          isFixingPushFailureWithAI={isFixingPushFailureWithAI}
+          fixCommitFailureRecipe={fixCommitFailureRecipe}
+          fixPushFailureRecipe={fixPushFailureRecipe}
+          onSaveLaunchActionDefault={onSaveLaunchActionDefault}
+          onOpenSourceControlAiSettings={onOpenSourceControlAiSettings}
+          onFixCommitFailureWithAI={onFixCommitFailureWithAI}
+          onFixPushFailureWithAI={onFixPushFailureWithAI}
+        />
+      </div>
     </div>
   )
 }

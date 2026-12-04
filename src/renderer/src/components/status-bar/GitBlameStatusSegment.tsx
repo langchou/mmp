@@ -1,6 +1,7 @@
 import { GitCommitHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { getRuntimeGitCommitCompare } from '@/runtime/source-control/git/runtime-git-diff-client'
@@ -63,12 +64,12 @@ export function GitBlameStatusSegment(): React.JSX.Element | null {
           {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
           disabled={!canOpen}
           onClick={() => void openBlamedCommit(blame, failureMessage)}
-          className="inline-flex min-w-0 cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground disabled:cursor-default disabled:hover:bg-transparent"
+          className="inline-flex h-6.5 min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-2.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-default disabled:hover:bg-card/90"
           aria-label={t('editor.gitBlame.statusAriaLabel', 'Git blame: {{summary}}', { summary })}
         >
-          <GitCommitHorizontal className={`size-3 shrink-0 ${blame.stale ? 'opacity-50' : ''}`} />
+          <GitCommitHorizontal className={cn('size-3 shrink-0', blame.stale && 'opacity-50')} />
           <span
-            className={`max-w-64 truncate text-[11px] font-medium ${blame.stale ? 'opacity-50' : ''}`}
+            className={cn('max-w-64 truncate text-2xs font-medium', blame.stale && 'opacity-50')}
           >
             {summary}
           </span>

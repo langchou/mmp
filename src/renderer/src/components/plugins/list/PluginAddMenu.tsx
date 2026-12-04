@@ -1,6 +1,5 @@
 import { ChevronDown, Folder, GitBranch, Plus } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '../../ui/button'
 import { RAIL_PAGE_HIDE_NARROW } from '@/components/rail-page/RailPageHeader'
 import {
   DropdownMenu,
@@ -25,16 +24,16 @@ export function PluginAddMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size={railPage ? 'toolbar' : 'sm'}
+        <button
+          type="button"
           disabled={disabled}
           aria-label={label}
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
         >
-          <Plus />
+          <Plus className="size-3.5" />
           {railPage ? <span className={RAIL_PAGE_HIDE_NARROW}>{label}</span> : label}
-          <ChevronDown className="text-muted-foreground" />
-        </Button>
+          <ChevronDown className="size-3.5 opacity-80" />
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuItem onSelect={() => onChoose('local-path')}>

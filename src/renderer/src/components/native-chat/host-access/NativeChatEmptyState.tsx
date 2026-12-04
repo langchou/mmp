@@ -67,8 +67,8 @@ export function NativeChatEmptyState({
               <div
                 className={
                   kind === 'error'
-                    ? 'flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive'
-                    : 'flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground'
+                    ? 'flex size-12 items-center justify-center rounded-full border border-destructive/30 bg-destructive/10 text-destructive shadow-xs'
+                    : 'flex size-12 items-center justify-center rounded-full border border-border bg-secondary/80 text-foreground shadow-xs'
                 }
               >
                 {kind === 'error' ? (

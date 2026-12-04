@@ -1,7 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { Button } from '../../ui/button'
 import { StatusWord } from '../list/PluginStatusWord'
 import { needsNewerOrca, type PluginListEntry } from '../list/plugin-list-entries'
 import { installedPluginControls, type InstalledRowHandlers } from '../list/PluginManagerRows'
@@ -25,6 +24,9 @@ export function installButtonLabel(
 function installsInOneClick(entry: PluginListEntry): boolean {
   return entry.listing?.release?.execution === 'data'
 }
+
+const CAPSULE_INSTALL_CLASS =
+  'inline-flex h-7 w-32 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-secondary/75 px-3 text-xs font-medium text-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50'
 
 /** What a catalog card's single action slot offers, by state. */
 export function PluginCardAction({
@@ -64,7 +66,6 @@ export function PluginCardAction({
     const switchable =
       controls.kind !== 'review' && controls.kind !== 'invalid' && controls.kind !== 'blocked'
     const healthy = controls.kind === 'enabled' || controls.kind === 'running'
-    // Why no word for on/off: the switch beside it already says it.
     const status =
       controls.action ??
       (healthy ? (
@@ -97,18 +98,17 @@ export function PluginCardAction({
   }
   if (phase?.kind === 'installing') {
     return (
-      <Button variant="outline" size="xs" className="w-32" disabled>
-        <Loader2 className="animate-spin" />
+      <button type="button" className={CAPSULE_INSTALL_CLASS} disabled>
+        <Loader2 className="size-3.5 animate-spin" />
         {installButtonLabel(phase, t)}
-      </Button>
+      </button>
     )
   }
   if (!installsInOneClick(entry)) {
     return (
-      <Button
-        variant="outline"
-        size="xs"
-        className="w-32"
+      <button
+        type="button"
+        className={CAPSULE_INSTALL_CLASS}
         aria-label={t(
           'auto.components.settings.PluginCardAction.reviewLabel',
           'Review and install {{value0}}',
@@ -117,14 +117,13 @@ export function PluginCardAction({
         onClick={onOpen}
       >
         {t('auto.components.settings.PluginCardAction.review', 'Review & install')}
-      </Button>
+      </button>
     )
   }
   return (
-    <Button
-      variant="outline"
-      size="xs"
-      className="w-32"
+    <button
+      type="button"
+      className={CAPSULE_INSTALL_CLASS}
       disabled={refreshing}
       aria-label={t(
         'auto.components.settings.PluginManagerRows.installName',
@@ -134,6 +133,6 @@ export function PluginCardAction({
       onClick={onInstall}
     >
       {installButtonLabel(phase, t)}
-    </Button>
+    </button>
   )
 }

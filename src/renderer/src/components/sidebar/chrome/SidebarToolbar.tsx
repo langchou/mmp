@@ -62,11 +62,15 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
 
   return (
     <div className="mt-auto shrink-0">
-      <div className="flex items-center justify-between border-t border-worktree-sidebar-border px-2 py-1.5">
-        <div className="flex min-w-0 items-center gap-1">
-          {appRailVisible ? null : <SidebarSettingsHelpMenu />}
+      <div className="flex items-center justify-between px-2.5 py-2">
+        <div className="flex min-w-0 items-center">
+          {appRailVisible ? null : (
+            <div className="inline-flex items-center gap-0.5 rounded-full border border-border/60 bg-secondary/55 p-0.5">
+              <SidebarSettingsHelpMenu />
+            </div>
+          )}
         </div>
-        <div className="flex items-center gap-1">
+        <div className="inline-flex items-center gap-0.5 rounded-full border border-border/60 bg-secondary/55 p-0.5">
           <ScrollToCurrentWorkspaceToolbarButton />
           <Tooltip
             open={boardLabelOpen && !boardLabelSuppressed}
@@ -98,9 +102,9 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
               <Button
                 ref={boardButtonRef}
                 variant={
-                  workspaceBoardOpen || workspaceBoardDragPreviewOpen ? 'secondary' : 'ghost'
+                  workspaceBoardOpen || workspaceBoardDragPreviewOpen ? 'secondary' : 'ghost-muted'
                 }
-                size="icon-xs"
+                size="icon-xs-round"
                 type="button"
                 aria-label={t(
                   'auto.components.sidebar.SidebarToolbar.49f62c5665',
@@ -110,7 +114,6 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
                 data-workspace-board-trigger=""
                 data-workspace-board-preview={workspaceBoardDragPreviewOpen ? 'true' : undefined}
                 onClick={handleWorkspaceBoardClick}
-                className="text-muted-foreground"
                 // Spread only while showing: an undefined value would override Radix's own describedby.
                 {...(movedHint.showing ? { 'aria-describedby': movedHintId } : {})}
               >

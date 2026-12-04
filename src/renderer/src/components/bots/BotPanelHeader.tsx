@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react'
 import { Copy, MoreHorizontal, Pause, Play, Settings, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -181,17 +180,16 @@ export function BotPanelHeader({
   // Running work is already said on the line under the name, so the picture's corner stays empty.
   const working = now.needsYou === 0 && (now.working > 0 || quiet.running !== null)
   return (
-    <div className="flex items-center gap-2.5 px-2 pb-1 pt-1 @max-[284px]:gap-1.5">
+    <div className="mmp-bento-card flex items-center gap-2.5 rounded-2xl border border-border bg-card px-3 py-2.5 @max-[284px]:gap-1.5">
       <fieldset disabled={offline} className="contents">
         <BotPictureButton
           bot={bot}
           picture={picture}
-          avatarClassName="size-9 rounded-[9px] text-base"
-          className="rounded-[9px]"
+          avatarClassName="size-9 rounded-xl text-base"
+          className="rounded-xl"
         >
-          {/* A down server's bot shows no live state, as its sidebar row doesn't. */}
           {bot.paused || offline || working ? null : (
-            <span className="absolute -bottom-1 -right-1 flex size-3.5 items-center justify-center rounded-full bg-sidebar">
+            <span className="absolute -right-1 -bottom-1 flex size-3.5 items-center justify-center rounded-full bg-card">
               {now.needsYou > 0 || !home ? (
                 <AgentStateDot state={now.needsYou > 0 ? 'waiting' : 'idle'} title={null} />
               ) : (
@@ -202,7 +200,17 @@ export function BotPanelHeader({
         </BotPictureButton>
       </fieldset>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold leading-5">{bot.name}</div>
+        <div className="flex items-center gap-1.5">
+          <span className="truncate text-sm leading-5 font-semibold tracking-tight text-foreground">
+            {bot.name}
+          </span>
+          {!bot.paused && !offline ? (
+            <span
+              aria-hidden="true"
+              className="size-2 shrink-0 rounded-full border-2 border-status-success bg-status-success-background"
+            />
+          ) : null}
+        </div>
         {home ? (
           <BotNowLine
             bot={bot}
@@ -220,15 +228,15 @@ export function BotPanelHeader({
       {filter}
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
+          <button
+            type="button"
             aria-label={settingsLabel}
             data-bot-panel-gear=""
             onClick={openSettings}
+            className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <Settings />
-          </Button>
+            <Settings className="size-3.5" />
+          </button>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={4}>
           {settingsLabel}
@@ -239,9 +247,13 @@ export function BotPanelHeader({
           <Tooltip>
             <TooltipTrigger asChild>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label={moreLabel}>
-                  <MoreHorizontal />
-                </Button>
+                <button
+                  type="button"
+                  aria-label={moreLabel}
+                  className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                >
+                  <MoreHorizontal className="size-3.5" />
+                </button>
               </DropdownMenuTrigger>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={4}>

@@ -1,7 +1,13 @@
 import React from 'react'
+import * as TabsPrimitive from 'radix-ui/tabs'
 import { FileText, ListChecks, MessageSquare, RefreshCw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { TabsContent } from '@/components/ui/tabs'
+import {
+  RAIL_CAPSULE_PILL_ACTIVE_CLASS,
+  RAIL_CAPSULE_PILL_BASE_CLASS,
+  RAIL_CAPSULE_PILL_IDLE_CLASS
+} from '@/components/rail-page/RailPageFilterPill'
+import { cn } from '@/lib/class-names'
 import {
   resolvePullRequestRepo,
   type ItemDialogTab
@@ -95,30 +101,39 @@ export function PullRequestPageTabs({
   const t = useTranslate()
   const brokenChecksCount = getBrokenChecks(checks).length
   return (
-    <Tabs
+    <TabsPrimitive.Root
       value={tab}
       onValueChange={(value) => onTabChange(value as ItemDialogTab)}
-      className="flex h-full min-h-0 flex-col gap-0"
+      className="flex h-full min-h-0 flex-col"
     >
       {/* Why: stays mounted across tabs so one polite status covers a sustained cold read. */}
       <ChecksPanelLoadingAnnouncement
         loading={loading && !detailsLoaded}
         reviewKey={detailsCacheKey ?? ''}
       />
-      {/* Why: the line variant already underlines the active tab via ::after; a second border would box the trigger. */}
-      <div className="flex h-[38px] shrink-0 items-end border-b border-border/60 px-6">
-        {/* Why: pull the list left by its own padding so the first tab's box, and its underline, start on the page edge. */}
-        <TabsList variant="line" className="-ml-[3px]">
-          <TabsTrigger value="conversation">
+      <div className="flex min-h-12 shrink-0 items-center border-b border-border/60 px-6 py-2">
+        <TabsPrimitive.List className="flex items-center gap-1.5">
+          <TabsPrimitive.Trigger
+            value="conversation"
+            className={cn(
+              RAIL_CAPSULE_PILL_BASE_CLASS,
+              tab === 'conversation' ? RAIL_CAPSULE_PILL_ACTIVE_CLASS : RAIL_CAPSULE_PILL_IDLE_CLASS
+            )}
+          >
             <MessageSquare className="size-3.5" />
             {t('auto.components.PullRequestPage.9e8d45700e', 'Conversation')}
-          </TabsTrigger>
-          <TabsTrigger value="checks">
+          </TabsPrimitive.Trigger>
+          <TabsPrimitive.Trigger
+            value="checks"
+            className={cn(
+              RAIL_CAPSULE_PILL_BASE_CLASS,
+              tab === 'checks' ? RAIL_CAPSULE_PILL_ACTIVE_CLASS : RAIL_CAPSULE_PILL_IDLE_CLASS
+            )}
+          >
             <ListChecks className="size-3.5" />
             {t('auto.components.PullRequestPage.94d95cf1f7', 'Checks')}
             {brokenChecksCount > 0 ? (
-              <span className="ml-1 rounded-full bg-destructive/15 px-1.5 text-2xs text-destructive">
-                {/* Why: the tint alone says these are failures; spell it out for assistive tech. */}
+              <span className="ml-0.5 rounded-full bg-destructive/15 px-1.5 font-mono text-3xs text-destructive tabular-nums">
                 <span aria-hidden="true">{brokenChecksCount}</span>
                 <span className="sr-only">
                   {t(
@@ -129,21 +144,25 @@ export function PullRequestPageTabs({
                 </span>
               </span>
             ) : checks.length > 0 ? (
-              <span className="ml-1 rounded-full bg-muted px-1.5 text-2xs text-muted-foreground">
-                {checks.length}
-              </span>
+              <span className="font-mono text-3xs opacity-75 tabular-nums">{checks.length}</span>
             ) : null}
-          </TabsTrigger>
-          <TabsTrigger value="files">
+          </TabsPrimitive.Trigger>
+          <TabsPrimitive.Trigger
+            value="files"
+            className={cn(
+              RAIL_CAPSULE_PILL_BASE_CLASS,
+              tab === 'files' ? RAIL_CAPSULE_PILL_ACTIVE_CLASS : RAIL_CAPSULE_PILL_IDLE_CLASS
+            )}
+          >
             <FileText className="size-3.5" />
             {t('auto.components.PullRequestPage.filesTab', 'Files')}
             {files.length > 0 && (
-              <span className="ml-1 rounded-full bg-muted px-1.5 text-2xs text-muted-foreground">
+              <span className="font-mono text-3xs opacity-75 tabular-nums">
                 {files.length > 999 ? '999+' : files.length}
               </span>
             )}
-          </TabsTrigger>
-        </TabsList>
+          </TabsPrimitive.Trigger>
+        </TabsPrimitive.List>
       </div>
       {statusStrip}
 
@@ -224,10 +243,14 @@ export function PullRequestPageTabs({
                   "Couldn't load changed files."
                 )}
               </div>
-              <Button variant="outline" size="toolbar" onClick={invalidateCurrentDetailsCache}>
+              <button
+                type="button"
+                onClick={invalidateCurrentDetailsCache}
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+              >
                 <RefreshCw className="size-3.5" />
                 {t('auto.components.PullRequestPage.filesRetry', 'Retry')}
-              </Button>
+              </button>
             </div>
           ) : files.length === 0 && !detailsLoaded ? (
             // Why: no read is running or owed (e.g. no repo route), so nothing confirms the PR changed no files.
@@ -260,6 +283,6 @@ export function PullRequestPageTabs({
           )}
         </TabsContent>
       </div>
-    </Tabs>
+    </TabsPrimitive.Root>
   )
 }

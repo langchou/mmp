@@ -348,7 +348,7 @@ function PullRequestPageItem({
 
   return (
     <GitHubWorkItemTargetContext.Provider value={targetContext}>
-      <div className="@container flex h-full min-h-0 flex-col overflow-hidden bg-background">
+      <div className="mmp-glass-shell @container flex h-full min-h-0 flex-col overflow-hidden bg-background">
         {content}
       </div>
     </GitHubWorkItemTargetContext.Provider>

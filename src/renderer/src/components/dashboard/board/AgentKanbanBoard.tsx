@@ -71,13 +71,13 @@ function KanbanColumn({
     // Cards carry attention color; keep the column neutral to avoid duplicate signaling.
     <section
       aria-label={label}
-      className="flex min-w-[264px] flex-1 flex-col rounded-xl border border-border/60 bg-muted/30"
+      className="mmp-bento-card flex min-w-[264px] flex-1 flex-col rounded-2xl border border-border bg-card"
     >
-      <header className="flex items-center gap-2 px-3 py-2">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+      <header className="flex items-center gap-2 border-b border-border/60 px-3.5 py-2.5">
+        <span className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
           {label}
         </span>
-        <span className="ml-auto rounded-full bg-background px-1.5 text-[11px] tabular-nums text-muted-foreground">
+        <span className="ml-auto rounded-full border border-border bg-secondary/70 px-2 py-0.5 font-mono text-2xs text-muted-foreground tabular-nums">
           {lane.indexes.length}
         </span>
       </header>
@@ -227,26 +227,31 @@ export function AgentKanbanBoard({
     // Pop-outs have no app provider; supply the card tooltip provider in either host.
     <TooltipProvider>
       <div
-        className={cn('relative flex flex-col bg-background text-foreground', containerClassName)}
+        className={cn(
+          'mmp-glass-shell relative flex flex-col bg-background text-foreground',
+          containerClassName
+        )}
       >
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
-          <h1 className="text-[13px] font-semibold">{t('dashboardPopout.title', 'Agents')}</h1>
-          <span className="text-[11px] text-muted-foreground">
+        <div className="flex h-13 shrink-0 items-center gap-2.5 border-b border-border/70 px-5">
+          <h1 className="text-sm font-semibold tracking-tight">
+            {t('dashboardPopout.title', 'Agents')}
+          </h1>
+          <span className="rounded-full border border-border bg-secondary/70 px-2 py-0.5 font-mono text-2xs text-muted-foreground tabular-nums">
             {t('dashboardPopout.total', '{{count}} total', {
               count: visibleCards.length
             })}
           </span>
           {headerActions || onClose ? (
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ml-auto flex items-center gap-1.5">
               {headerActions}
               {onClose ? (
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label={t('dashboardPopout.close', 'Close dashboard')}
-                  className="rounded-sm p-1 text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  <XIcon className="size-4" />
+                  <XIcon className="size-3.5" />
                 </button>
               ) : null}
             </div>

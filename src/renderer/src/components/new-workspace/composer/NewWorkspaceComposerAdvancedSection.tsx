@@ -180,7 +180,7 @@ export function NewWorkspaceComposerAdvancedSection({
                   'auto.components.NewWorkspaceComposerCard.0ee17638fe',
                   'Workspace name'
                 )}
-                className="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="w-full min-w-0 rounded-xl border border-border bg-secondary/50 px-3 py-2 text-sm shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 dark:bg-secondary/65"
               />
             </div>
           ) : null}
@@ -205,7 +205,7 @@ export function NewWorkspaceComposerAdvancedSection({
                   'auto.components.NewWorkspaceComposerCard.branchNamePlaceholder',
                   'feature/my-branch'
                 )}
-                className="w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="w-full min-w-0 rounded-xl border border-border bg-secondary/50 px-3 py-2 text-sm shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 dark:bg-secondary/65"
               />
             </div>
           ) : null}
@@ -234,7 +234,7 @@ export function NewWorkspaceComposerAdvancedSection({
               onPaste={handleNotePaste}
               placeholder={t('auto.components.NewWorkspaceComposerCard.090cfedeb4', 'Write a note')}
               rows={1}
-              className="w-full min-w-0 resize-none overflow-y-auto scrollbar-sleek rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [field-sizing:content] max-h-40"
+              className="scrollbar-sleek max-h-40 w-full min-w-0 resize-none overflow-y-auto rounded-xl border border-border bg-secondary/50 px-3 py-2 text-sm shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none [field-sizing:content] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 dark:bg-secondary/65"
             />
           </div>
 
@@ -278,7 +278,7 @@ export function NewWorkspaceComposerAdvancedSection({
                 />
               </React.Suspense>
               {!canUseSparseCheckout ? (
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-2xs text-muted-foreground">
                   {t(
                     'auto.components.NewWorkspaceComposerCard.cbb47ee0dc',
                     'Only available for local Git projects.'

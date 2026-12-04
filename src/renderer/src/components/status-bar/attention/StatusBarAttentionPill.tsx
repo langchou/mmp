@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, Download, Loader2, RotateCcw } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { cn } from '@/lib/class-names'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { agentCliUpdateHostTarget } from '@/store/slices/runtime-host-updates/agent-cli-updates'
@@ -267,22 +268,20 @@ function OpenablePill({
               type="button"
               data-status-bar-attention=""
               {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
-              // Why -ms-1: keeps the strip's 12px item gap rather than the bar's 16px.
-              className="-ms-1 inline-flex h-[18px] shrink-0 cursor-pointer items-center gap-1 rounded-full bg-foreground/[0.06] px-1.5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-foreground/10"
+              className="inline-flex h-6.5 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:bg-accent"
               aria-label={aria}
             >
               <span className="relative inline-flex">
                 {headlineIcon(headline)}
                 {dot ? (
-                  // Why: warning-text, not warning, keeps 3:1 against the light bar.
                   <span
                     aria-hidden
                     data-attention-dot=""
-                    className="pointer-events-none absolute -end-0.5 -top-0.5 size-1.5 rounded-full bg-status-warning-text ring-1 ring-[var(--bg-titlebar,var(--card))]"
+                    className="pointer-events-none absolute -end-0.5 -top-0.5 size-1.5 rounded-full bg-status-warning-text ring-1 ring-card"
                   />
                 ) : null}
               </span>
-              <span className="text-2xs tabular-nums text-foreground">
+              <span className="text-2xs font-medium text-foreground tabular-nums">
                 {headlineLabel(headline)}
               </span>
             </button>
@@ -316,7 +315,7 @@ function OpenablePill({
         sideOffset={6}
         aria-label={t('statusBar.attention.popoverLabel', 'Agents and updates')}
         // Hidden, not closed, under a dialog it opened, so the dialog is never covered.
-        className={`w-80 max-w-[calc(100vw-1rem)] ${modalOpen ? 'invisible' : ''}`}
+        className={cn('w-80 max-w-[calc(100vw-1rem)]', modalOpen && 'invisible')}
       >
         {/* Why a wrapper: the popover owns its own styling; the scroll box lives inside it. */}
         <div className="max-h-[min(32rem,var(--radix-popover-content-available-height))] overflow-y-auto scrollbar-sleek">

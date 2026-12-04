@@ -146,30 +146,37 @@ export function buildSetupSettingsSections(
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
   return [
-    {
-      id: 'setup-guide',
-      title: t('auto.hooks.useSettingsNavigationMetadata.ded9e9032f', 'Onboarding checklist'),
-      description: t(
-        'auto.hooks.useSettingsNavigationMetadata.5f32ac08f3',
-        'Finish the onboarding checklist for core MMP workflows.'
-      ),
-      icon: OrcaLogoSettingsIcon,
-      searchEntries: [
-        {
-          title: t('auto.hooks.useSettingsNavigationMetadata.ded9e9032f', 'Onboarding checklist'),
-          description: t(
-            'auto.hooks.useSettingsNavigationMetadata.17005c73d4',
-            'Open the onboarding checklist for setup and milestone steps.'
-          ),
-          keywords: [
-            t('auto.hooks.useSettingsNavigationMetadata.ea0b1bc7b8', 'setup guide'),
-            t('auto.hooks.useSettingsNavigationMetadata.0505d0df29', 'get started with MMP'),
-            t('auto.hooks.useSettingsNavigationMetadata.724c440e72', 'getting started')
-          ]
-        }
-      ],
-      group: 'setup'
-    },
+    ...(showDesktopOnlySettings
+      ? [
+          {
+            id: 'setup-guide',
+            title: t('auto.hooks.useSettingsNavigationMetadata.ded9e9032f', 'Onboarding checklist'),
+            description: t(
+              'auto.hooks.useSettingsNavigationMetadata.5f32ac08f3',
+              'Finish the onboarding checklist for core MMP workflows.'
+            ),
+            icon: OrcaLogoSettingsIcon,
+            searchEntries: [
+              {
+                title: t(
+                  'auto.hooks.useSettingsNavigationMetadata.ded9e9032f',
+                  'Onboarding checklist'
+                ),
+                description: t(
+                  'auto.hooks.useSettingsNavigationMetadata.17005c73d4',
+                  'Open the onboarding checklist for setup and milestone steps.'
+                ),
+                keywords: [
+                  t('auto.hooks.useSettingsNavigationMetadata.ea0b1bc7b8', 'setup guide'),
+                  t('auto.hooks.useSettingsNavigationMetadata.0505d0df29', 'get started with MMP'),
+                  t('auto.hooks.useSettingsNavigationMetadata.724c440e72', 'getting started')
+                ]
+              }
+            ],
+            group: 'setup' as const
+          }
+        ]
+      : []),
     {
       id: 'general',
       title: t('auto.hooks.useSettingsNavigationMetadata.13241992bd', 'General'),

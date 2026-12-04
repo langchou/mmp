@@ -1,73 +1,14 @@
 // @protected-copy: preserve copy used by security settings.
-import { useState } from 'react'
 import type React from 'react'
 import { Input } from '../../ui/input'
-import { Label } from '../../ui/label'
 import { Switch } from '../../ui/switch'
-import { SettingsDisabledControlTooltip } from './SettingsDisabledControlTooltip'
 import { normalizeColor } from '@/lib/terminal/appearance/terminal-theme'
 import { cn } from '@/lib/class-names'
-import { useTranslate } from '@/i18n/use-translate'
+import { SettingsRow } from './SettingsRow'
 
+export { SettingsRow, type SettingsRowProps } from './SettingsRow'
 export { SettingsSegmentedControl } from './SettingsSegmentedControl'
-
-type SettingsRowProps = {
-  label: React.ReactNode
-  description?: React.ReactNode
-  control: React.ReactNode
-  className?: string
-  labelId?: string
-  htmlFor?: string
-  labelAccessory?: React.ReactNode
-  alignTop?: boolean
-  id?: string
-}
-
-export function SettingsRow({
-  label,
-  description,
-  control,
-  className,
-  labelId,
-  htmlFor,
-  labelAccessory,
-  alignTop,
-  id
-}: SettingsRowProps): React.JSX.Element {
-  const labelElement = (
-    <Label id={labelId} htmlFor={htmlFor} className="select-text">
-      {label}
-    </Label>
-  )
-  return (
-    <div
-      id={id}
-      data-settings-row=""
-      className={cn(
-        // A narrow host (a bot's right panel) puts the control under the label.
-        'flex flex-wrap gap-x-4 gap-y-2',
-        description ? 'py-3' : 'py-2',
-        alignTop ? 'items-start' : 'items-center justify-between',
-        className
-      )}
-    >
-      <div className={cn('min-w-0 grow basis-32', description ? 'space-y-1' : 'space-y-0.5')}>
-        {labelAccessory ? (
-          <div className="flex items-center gap-1.5">
-            {labelElement}
-            {labelAccessory}
-          </div>
-        ) : (
-          labelElement
-        )}
-        {description ? (
-          <p className="select-text text-xs text-muted-foreground">{description}</p>
-        ) : null}
-      </div>
-      <div className="max-w-full shrink-0">{control}</div>
-    </div>
-  )
-}
+export { NumberField } from './SettingsNumberField'
 
 type SettingsSwitchRowProps = {
   label: React.ReactNode
@@ -119,15 +60,18 @@ export function SettingsBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-3xs font-medium',
+        'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-2xs font-medium',
         tone === 'accent'
-          ? 'border-foreground/20 bg-foreground/10 text-foreground'
+          ? 'border-status-success-border bg-status-success-background text-foreground'
           : tone === 'muted'
-            ? 'border-border/40 bg-muted/30 text-muted-foreground'
-            : 'border-border/50 bg-background/50 text-foreground/80',
+            ? 'border-border/60 bg-secondary/55 text-muted-foreground'
+            : 'border-border/80 bg-secondary/80 text-foreground',
         className
       )}
     >
+      {tone === 'accent' ? (
+        <span aria-hidden className="mmp-vitality-bar size-1.5 shrink-0 rounded-full" />
+      ) : null}
       {children}
     </span>
   )
@@ -149,10 +93,12 @@ export function SettingsSubsectionHeader({
   return (
     <div className={cn('flex items-start justify-between gap-3', className)}>
       <div className="space-y-1">
-        <h3 data-settings-group-heading="" className="text-sm font-semibold">
+        <h3 data-settings-group-heading="" className="text-sm font-semibold tracking-tight">
           {title}
         </h3>
-        {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
+        {description ? (
+          <p className="text-xs leading-5 text-muted-foreground">{description}</p>
+        ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -165,28 +111,6 @@ type ColorFieldProps = {
   value: string
   fallback: string
   onChange: (value: string) => void
-}
-
-type NumberFieldProps = {
-  label: string
-  description?: string
-  /** undefined renders the field empty — pair it with `placeholder` and `onClear` for an unset state. */
-  value: number | undefined
-  defaultValue?: number
-  min: number
-  max?: number
-  step?: number
-  integer?: boolean
-  onChange: (value: number) => void
-  /** When set, emptying the field clears the setting instead of snapping back to the current value. */
-  onClear?: () => void
-  /** With `onClear`, a typed 0 clears the setting like an empty field (0 means "automatic"). */
-  clearOnZero?: boolean
-  placeholder?: string
-  suffix?: string
-  className?: string
-  disabled?: boolean
-  disabledReason?: string
 }
 
 export function ColorField({
@@ -208,118 +132,14 @@ export function ColorField({
             type="color"
             value={normalized}
             onChange={(e) => onChange(e.target.value)}
-            className="h-8 w-10 rounded-md border border-input bg-transparent p-1"
+            className="h-8 w-10 cursor-pointer rounded-full border border-border bg-secondary/60 p-1"
           />
           <Input
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={fallback}
-            className="w-32 text-xs"
+            className="w-32"
           />
-        </div>
-      }
-    />
-  )
-}
-
-export function NumberField({
-  label,
-  description,
-  value,
-  defaultValue,
-  min,
-  max,
-  step = 1,
-  integer = false,
-  onChange,
-  onClear,
-  clearOnZero = false,
-  placeholder,
-  suffix,
-  className,
-  disabled = false,
-  disabledReason
-}: NumberFieldProps): React.JSX.Element {
-  const t = useTranslate()
-  const [draft, setDraft] = useState(Number.isFinite(value) ? String(value) : '')
-  const [prevValue, setPrevValue] = useState(value)
-
-  if (value !== prevValue) {
-    setPrevValue(value)
-    setDraft(Number.isFinite(value) ? String(value) : '')
-  }
-
-  const commit = (): void => {
-    if (disabled) {
-      return
-    }
-    const revert = (): void => setDraft(Number.isFinite(value) ? String(value) : '')
-    const trimmed = draft.trim()
-    const next = Number(trimmed)
-    if (trimmed === '' || (clearOnZero && next === 0)) {
-      if (!onClear) {
-        // Empty input resets rather than committing zero.
-        revert()
-        return
-      }
-      setDraft('')
-      // Re-blurring an already-empty field must not write the setting again.
-      if (value !== undefined) {
-        onClear()
-      }
-      return
-    }
-    if (Number.isFinite(next) && (!integer || Number.isSafeInteger(next))) {
-      const clamped = max === undefined ? Math.max(min, next) : Math.min(max, Math.max(min, next))
-      if (clamped !== value) {
-        onChange(clamped)
-      }
-      setDraft(String(clamped))
-    } else {
-      revert()
-    }
-  }
-
-  return (
-    <SettingsRow
-      className={className}
-      label={label}
-      description={
-        description || defaultValue !== undefined ? (
-          <>
-            {description}
-            {defaultValue !== undefined ? (
-              <span className="ml-1 text-muted-foreground/70">
-                {t('auto.components.settings.SettingsFormControls.b661b034ec', '· Default:')}{' '}
-                {defaultValue}
-              </span>
-            ) : null}
-          </>
-        ) : undefined
-      }
-      control={
-        <div className="flex items-center gap-2">
-          <SettingsDisabledControlTooltip reason={disabled ? disabledReason : undefined}>
-            <Input
-              type="number"
-              disabled={disabled}
-              min={min}
-              max={max}
-              step={step}
-              aria-label={label}
-              placeholder={placeholder}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={commit}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  commit()
-                }
-              }}
-              className="number-input-clean w-24 tabular-nums"
-            />
-          </SettingsDisabledControlTooltip>
-          {suffix ? <span className="shrink-0 text-xs text-muted-foreground">{suffix}</span> : null}
         </div>
       }
     />

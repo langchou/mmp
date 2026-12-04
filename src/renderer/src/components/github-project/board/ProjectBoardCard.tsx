@@ -45,7 +45,7 @@ export default function ProjectBoardCard({
             })
       }
       className={cn(
-        'rounded-md border border-border/60 bg-card text-card-foreground p-2 shadow-xs',
+        'mmp-bento-card rounded-2xl border border-border bg-card p-3 text-card-foreground',
         draggable && 'cursor-grab active:cursor-grabbing',
         restricted && 'opacity-60'
       )}

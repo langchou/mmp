@@ -17,7 +17,6 @@ import {
   Users,
   Wrench
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -304,14 +303,14 @@ export function BotSettingsRoot({
   return (
     <>
       {sharing ? <BotShareFlow bot={bot} onClose={() => setSharing(false)} /> : null}
-      <div className="rounded-[10px] bg-foreground/[0.035] p-3">
+      <div className="mmp-bento-card rounded-2xl border border-border bg-card p-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <fieldset disabled={controlsOff} className="contents">
             <BotPictureButton
               bot={bot}
               picture={picture}
-              avatarClassName="size-8 rounded-lg text-sm"
-              className="rounded-lg"
+              avatarClassName="size-8 rounded-xl text-sm"
+              className="rounded-xl"
             />
           </fieldset>
           <div className="min-w-0 flex-1">
@@ -319,26 +318,30 @@ export function BotSettingsRoot({
               <BotNameInlineEdit
                 bot={bot}
                 update={update}
-                className="text-sm font-semibold leading-5"
+                className="text-sm leading-5 font-semibold"
               />
             </fieldset>
             <BotSharedFromLine bot={bot} />
           </div>
-          <div data-slot="bot-settings-actions" className="flex shrink-0 items-center gap-0.5">
+          {!bot.paused ? (
+            <span
+              aria-hidden="true"
+              className="size-2.5 shrink-0 rounded-full border-2 border-status-success bg-status-success-background"
+            />
+          ) : null}
+          <div data-slot="bot-settings-actions" className="flex shrink-0 items-center gap-1">
             <Tooltip>
-              {/* The span keeps the tooltip on hover while the button is off (its host is offline). */}
               <TooltipTrigger asChild>
                 <span className="inline-flex">
-                  <Button
-                    variant="muted-field-icon"
-                    size="icon-sm"
-                    className="size-7"
+                  <button
+                    type="button"
                     aria-label={shareLabel}
                     disabled={controlsOff}
                     onClick={() => setSharing(true)}
+                    className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
                   >
                     <Share2 className="size-3.5" />
-                  </Button>
+                  </button>
                 </span>
               </TooltipTrigger>
               <TooltipContent side="bottom">{shareLabel}</TooltipContent>
@@ -387,15 +390,15 @@ export function BotSettingsRoot({
       <BotSharingGroup bot={bot} open={open} />
       <NotificationsGroup bot={bot} update={update} />
       <div>
-        <Button
-          variant="ghost-destructive"
-          size="sm"
+        <button
+          type="button"
           disabled={controlsOff}
           onClick={() => void deleteBot().then((deleted) => deleted && onDeleted())}
+          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3.5 text-xs font-medium text-destructive transition-colors hover:bg-destructive/15 disabled:pointer-events-none disabled:opacity-50"
         >
-          <Trash2 />
+          <Trash2 className="size-3.5" />
           {t('bots.settingsView.deleteBot', 'Delete bot…')}
-        </Button>
+        </button>
       </div>
     </>
   )

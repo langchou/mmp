@@ -61,8 +61,11 @@ export function renderOrcaAccountSettingsSection(
 export function renderSetupGuideSettingsSection(
   context: SettingsRenderContext,
   t: Translate = translate
-): React.JSX.Element {
-  const { navigation, view } = context
+): React.JSX.Element | null {
+  const { model, navigation, view } = context
+  if (!model.showDesktopOnlySettings) {
+    return null
+  }
   return (
     <SettingsSection
       id="setup-guide"
@@ -256,8 +259,11 @@ export function renderSharedLinksSettingsSection(
 export function renderSessionHistorySettingsSection(
   context: SettingsRenderContext,
   t: Translate = translate
-): React.JSX.Element {
+): React.JSX.Element | null {
   const { model, navigation, view } = context
+  if (!model.showDesktopOnlySettings) {
+    return null
+  }
   return (
     <SettingsSection
       id="session-history"

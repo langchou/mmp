@@ -1,5 +1,6 @@
 import { Fragment, type ReactElement, type ReactNode } from 'react'
 import { RefreshCw, SlidersHorizontal } from 'lucide-react'
+import { cn } from '@/lib/class-names'
 import { Button } from '../ui/button'
 import {
   DropdownMenu,
@@ -76,21 +77,23 @@ type UsageTrackingPaneShellProps = {
 export function UsageTrackingPaneShell(props: UsageTrackingPaneShellProps): React.JSX.Element {
   if (!props.enabled) {
     return (
-      <div className="rounded-lg border border-border/60 bg-card/40 p-4">
+      <div className="mmp-bento-card rounded-2xl border border-border bg-card p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">{props.title}</h3>
+            <h3 className="text-base font-semibold tracking-tight text-foreground">
+              {props.title}
+            </h3>
             <p className="text-sm text-muted-foreground">{props.disabledDescription}</p>
-            {props.failure && (
+            {props.failure ? (
               <p role="alert" className="text-xs text-destructive">
                 {props.failure}
               </p>
-            )}
-            {props.failure && props.retry && (
+            ) : null}
+            {props.failure && props.retry ? (
               <Button variant="outline" size="sm" onClick={() => void props.retry?.onRefresh()}>
                 {props.retry.label}
               </Button>
-            )}
+            ) : null}
           </div>
           <Switch
             checked={false}
@@ -104,27 +107,36 @@ export function UsageTrackingPaneShell(props: UsageTrackingPaneShellProps): Reac
   }
 
   return (
-    <div className="@container space-y-4 rounded-lg border border-border/60 bg-card/30 p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold text-foreground">{props.title}</h3>
-          <p className="mt-1 text-xs text-muted-foreground">{props.status}</p>
-          {props.failure && (
-            <p role="alert" className="mt-1 text-xs text-destructive">
+    <div className="@container space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="rounded-full border border-border/70 bg-secondary/60 px-2.5 py-0.5 font-medium text-foreground/90">
+              {props.selectionSummary}
+            </span>
+            <span className="truncate">{props.status}</span>
+          </div>
+          {props.failure ? (
+            <p role="alert" className="text-xs text-destructive">
               {props.failure}
             </p>
-          )}
+          ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-2 self-start">
+
+        <div className="flex shrink-0 items-center gap-2">
           {props.headerAction}
           <DropdownMenu>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon-xs" aria-label={props.optionsLabel}>
+                    <button
+                      type="button"
+                      aria-label={props.optionsLabel}
+                      className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-secondary/70 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
                       <SlidersHorizontal className="size-3.5" />
-                    </Button>
+                    </button>
                   </DropdownMenuTrigger>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={6}>
@@ -135,44 +147,42 @@ export function UsageTrackingPaneShell(props: UsageTrackingPaneShellProps): Reac
             <DropdownMenuContent align="end" className="w-60">
               {props.filterSections.map((section, index) => (
                 <Fragment key={section.key}>
-                  {index > 0 && <DropdownMenuSeparator />}
+                  {index > 0 ? <DropdownMenuSeparator /> : null}
                   {section}
                 </Fragment>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
+                <button
+                  type="button"
                   onClick={() => void props.onRefresh()}
                   disabled={props.isRefreshing}
                   aria-label={props.refreshAriaLabel}
+                  className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-secondary/70 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45"
                 >
-                  <RefreshCw className={`size-3.5 ${props.isRefreshing ? 'animate-spin' : ''}`} />
-                </Button>
+                  <RefreshCw className={cn('size-3.5', props.isRefreshing && 'animate-spin')} />
+                </button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
                 {props.refreshLabel}
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
+
           <Switch checked aria-label={props.enableLabel} onCheckedChange={props.onEnabledChange} />
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">{props.selectionSummary}</p>
-      </div>
-
       {!props.hasData ? (
-        <div className="rounded-lg border border-dashed border-border/60 bg-card/30 px-4 py-6 text-sm text-muted-foreground">
+        <div className="mmp-bento-card rounded-2xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground">
           {props.emptyMessage}
         </div>
       ) : (
-        props.children
+        <div className="space-y-6">{props.children}</div>
       )}
     </div>
   )

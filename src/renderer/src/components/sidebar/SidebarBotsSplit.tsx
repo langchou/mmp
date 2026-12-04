@@ -173,8 +173,8 @@ export function SidebarBotsSplit({
       ref={containerRef}
       data-sidebar-bots-split=""
       className={cn(
-        'relative flex min-h-12 flex-col border-worktree-sidebar-section-divider pb-2',
-        projectsFirst ? 'scroll-mt-1 border-t' : 'scroll-mb-1 border-b',
+        'relative flex min-h-12 flex-col pb-2',
+        projectsFirst ? 'scroll-mt-1 pt-1' : 'scroll-mb-1',
         'has-[[data-bot-sidebar-search=single-row]]:min-h-34 has-[[data-bot-sidebar-search=multiple-rows]]:min-h-47',
         fillsSidebar ? 'flex-1' : 'max-h-[40%]'
       )}

@@ -36,14 +36,14 @@ export function RecentTabSwitcherOverlay({
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-[100] flex items-start justify-center pt-[12vh]">
       <div
-        className="w-[min(22.5rem,calc(100vw-3rem))] overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-floating"
+        className="mmp-bento-card w-[min(22.5rem,calc(100vw-3rem))] overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-floating"
         role="listbox"
         aria-label={t('auto.components.tab.bar.RecentTabSwitcher.07ad4cd0b7', 'Switch tabs')}
       >
-        <div className="border-b border-border px-2 py-1 text-2xs font-semibold text-muted-foreground">
+        <div className="border-b border-border/70 px-3.5 py-2 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
           {t('auto.components.tab.bar.RecentTabSwitcher.329638ff6f', 'Switch Tab')}
         </div>
-        <div className="max-h-[min(18rem,60vh)] overflow-hidden py-0.5">
+        <div className="max-h-[min(18rem,60vh)] overflow-hidden p-1.5">
           {items.map((item, index) => {
             const selected = index === selectedIndex
             return (
@@ -52,8 +52,8 @@ export function RecentTabSwitcherOverlay({
                 role="option"
                 aria-selected={selected}
                 className={cn(
-                  'flex h-6 items-center gap-1.5 px-2 text-xs',
-                  selected ? 'bg-accent text-accent-foreground' : 'text-foreground'
+                  'flex h-7 items-center gap-2 rounded-full px-3 text-xs font-medium',
+                  selected ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'
                 )}
               >
                 <TabIcon item={item} />

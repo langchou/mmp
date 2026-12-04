@@ -4,15 +4,15 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/class-names'
 
 const cardVariants = cva(
-  'flex flex-col rounded-xl border border-border/50 bg-card text-card-foreground shadow-sm',
+  'mmp-bento-card flex flex-col rounded-2xl border border-border bg-card text-card-foreground shadow-xs',
   {
     variants: {
       size: {
         default: 'gap-6 py-6',
-        sm: 'gap-3 py-2.5 shadow-xs',
+        sm: 'gap-3 rounded-xl py-2.5',
         list: 'gap-6 py-1',
         // A bottom-right notification card: content owns its padding; notice surface, edge and shadow.
-        notice: 'gap-0 border-(--notice-border) bg-(--notice-surface) py-0 shadow-notice'
+        notice: 'gap-0 rounded-xl border-(--notice-border) bg-(--notice-surface) py-0 shadow-notice'
       }
     },
     defaultVariants: { size: 'default' }

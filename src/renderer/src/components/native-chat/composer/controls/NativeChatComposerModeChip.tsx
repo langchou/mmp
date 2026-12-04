@@ -20,8 +20,8 @@ export function NativeChatComposerModeChip({
       <TooltipTrigger asChild>
         <Button
           type="button"
-          variant="secondary"
-          size="xs"
+          variant="secondary-pill"
+          size="pill"
           aria-label={exitLabel}
           onClick={onExit}
           disabled={disabled}

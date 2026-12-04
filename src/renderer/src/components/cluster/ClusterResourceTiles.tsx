@@ -1,4 +1,5 @@
 import React from 'react'
+import { cn } from '@/lib/class-names'
 import type { ClusterNodeStatus, ClusterNodeTelemetry } from '@/web/server-first/cluster-client'
 
 const GIB = 1024 * 1024 * 1024
@@ -22,10 +23,10 @@ export function formatUptime(seconds: number | null | undefined): string {
   const hours = Math.floor((seconds % 86_400) / 3_600)
   const minutes = Math.floor((seconds % 3_600) / 60)
   if (days > 0) {
-    return `${days}天 ${hours}小时`
+    return `${days}天 ${hours}时`
   }
   if (hours > 0) {
-    return `${hours}小时 ${minutes}分`
+    return `${hours}时 ${minutes}分`
   }
   return `${Math.max(1, minutes)}分钟`
 }
@@ -107,32 +108,6 @@ export function resolveDiskStats(telemetry: ClusterNodeTelemetry): {
   return { total, free, used, usedPct }
 }
 
-export function usageBarFillClass(percent: number | null): string {
-  if (percent === null) {
-    return 'bg-muted-foreground/30'
-  }
-  if (percent >= 85) {
-    return 'bg-destructive'
-  }
-  if (percent >= 70) {
-    return 'bg-status-warning'
-  }
-  return 'bg-status-success'
-}
-
-export function usageBadgeTextClass(percent: number | null): string {
-  if (percent === null) {
-    return 'text-muted-foreground'
-  }
-  if (percent >= 85) {
-    return 'text-destructive'
-  }
-  if (percent >= 70) {
-    return 'text-status-warning-text'
-  }
-  return 'text-status-success'
-}
-
 export function NodeStatusDot({
   status,
   cordoned
@@ -141,86 +116,50 @@ export function NodeStatusDot({
   cordoned: boolean
 }): React.JSX.Element {
   const isHealthy = status === 'online' && !cordoned
-  const dotClass = isHealthy
-    ? 'bg-status-success'
-    : status === 'online' || status === 'updating'
-      ? 'bg-status-warning'
-      : 'bg-muted-foreground/50'
+  const isWarning = status === 'online' || status === 'updating'
 
   return (
     <span
-      className="relative flex size-2.5 shrink-0 items-center justify-center"
       aria-hidden="true"
-    >
-      {isHealthy ? (
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-status-success opacity-35" />
-      ) : null}
-      <span className={`relative inline-flex size-2 rounded-full ${dotClass}`} />
-    </span>
+      className={cn(
+        'inline-flex size-3.5 shrink-0 rounded-full border-2 transition-colors',
+        isHealthy
+          ? 'border-status-success bg-status-success-background'
+          : isWarning
+            ? 'border-status-warning bg-status-warning-background'
+            : 'border-muted-foreground/50 bg-transparent'
+      )}
+    />
   )
 }
 
-export function ClusterUsageBar({ percent }: { percent: number | null }): React.JSX.Element {
+export function ClusterUsageBar({
+  percent,
+  invertVitality = false
+}: {
+  percent: number | null
+  invertVitality?: boolean
+}): React.JSX.Element {
   const clamped = percent === null ? 0 : Math.min(100, Math.max(0, percent))
+  const isCritical = percent !== null && (invertVitality ? percent <= 15 : percent >= 85)
+  const isWarning =
+    percent !== null && !isCritical && (invertVitality ? percent <= 30 : percent >= 70)
+
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+    <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
       <div
-        className={`h-full rounded-full transition-[width] duration-300 ${usageBarFillClass(percent)}`}
+        className={cn(
+          'h-full rounded-full transition-[width] duration-300',
+          percent === null
+            ? 'bg-muted-foreground/30'
+            : isCritical
+              ? 'bg-destructive'
+              : isWarning
+                ? 'bg-status-warning'
+                : 'mmp-vitality-bar bg-status-success'
+        )}
         style={{ width: `${clamped}%` }}
       />
-    </div>
-  )
-}
-
-export function ClusterSummaryKpiCard({
-  label,
-  icon,
-  primary,
-  secondary,
-  percent,
-  segments,
-  footnote
-}: {
-  label: string
-  icon: React.ReactNode
-  primary: string
-  secondary?: string
-  percent?: number | null
-  segments?: { key: string; pct: number; className: string }[]
-  footnote: string
-}): React.JSX.Element {
-  return (
-    <div className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-card px-3.5 py-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
-        <span className="text-muted-foreground">{icon}</span>
-      </div>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-foreground tabular-nums">
-          {primary}
-        </span>
-        {secondary ? (
-          <span className="whitespace-nowrap font-mono text-[11px] text-muted-foreground tabular-nums">
-            {secondary}
-          </span>
-        ) : null}
-      </div>
-      {segments ? (
-        <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          {segments.map((seg) =>
-            seg.pct > 0 ? (
-              <div
-                key={seg.key}
-                className={`h-full transition-[width] duration-300 ${seg.className}`}
-                style={{ width: `${Math.min(100, Math.max(0, seg.pct))}%` }}
-              />
-            ) : null
-          )}
-        </div>
-      ) : percent !== undefined ? (
-        <ClusterUsageBar percent={percent} />
-      ) : null}
-      <div className="truncate text-[11px] text-muted-foreground tabular-nums">{footnote}</div>
     </div>
   )
 }
@@ -229,7 +168,6 @@ export function ClusterNodeResourceTile({
   title,
   icon,
   rightBadge,
-  rightBadgeClass,
   heroValue,
   heroSuffix,
   percent,
@@ -238,47 +176,61 @@ export function ClusterNodeResourceTile({
   title: string
   icon: React.ReactNode
   rightBadge: string
-  rightBadgeClass?: string
   heroValue: string
   heroSuffix?: string
   percent: number | null
   rows: { label: string; value: string; mono?: boolean }[]
 }): React.JSX.Element {
+  const isCritical = percent !== null && percent >= 85
+  const isWarning = percent !== null && !isCritical && percent >= 70
+
   return (
-    <div className="flex flex-col rounded-md border border-border/80 bg-muted/25 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-          <span className="text-muted-foreground">{icon}</span>
-          <span>{title}</span>
-        </div>
-        <span
-          className={`font-mono text-[11px] font-medium tabular-nums ${rightBadgeClass ?? 'text-muted-foreground'}`}
-        >
-          {rightBadge}
-        </span>
-      </div>
-
-      <div className="mt-2 flex items-baseline gap-1.5">
-        <span className="text-base font-semibold tracking-tight text-foreground tabular-nums">
-          {heroValue}
-        </span>
-        {heroSuffix ? (
-          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-            {heroSuffix}
+    <div className="flex flex-col justify-between gap-2.5">
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {icon}
+            <span>{title}</span>
+          </div>
+          <span
+            className={cn(
+              'font-mono text-xs font-medium tabular-nums',
+              percent === null
+                ? 'text-muted-foreground'
+                : isCritical
+                  ? 'text-destructive'
+                  : isWarning
+                    ? 'text-status-warning-text'
+                    : 'text-status-success'
+            )}
+          >
+            {rightBadge}
           </span>
-        ) : null}
+        </div>
+
+        <div className="mt-1.5 flex items-baseline gap-1.5">
+          <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            {heroValue}
+          </span>
+          {heroSuffix ? (
+            <span className="text-xs text-muted-foreground tabular-nums">{heroSuffix}</span>
+          ) : null}
+        </div>
+
+        <div className="mt-2.5">
+          <ClusterUsageBar percent={percent} />
+        </div>
       </div>
 
-      <div className="mt-2">
-        <ClusterUsageBar percent={percent} />
-      </div>
-
-      <dl className="mt-2.5 space-y-1 text-[11px]">
+      <dl className="grid grid-cols-3 gap-2 pt-1">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-center justify-between gap-3">
-            <dt className="shrink-0 text-muted-foreground">{row.label}</dt>
+          <div key={row.label} className="min-w-0">
+            <dt className="truncate text-2xs text-muted-foreground">{row.label}</dt>
             <dd
-              className={`min-w-0 truncate text-right text-foreground/90 tabular-nums ${row.mono ? 'font-mono' : ''}`}
+              className={cn(
+                'mt-0.5 truncate text-xs font-medium text-foreground tabular-nums',
+                row.mono && 'font-mono text-2xs'
+              )}
               title={row.value}
             >
               {row.value}

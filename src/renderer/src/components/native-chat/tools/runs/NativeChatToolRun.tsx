@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
-import { Check } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
@@ -45,13 +45,10 @@ export function NativeChatToolRun({
   blocks,
   previousTodoWrite,
   previousUpdatePlan,
-  revealedDiff,
-  onRevealDiff,
   subagentGroups = NO_SUBAGENT_GROUPS,
   onOpenSubagent,
   backgroundTasks = NO_BACKGROUND_TASKS,
   followsProse = true,
-  expandSignal,
   activeTurnIsWorking,
   trailing,
   disclosureId,
@@ -86,12 +83,9 @@ export function NativeChatToolRun({
   // This row owns the language subscription for its tool, diff, and task labels.
   useTranslation()
   const spacing = followsProse ? 'mt-2' : undefined
-  // Key reader overrides by controlling disclosure state so returning restores them without mid-render store writes.
-  const runKey =
-    disclosureId === undefined
-      ? undefined
-      : `run:${disclosureId}:${expandSignal}:${revealedDiff?.requestId ?? '-'}`
-  const { open, setOpen } = useNativeChatDisclosure(runKey, revealedDiff ? true : expandSignal)
+  // Collapse all tool runs by default; user clicks to inspect individual tool call rows.
+  const runKey = disclosureId === undefined ? undefined : `run:${disclosureId}`
+  const { open, setOpen } = useNativeChatDisclosure(runKey, false)
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
 
   // Share the renderability predicate with slot selection so childless groups cannot create empty margin wrappers.
@@ -158,8 +152,8 @@ export function NativeChatToolRun({
         />
       ) : null}
       {!showsHeader ? null : (
-        <div className="flex items-start gap-1">
-          {/* Keep one header across live/settled states; summary line-height aligns marks and wrapped text. */}
+        <div className="flex items-center gap-1.5">
+          {/* Compact Obsidian capsule pill; expands only when clicked. */}
           <button
             type="button"
             onClick={() => {
@@ -168,26 +162,32 @@ export function NativeChatToolRun({
               }
               setOpen(!open)
             }}
-            className="group/tool-run flex min-h-6 min-w-0 flex-1 items-start gap-1.5 rounded-md py-0.5 text-left text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="group/tool-run inline-flex min-h-7 max-w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/70 bg-secondary/70 px-3 py-1 text-left text-xs transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-expanded={open}
             aria-live="polite"
             data-native-chat-tool-run-state={live ? 'live' : 'settled'}
           >
+            <ChevronRight
+              aria-hidden
+              className={cn(
+                'size-3.5 shrink-0 text-chat-foreground-faint transition-transform motion-reduce:transition-none',
+                open && 'rotate-90'
+              )}
+            />
             {settledHeaderIcon ? (
-              <span className="flex h-[1lh] shrink-0 items-center">
+              <span className="flex shrink-0 items-center">
                 <NativeChatToolRunIcon
                   iconName={settledHeaderIcon}
                   className="text-chat-foreground-faint"
                 />
               </span>
             ) : null}
-            {/* Keep the collapsed header bounded; the tool detail carries the full command. */}
             <span
               className={cn(
-                'min-w-0 line-clamp-2 whitespace-normal break-words text-sm leading-relaxed transition-colors',
+                'min-w-0 truncate text-xs transition-colors',
                 live
-                  ? 'max-w-[72%] shrink-0 animate-pulse text-chat-foreground motion-reduce:animate-none'
-                  : 'min-w-0 text-chat-foreground-faint group-hover/tool-run:text-chat-foreground'
+                  ? 'animate-pulse text-chat-foreground motion-reduce:animate-none'
+                  : 'text-chat-foreground-faint group-hover/tool-run:text-chat-foreground'
               )}
             >
               {runSentence ?? fallbackLabel}
@@ -198,15 +198,13 @@ export function NativeChatToolRun({
             />
             {/* Mark only stated success after settlement; idle gaps between live calls are not completion. */}
             {!live && runSucceeded ? (
-              <span className="flex h-[1lh] shrink-0 items-center">
-                <Check aria-hidden className="size-3 shrink-0 text-chat-foreground-faint" />
+              <span className="flex shrink-0 items-center">
+                <Check aria-hidden className="size-3 shrink-0 text-status-success" />
               </span>
             ) : null}
             {latestCallLabel ? (
-              <span className="flex h-[1lh] min-w-0 items-center">
-                <span className="min-w-0 truncate font-sans text-xs text-chat-foreground-faint">
-                  {latestCallLabel}
-                </span>
+              <span className="min-w-0 truncate font-sans text-xs text-chat-foreground-faint">
+                {latestCallLabel}
               </span>
             ) : null}
           </button>
@@ -220,16 +218,16 @@ export function NativeChatToolRun({
         className="mb-0 mt-1"
       />
       <NativeChatExpandable open={open && showsHeader}>
-        <NativeChatToolRunMemberList
-          blocks={blocks}
-          headerBlocks={headerBlocks}
-          asides={asides}
-          previousTodoWrite={previousTodoWrite}
-          previousUpdatePlan={previousUpdatePlan}
-          revealedDiff={revealedDiff}
-          onRevealDiff={onRevealDiff}
-          disclosureId={disclosureId}
-        />
+        <div className="mt-1.5 pl-2">
+          <NativeChatToolRunMemberList
+            blocks={blocks}
+            headerBlocks={headerBlocks}
+            asides={asides}
+            previousTodoWrite={previousTodoWrite}
+            previousUpdatePlan={previousUpdatePlan}
+            disclosureId={disclosureId}
+          />
+        </div>
       </NativeChatExpandable>
     </div>
   )

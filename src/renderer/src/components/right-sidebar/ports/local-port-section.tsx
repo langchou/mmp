@@ -35,24 +35,24 @@ export function LocalPortSection({
   }
 
   return (
-    <div className="px-3 pt-2">
+    <div className="px-2.5 pt-2">
       <button
         type="button"
-        className="sticky top-0 z-10 mb-1 flex w-full items-center gap-1 border-b border-border/40 bg-background py-1 text-left text-muted-foreground transition-colors hover:text-foreground"
+        className="sticky top-0 z-10 mb-1.5 flex w-full cursor-pointer items-center gap-1.5 bg-sidebar/95 px-1 py-1 text-left text-muted-foreground transition-colors hover:text-foreground"
         onClick={onToggle}
         aria-expanded={!collapsed}
         aria-controls={`local-port-section-${id}`}
       >
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          {title}
-        </span>
-        {ports.length > 0 && (
-          <span className="text-[10px] text-muted-foreground/60 ml-1">{ports.length}</span>
-        )}
         <ChevronRight
           size={12}
           className={cn('shrink-0 transition-transform', !collapsed && 'rotate-90')}
         />
+        <span className="text-xs font-medium text-muted-foreground">{title}</span>
+        {ports.length > 0 && (
+          <span className="rounded-full bg-secondary px-1.5 py-0.5 text-3xs leading-none text-foreground tabular-nums">
+            {ports.length}
+          </span>
+        )}
       </button>
       {!collapsed && (
         <div id={`local-port-section-${id}`}>

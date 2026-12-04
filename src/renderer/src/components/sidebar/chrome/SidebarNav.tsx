@@ -10,6 +10,7 @@ import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry
 import { SidebarClusterNavButton } from '../../cluster/SidebarClusterNavButton'
 import { HideSidebarMenu, SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
 import { useTranslate } from '@/i18n/use-translate'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
@@ -83,7 +84,7 @@ const SidebarNav = React.memo(function SidebarNav() {
 
   return (
     <div
-      className="flex flex-col gap-0.5 px-2 pt-2 pb-1"
+      className="flex flex-col gap-1 px-2.5 pt-2 pb-1.5"
       data-contextual-tour-target="sidebar-navigation"
     >
       <button
@@ -97,12 +98,9 @@ const SidebarNav = React.memo(function SidebarNav() {
                 'Search worktrees and browser tabs'
               )
         }
-        className="group flex w-full items-center gap-2 rounded-md bg-worktree-sidebar-foreground/5 px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/60 transition-colors hover:bg-worktree-sidebar-foreground/8"
+        className="group flex h-8 w-full cursor-pointer items-center gap-2 rounded-full border border-border/70 bg-secondary/70 px-3 text-left text-[13px] font-medium tracking-tight text-muted-foreground transition-colors hover:border-border hover:bg-secondary hover:text-foreground"
       >
-        <Search
-          className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-          strokeWidth={1.75}
-        />
+        <Search className="size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
         <span className="flex-1">
           {t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
         </span>
@@ -112,15 +110,15 @@ const SidebarNav = React.memo(function SidebarNav() {
               key={combo.keys.join('-')}
               keys={combo.keys}
               doubleTap={combo.doubleTap}
-              className="inline-flex gap-0.5"
-              keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
-              separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
+              size="compact"
             />
           ))}
         </span>
       </button>
-      <SidebarClusterNavButton />
-      <SetupGuideSidebarEntry />
+      <div className="[&>button]:rounded-full [&>button]:border [&>button]:border-transparent [&>button]:px-3 [&>button[aria-current=page]]:border-border [&>button[aria-current=page]]:bg-accent [&>button[aria-current=page]]:shadow-xs">
+        <SidebarClusterNavButton />
+      </div>
+      {isWebClientLocation() ? null : <SetupGuideSidebarEntry />}
       {appRailVisible ? null : (
         <React.Suspense fallback={null}>
           <LazySidebarTaskNavButton />
@@ -134,10 +132,10 @@ const SidebarNav = React.memo(function SidebarNav() {
               onClick={openArtifactsPage}
               aria-current={artifactsActive ? 'page' : undefined}
               className={cn(
-                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+                'flex w-full cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
                 artifactsActive
-                  ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                  : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
+                  ? 'border-border bg-accent text-foreground shadow-xs'
+                  : 'border-transparent text-muted-foreground hover:border-border/60 hover:bg-secondary/65 hover:text-foreground'
               )}
             >
               <Files
@@ -150,6 +148,12 @@ const SidebarNav = React.memo(function SidebarNav() {
               <span className="flex-1">
                 {t('auto.components.sidebar.SidebarNav.artifacts', 'Artifacts')}
               </span>
+              {artifactsActive ? (
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full border-[1.5px] border-status-success"
+                />
+              ) : null}
             </button>
           </ContextMenuTrigger>
           <HideSidebarMenu onHide={hideArtifactsButton} />
@@ -163,10 +167,10 @@ const SidebarNav = React.memo(function SidebarNav() {
               onClick={openSkillsPage}
               aria-current={skillsActive ? 'page' : undefined}
               className={cn(
-                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+                'flex w-full cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
                 skillsActive
-                  ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                  : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
+                  ? 'border-border bg-accent text-foreground shadow-xs'
+                  : 'border-transparent text-muted-foreground hover:border-border/60 hover:bg-secondary/65 hover:text-foreground'
               )}
             >
               <BookOpen
@@ -179,6 +183,12 @@ const SidebarNav = React.memo(function SidebarNav() {
               <span className="flex-1">
                 {t('auto.components.sidebar.SidebarNav.skills', 'Skills')}
               </span>
+              {skillsActive ? (
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full border-[1.5px] border-status-success"
+                />
+              ) : null}
             </button>
           </ContextMenuTrigger>
           <HideSidebarMenu onHide={hideSkillsButton} />

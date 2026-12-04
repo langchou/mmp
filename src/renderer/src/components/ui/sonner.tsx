@@ -56,12 +56,12 @@ const TOASTER_STYLE: React.CSSProperties & Record<`--${string}`, string> = {
   '--normal-bg': 'var(--notice-surface)',
   '--normal-text': 'var(--popover-foreground)',
   '--normal-border': 'var(--notice-border)',
-  '--border-radius': 'var(--radius)',
+  '--border-radius': 'var(--radius-2xl)',
   '--width': 'min(26rem, calc(100vw - 2rem))'
 }
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const theme = useAppStore((s) => s.settings?.theme) || 'system'
+  const theme = useAppStore((s) => s.settings?.theme) || 'dark'
   const wrapperRef = useRef<HTMLDivElement>(null)
   useNotificationCardLayoutVarReader(wrapperRef)
   const { raised, trackActionOverModal } = useToasterModalLayer(wrapperRef)
@@ -103,11 +103,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
         mobileOffset={TOASTER_OFFSET}
         className="toaster group"
         icons={{
-          success: <CircleCheckIcon className="size-4" />,
-          info: <InfoIcon className="size-4" />,
-          warning: <TriangleAlertIcon className="size-4" />,
-          error: <OctagonXIcon className="size-4" />,
-          loading: <Loader2Icon className="size-4 animate-spin" />
+          success: <CircleCheckIcon className="size-4 text-status-success" />,
+          info: <InfoIcon className="size-4 text-muted-foreground" />,
+          warning: <TriangleAlertIcon className="size-4 text-status-warning" />,
+          error: <OctagonXIcon className="size-4 text-destructive" />,
+          loading: <Loader2Icon className="size-4 animate-spin text-muted-foreground" />
         }}
         style={TOASTER_STYLE}
         {...props}

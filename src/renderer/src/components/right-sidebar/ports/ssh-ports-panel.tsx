@@ -154,17 +154,17 @@ export function SshPortsPanel({
   }
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto scrollbar-sleek">
-      <div className="flex items-center justify-between px-3 py-2 border-b border-border">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className="scrollbar-sleek flex h-full flex-col overflow-y-auto">
+      <div className="flex items-center justify-between px-3 pt-2 pb-1">
+        <span className="text-xs font-medium text-muted-foreground">
           {t('auto.components.right.sidebar.PortsPanel.6bc058dbe1', 'Ports')}
         </span>
         <button
           type="button"
-          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-secondary/70 px-2.5 py-1 text-2xs font-medium text-foreground transition-colors hover:bg-accent"
           onClick={() => setDialogState({ mode: 'add', owner, defaults: {} })}
         >
-          <Plus size={14} />
+          <Plus size={12} />
           {t('auto.components.right.sidebar.PortsPanel.a103dae837', 'Add')}
         </button>
       </div>
@@ -244,23 +244,25 @@ export function SshPortsPanel({
       )}
 
       {allForwards.length === 0 && unrestoredForwards.length === 0 && allDetected.length === 0 && (
-        <div className="flex flex-col items-center justify-center flex-1 px-4 text-center text-muted-foreground">
-          <p className="text-sm">
-            {t('auto.components.right.sidebar.PortsPanel.1f0d2a24f9', 'No forwarded ports')}
-          </p>
-          <p className="text-xs mt-1 mb-3">
-            {t(
-              'auto.components.right.sidebar.PortsPanel.04efd3dad4',
-              'Forward a port to access remote services on your local machine.'
-            )}
-          </p>
-          <button
-            type="button"
-            className="text-xs px-3 py-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-            onClick={() => setDialogState({ mode: 'add', owner, defaults: {} })}
-          >
-            {t('auto.components.right.sidebar.PortsPanel.907eb53ed2', 'Forward a Port')}
-          </button>
+        <div className="flex flex-1 items-center justify-center p-4">
+          <div className="mmp-bento-card flex w-full max-w-68 flex-col items-center px-5 py-7 text-center text-muted-foreground">
+            <p className="text-xs font-medium text-foreground">
+              {t('auto.components.right.sidebar.PortsPanel.1f0d2a24f9', 'No forwarded ports')}
+            </p>
+            <p className="mt-1 mb-3 text-2xs">
+              {t(
+                'auto.components.right.sidebar.PortsPanel.04efd3dad4',
+                'Forward a port to access remote services on your local machine.'
+              )}
+            </p>
+            <button
+              type="button"
+              className="inline-flex cursor-pointer items-center rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              onClick={() => setDialogState({ mode: 'add', owner, defaults: {} })}
+            >
+              {t('auto.components.right.sidebar.PortsPanel.907eb53ed2', 'Forward a Port')}
+            </button>
+          </div>
         </div>
       )}
 

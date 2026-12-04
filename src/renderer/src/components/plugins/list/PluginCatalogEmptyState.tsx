@@ -22,17 +22,17 @@ export function PluginCatalogEmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center',
-        destructive ? 'border-destructive/30 bg-destructive/5' : 'border-border/80 bg-muted/20',
+        'mmp-bento-card flex flex-col items-center justify-center rounded-2xl border px-6 py-12 text-center',
+        destructive ? 'border-destructive/30 bg-destructive/5' : 'border-border bg-card',
         className
       )}
     >
       <div
         className={cn(
-          'mb-4 flex size-12 items-center justify-center rounded-2xl border shadow-xs',
+          'mb-4 flex size-12 items-center justify-center rounded-xl',
           destructive
-            ? 'border-destructive/25 bg-destructive/10 text-destructive'
-            : 'border-border/70 bg-card text-muted-foreground'
+            ? 'border border-destructive/25 bg-destructive/10 text-destructive'
+            : 'mmp-silver-emblem'
         )}
       >
         <Icon className="size-5" aria-hidden="true" />
@@ -48,7 +48,7 @@ export function PluginCatalogEmptyState({
       {description ? (
         <p
           className={cn(
-            'mt-1.5 max-w-sm text-[13px] leading-5',
+            'mt-1.5 max-w-sm text-xs leading-5',
             destructive ? 'text-destructive/90' : 'text-muted-foreground'
           )}
         >

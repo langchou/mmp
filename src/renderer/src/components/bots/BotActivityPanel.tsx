@@ -222,6 +222,32 @@ function BotActivityTab({ bot }: { bot: Bot }): React.JSX.Element {
           }
         />
       </BotPanelStickyHeader>
+      <div className="grid grid-cols-3 gap-3 px-1">
+        <div className="min-w-0">
+          <div className="truncate text-2xs text-muted-foreground">
+            {t('bots.items.status.needsYou', 'Needs you')}
+          </div>
+          <div className="mt-0.5 text-base font-semibold tracking-tight text-foreground tabular-nums">
+            {needsYou}
+          </div>
+        </div>
+        <div className="min-w-0">
+          <div className="truncate text-2xs text-muted-foreground">
+            {t('bots.automations.title', 'Automations')}
+          </div>
+          <div className="mt-0.5 text-base font-semibold tracking-tight text-foreground tabular-nums">
+            {automationRows.length}
+          </div>
+        </div>
+        <div className="min-w-0">
+          <div className="truncate text-2xs text-muted-foreground">
+            {t('bots.upNext.title', 'Suggestions')}
+          </div>
+          <div className="mt-0.5 text-base font-semibold tracking-tight text-foreground tabular-nums">
+            {activity.upNext?.items.length ?? 0}
+          </div>
+        </div>
+      </div>
       <fieldset disabled={offline} className={`contents ${BOT_PANEL_STICKY_HEADER_CLEARANCE}`}>
         {read ? <BotItemsFilterChips filter={filter} onFilter={setFilter} /> : null}
         {read && items.refreshFailed ? <BotItemsReadFailed stale onRetry={items.retry} /> : null}

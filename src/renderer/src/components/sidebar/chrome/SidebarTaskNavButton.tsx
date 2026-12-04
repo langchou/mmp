@@ -160,10 +160,10 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
             aria-current={tasksActive ? 'page' : undefined}
             data-contextual-tour-target="sidebar-tasks"
             className={cn(
-              'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+              'flex w-full cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
               tasksActive
-                ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                : 'text-worktree-sidebar-foreground/60 group-hover:bg-worktree-sidebar-foreground/8'
+                ? 'border-border bg-accent text-foreground shadow-xs'
+                : 'border-transparent text-muted-foreground group-hover:border-border/60 group-hover:bg-secondary/65 group-hover:text-foreground'
             )}
           >
             <List
@@ -173,8 +173,14 @@ export function SidebarTaskNavButton(): React.JSX.Element | null {
             <span className="flex-1">
               {t('auto.components.sidebar.SidebarNav.fee535205b', 'Tasks')}
             </span>
+            {tasksActive ? (
+              <span
+                aria-hidden="true"
+                className="size-2 shrink-0 rounded-full border-[1.5px] border-status-success can-hover:group-hover:opacity-0"
+              />
+            ) : null}
           </button>
-          <span className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 can-hover:pointer-events-none can-hover:opacity-0 can-hover:group-hover:pointer-events-auto can-hover:group-hover:opacity-100 can-hover:group-focus-within:pointer-events-auto can-hover:group-focus-within:opacity-100">
+          <span className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1 can-hover:pointer-events-none can-hover:opacity-0 can-hover:group-hover:pointer-events-auto can-hover:group-hover:opacity-100 can-hover:group-focus-within:pointer-events-auto can-hover:group-focus-within:opacity-100">
             {visibleTaskProviders.includes('github') ? (
               <TaskProviderShortcut
                 label={t('auto.components.sidebar.SidebarNav.0ccba862b8', 'Open GitHub tasks')}

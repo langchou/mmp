@@ -52,9 +52,11 @@ function ToggleGroup({
       data-spacing={spacing}
       style={{ '--gap': spacing } as React.CSSProperties}
       className={cn(
-        'group/toggle-group flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=default]:data-[variant=outline]:shadow-xs',
-        variant === 'segmented-card' && 'grid w-full grid-cols-2 rounded-md bg-muted p-0.5',
-        variant === 'segmented-pill' && 'shrink-0 bg-foreground/7 p-0.5',
+        'group/toggle-group flex w-fit items-center gap-[--spacing(var(--gap))] rounded-lg data-[spacing=default]:data-[variant=outline]:shadow-xs',
+        variant === 'segmented-card' &&
+          'grid w-full grid-cols-2 rounded-full border border-border/60 bg-secondary/80 p-1',
+        variant === 'segmented-pill' &&
+          'shrink-0 rounded-full border border-border/60 bg-secondary/80 p-0.5',
         // A rail page's view row: flush tabs sharing the toolbar's bottom hairline.
         variant === 'underline' && 'h-full shrink-0 items-stretch gap-4.5 rounded-none',
         className
@@ -95,12 +97,11 @@ function ToggleGroupItem({
         'w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10',
         context.density === 'compact' ? 'data-[size=xs]:px-1' : 'data-[size=xs]:px-2',
         'data-[spacing=0]:rounded-none data-[spacing=0]:shadow-none data-[spacing=0]:first:rounded-l-md data-[spacing=0]:last:rounded-r-md data-[spacing=0]:data-[variant=outline]:border-l-0 data-[spacing=0]:data-[variant=outline]:first:border-l',
-        // Why foreground-derived cues: themes often paint --card and --muted the same, hiding a card-only thumb.
         selectedVariant === 'segmented-card' &&
-          'h-7 rounded-sm border-0 bg-transparent text-muted-foreground shadow-none hover:bg-card/70 hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-card-foreground data-[state=on]:shadow-xs data-[state=on]:inset-ring-1 data-[state=on]:inset-ring-foreground/12',
-        // Compact pill for a block header: 20px segments, the same foreground-derived thumb.
+          'h-7 rounded-full border-0 bg-transparent text-muted-foreground shadow-none hover:bg-accent/60 hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-xs dark:data-[state=on]:bg-accent dark:data-[state=on]:inset-ring-1 dark:data-[state=on]:inset-ring-border',
+        // Compact capsule pill for a block header: 24px segments with smoked thumb.
         selectedVariant === 'segmented-pill' &&
-          'h-5 rounded-sm border-0 bg-transparent px-2 text-xs font-normal text-muted-foreground shadow-none hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-card-foreground data-[state=on]:inset-ring-1 data-[state=on]:inset-ring-foreground/12',
+          'h-6 rounded-full border-0 bg-transparent px-2.5 text-xs font-medium text-muted-foreground shadow-none hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-xs dark:data-[state=on]:bg-accent dark:data-[state=on]:inset-ring-1 dark:data-[state=on]:inset-ring-border',
         selectedVariant === 'underline' && RAIL_UNDERLINE_ITEM_CLASS,
         className
       )}

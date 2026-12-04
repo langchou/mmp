@@ -288,7 +288,7 @@ export function NativeChatQuestionCard({
           className={cn(
             'flex min-h-0 flex-col',
             joinedAbove !== null &&
-              'rounded-xl shadow-sm [&_[data-native-chat-joined-card]]:border-primary/28'
+              'rounded-2xl shadow-sm [&_[data-native-chat-joined-card]]:border-border'
           )}
         >
           {joinedAbove}
@@ -296,7 +296,7 @@ export function NativeChatQuestionCard({
             ref={surfaceRef}
             data-native-chat-dock-clip
             className={cn(
-              'native-chat-question-card-surface scrollbar-sleek relative z-[1] flex min-h-0 flex-col overflow-y-auto rounded-xl border border-primary/28 bg-chat-canvas bg-[linear-gradient(var(--color-chat-composer-surface),var(--color-chat-composer-surface))]',
+              'mmp-bento-card native-chat-question-card-surface scrollbar-sleek relative z-[1] flex min-h-0 flex-col overflow-y-auto rounded-2xl border border-border bg-chat-canvas bg-[linear-gradient(var(--color-chat-composer-surface),var(--color-chat-composer-surface))]',
               joinedAbove !== null ? 'rounded-t-none' : 'shadow-sm',
               look?.surfaceClassName
             )}
@@ -336,19 +336,26 @@ export function NativeChatQuestionCard({
                   className="native-chat-question-card-options min-h-0 shrink-0 overflow-visible px-3.5 pt-2.5 pb-1"
                 >
                   <div data-native-chat-dock-content className="flex flex-col gap-1.5">
-                    {q.options.map((opt, i) => (
-                      <NativeChatQuestionOption
-                        key={`${i}:${opt.label}`}
-                        badge={String(i + 1)}
-                        label={opt.label}
-                        description={opt.description}
-                        preview={opt.preview}
-                        selected={(selections[index] ?? []).includes(i)}
-                        disabled={isSubmitting}
-                        onSelect={() => pickOption(i)}
-                        onEnter={() => pickOption(i, 'enter')}
-                      />
-                    ))}
+                    {(() => {
+                      const seen = new Map<string, number>()
+                      return q.options.map((opt, i) => {
+                        const count = (seen.get(opt.label) ?? 0) + 1
+                        seen.set(opt.label, count)
+                        return (
+                          <NativeChatQuestionOption
+                            key={`${opt.label}:${count}`}
+                            badge={String(i + 1)}
+                            label={opt.label}
+                            description={opt.description}
+                            preview={opt.preview}
+                            selected={(selections[index] ?? []).includes(i)}
+                            disabled={isSubmitting}
+                            onSelect={() => pickOption(i)}
+                            onEnter={() => pickOption(i, 'enter')}
+                          />
+                        )
+                      })
+                    })()}
                   </div>
                 </div>
               ) : null}
@@ -381,7 +388,7 @@ export function NativeChatQuestionCard({
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => goTo(index - 1)}
-                  className="inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-[length:calc(var(--chat-ui-size,var(--text-sm))*13/14)] font-semibold text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground/45 disabled:opacity-50"
+                  className="inline-flex h-8 shrink-0 items-center rounded-full px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                 >
                   {t('components.native-chat.question.back', 'Back')}
                 </button>

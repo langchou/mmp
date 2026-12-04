@@ -108,7 +108,13 @@ export function BotPanelSection({
   const bodyId = useId()
   const open = fold?.open ?? true
   return (
-    <section ref={ref} className={cn('flex flex-col gap-0.5', className)}>
+    <section
+      ref={ref}
+      className={cn(
+        'mmp-bento-card flex flex-col gap-1 rounded-2xl border border-border bg-card p-2',
+        className
+      )}
+    >
       <BotPanelSectionHeader
         title={title}
         fold={fold}

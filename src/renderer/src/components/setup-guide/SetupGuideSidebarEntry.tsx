@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useAppStore } from '@/store/index'
 import type { FeatureWallSetupStepId } from '../../../../shared/feature-education/explore/feature-wall-setup-steps'
@@ -81,7 +82,7 @@ export function SetupGuideSidebarEntry(): React.JSX.Element | null {
     setSetupGuideSidebarDismissed(true)
   }, [setSetupGuideSidebarDismissed])
 
-  if (!renderedProgress) {
+  if (!renderedProgress || isWebClientLocation()) {
     return null
   }
 

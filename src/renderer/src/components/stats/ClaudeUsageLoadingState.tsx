@@ -1,5 +1,5 @@
 import { RefreshCw } from 'lucide-react'
-import { SwitchIndicator } from '../ui/switch'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 
 type ClaudeUsageLoadingStateProps = {
@@ -10,60 +10,55 @@ type ClaudeUsageLoadingStateProps = {
 
 export function ClaudeUsageLoadingState({
   title,
-  summaryCardCount = 8,
-  summaryGridClassName = '@md:grid-cols-2 @4xl:grid-cols-4'
+  summaryCardCount = 6,
+  summaryGridClassName = 'md:grid-cols-3'
 }: ClaudeUsageLoadingStateProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="@container space-y-4 rounded-lg border border-border/60 bg-card/30 p-4">
+    <div className="@container space-y-6">
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold text-foreground">
+        <div className="min-w-0 flex-1 space-y-2">
+          <h3 className="text-base font-semibold tracking-tight text-foreground">
             {title ??
               t('auto.components.stats.ClaudeUsagePane.6afacbee37', 'Claude Usage Tracking')}
           </h3>
-          <div className="mt-2 h-3 w-40 animate-pulse rounded bg-muted/70" />
+          <div className="h-3 w-44 animate-pulse rounded-full bg-muted/70" />
         </div>
         <div className="flex shrink-0 items-center gap-2 self-start">
-          <RefreshCw className="size-3.5 animate-spin text-muted-foreground" />
-          <SwitchIndicator
-            checked
-            className="data-[state=checked]:bg-foreground/80"
-            thumbClassName="transition-none"
-          />
+          <div className="flex size-8 items-center justify-center rounded-full border border-border bg-secondary/70">
+            <RefreshCw className="size-3.5 animate-spin text-muted-foreground" />
+          </div>
+          <div className="h-5 w-9 animate-pulse rounded-full bg-muted/80" />
         </div>
       </div>
 
-      <div className="h-3 w-48 animate-pulse rounded bg-muted/60" />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(15.5rem,0.85fr)]">
+        <div className="space-y-4">
+          <div className="h-3 w-28 animate-pulse rounded-full bg-muted/70" />
+          <div className="h-10 w-32 animate-pulse rounded-lg bg-muted/70" />
+          <div className="h-2.5 w-full animate-pulse rounded-full bg-muted/70" />
+          <div className="grid grid-cols-3 gap-4 pt-3">
+            {Array.from({ length: 3 }, (_, idx) => (
+              <div key={idx} className="space-y-2">
+                <div className="h-3 w-20 animate-pulse rounded-full bg-muted/60" />
+                <div className="h-6 w-16 animate-pulse rounded-md bg-muted/70" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mmp-bento-card h-44 animate-pulse rounded-2xl border border-border bg-card p-5" />
+      </div>
 
-      <div className={`grid gap-3 ${summaryGridClassName}`}>
+      <div className={cn('grid gap-3', summaryGridClassName)}>
         {Array.from({ length: summaryCardCount }, (_, index) => (
-          <div key={index} className="space-y-3 rounded-lg border border-border/60 bg-card/40 p-4">
-            <div className="h-3 w-24 animate-pulse rounded bg-muted/70" />
-            <div className="h-7 w-20 animate-pulse rounded bg-muted/60" />
+          <div
+            key={index}
+            className="mmp-bento-card space-y-2.5 rounded-2xl border border-border bg-card p-4"
+          >
+            <div className="h-3 w-24 animate-pulse rounded-full bg-muted/70" />
+            <div className="h-6 w-20 animate-pulse rounded-md bg-muted/60" />
           </div>
         ))}
-      </div>
-
-      <div className="rounded-lg border border-border/60 bg-card/40 p-4">
-        <div className="mb-3 space-y-2">
-          <div className="h-4 w-24 animate-pulse rounded bg-muted/70" />
-          <div className="h-3 w-56 animate-pulse rounded bg-muted/60" />
-        </div>
-        <div className="grid h-56 grid-cols-10 items-end gap-3">
-          {Array.from({ length: 10 }, (_, index) => (
-            <div key={index} className="flex h-full flex-col justify-end gap-2">
-              <div className="mx-auto h-3 w-10 animate-pulse rounded bg-muted/60" />
-              <div className="flex min-h-0 flex-1 items-end justify-center">
-                <div
-                  className="w-full max-w-12 animate-pulse rounded-t-sm bg-muted/60"
-                  style={{ height: `${35 + ((index % 5) + 1) * 10}%` }}
-                />
-              </div>
-              <div className="mx-auto h-3 w-12 animate-pulse rounded bg-muted/60" />
-            </div>
-          ))}
-        </div>
       </div>
     </div>
   )

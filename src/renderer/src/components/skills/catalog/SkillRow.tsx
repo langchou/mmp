@@ -1,8 +1,6 @@
 import { useId, useRef } from 'react'
 import { ClipboardCopy, FolderOpen, Info, MoreHorizontal, Share2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
 import {
@@ -174,7 +172,7 @@ export function SkillRow({
             onKeyDown(event)
           }}
           className={cn(
-            'group flex w-full cursor-pointer items-start gap-3 border-b border-border/50 rail-page-row-gutter py-2.5 text-left transition-colors last:border-b-0 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+            'group flex w-full cursor-pointer items-start gap-3 border-b border-border/60 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-accent/50 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none',
             selected && 'bg-accent',
             selectionBlocked && 'opacity-60'
           )}
@@ -198,14 +196,22 @@ export function SkillRow({
           {/* Reserve a metadata column so descriptions truncate before metadata rather than at the window edge. */}
           <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
             <div className="flex min-w-0 items-baseline gap-2">
-              <span className="min-w-0 truncate text-sm font-medium" data-skill-name>
+              <span
+                className="min-w-0 truncate text-sm font-medium text-foreground"
+                data-skill-name
+              >
                 {skill.name}
               </span>
               {!skill.installed ? (
-                <Badge variant="outline" className="h-4 shrink-0 px-1 text-[10px]">
+                <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-secondary/70 px-2 py-0.5 text-2xs font-medium text-muted-foreground">
                   {t('auto.components.skills.SkillsPage.35b9a724a0', 'Available')}
-                </Badge>
-              ) : null}
+                </span>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 self-center rounded-full border-2 border-status-success bg-status-success-background"
+                />
+              )}
               {showReason ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -219,8 +225,10 @@ export function SkillRow({
                 </Tooltip>
               ) : null}
             </div>
-            <span className="flex shrink-0 items-center gap-2 text-[11px] text-muted-foreground">
-              <span>{sourceKindLabel(skill.sourceKind, t)}</span>
+            <span className="flex shrink-0 items-center gap-2 text-2xs text-muted-foreground">
+              <span className="rounded-full border border-border bg-secondary/60 px-2 py-0.5 font-medium">
+                {sourceKindLabel(skill.sourceKind, t)}
+              </span>
               <span className="hidden sm:inline" aria-hidden>
                 ·
               </span>
@@ -248,18 +256,17 @@ export function SkillRow({
           >
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon-sm"
                   aria-label={t(
                     'auto.components.skills.SkillRow.skillActions',
                     'Actions for {{value0}}',
                     { value0: skill.name }
                   )}
+                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
-                  <MoreHorizontal />
-                </Button>
+                  <MoreHorizontal className="size-3.5" />
+                </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <SkillRowDropdownActions actions={actions} />

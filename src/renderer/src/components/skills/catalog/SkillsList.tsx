@@ -154,6 +154,7 @@ export function SkillsList({
         aria-multiselectable={selectionMode !== null || undefined}
         aria-label={t('auto.components.skills.SkillsList.listLabel', 'Skills')}
         aria-orientation="vertical"
+        className="mmp-bento-card mx-(--rail-page-gutter) my-2 overflow-hidden rounded-2xl border border-border bg-card"
       >
         {skills.map((skill, index) => {
           const duplicateNameSelected =

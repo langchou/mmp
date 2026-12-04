@@ -1,3 +1,4 @@
+import { applyDocumentTheme } from '@/app-shell/appearance/document-theme'
 import { normalizeAgentActivityDisplayMode } from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
 import {
   normalizeWorktreeCardProperties,
@@ -18,6 +19,7 @@ import type {
   PairingLocalUiField
 } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
+import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { normalizeStatusBarUsageMode } from '../../../../../shared/status-bar/status-bar-usage-mode'
 import { normalizeStatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import { normalizeUsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
@@ -25,7 +27,44 @@ import { mergeWorkspaceCleanupUIState } from '../../../../../shared/workspace-cl
 import { getDefaultUIState } from '../../../../../shared/orca-profiles/constants'
 import { pinnedBotUiState } from './paired-bot-ui-state'
 import { getStoredSettings } from './web-preferences-store'
-import { UI_STORAGE_KEY, readJson } from '../web-storage'
+import { SETTINGS_STORAGE_KEY, UI_STORAGE_KEY, readJson, writeJson } from '../web-storage'
+
+function isSavedThemePreference(value: unknown): value is GlobalSettings['theme'] {
+  return value === 'dark' || value === 'light' || value === 'system'
+}
+
+// Paint Server-First auth/bootstrap screens in Obsidian Dark before App mounts when no theme is saved yet.
+function syncInitialWebDocumentTheme(): void {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return
+  }
+  const storedRaw = readJson<Partial<GlobalSettings>>(SETTINGS_STORAGE_KEY, {})
+  const initialTheme = isSavedThemePreference(storedRaw.theme) ? storedRaw.theme : 'dark'
+  applyDocumentTheme(initialTheme, { disableTransitions: false })
+}
+
+syncInitialWebDocumentTheme()
+
+function readStoredSettingsWithDarkWebDefault(): GlobalSettings {
+  const storedRaw = readJson<Partial<GlobalSettings>>(SETTINGS_STORAGE_KEY, {})
+  const settings = getStoredSettings()
+  if (isSavedThemePreference(storedRaw.theme)) {
+    return settings
+  }
+  const darkDefaulted: GlobalSettings = { ...settings, theme: 'dark' }
+  try {
+    writeJson(SETTINGS_STORAGE_KEY, {
+      ...readJson<Partial<GlobalSettings>>(SETTINGS_STORAGE_KEY, {}),
+      theme: 'dark'
+    })
+  } catch {
+    // Storage can be full or denied in restricted browsers.
+  }
+  if (typeof document !== 'undefined') {
+    applyDocumentTheme('dark', { disableTransitions: false })
+  }
+  return darkDefaulted
+}
 
 export function mergeWebUIState(
   base: PersistedUIState,
@@ -159,8 +198,8 @@ export function readLocalWebUIState<T>(
   read?: (project: ProjectLocalWebUIState) => T
 ): PersistedUIState | T {
   const defaults = getDefaultUIState()
-  // Settings migration can arm OSC 52’s UI notice before the UI read.
-  const storedSettings = getStoredSettings()
+  // Settings migration runs before seeding the Web Obsidian Dark default so cohort detection stays intact.
+  const storedSettings = readStoredSettingsWithDarkWebDefault()
   const base = {
     ...defaults,
     worktreeCardProperties: getWorktreeCardModeProperties(

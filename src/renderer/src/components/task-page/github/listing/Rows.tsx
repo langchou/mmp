@@ -41,8 +41,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem
 } from '@/components/ui/dropdown-menu'
-import { ButtonGroup } from '@/components/ui/button-group'
-import { Button } from '@/components/ui/button'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 export function TaskPageGitHubRows({
   model
@@ -83,8 +81,7 @@ export function TaskPageGitHubRows({
           const prDelta = item.type === 'pr' ? formatPRDelta(item, t) : null
           const githubTaskIdPill = (
             <span
-              // Avoid a pill fill that would stack with the row hover tint.
-              className="inline-flex items-center gap-1 rounded-md border border-border/40 px-1.5 py-0.5 text-muted-foreground"
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/60 px-2 py-0.5 text-muted-foreground"
               aria-label={
                 item.type === 'pr'
                   ? isTaskPageGitHubDraftPR(item)
@@ -199,7 +196,7 @@ export function TaskPageGitHubRows({
                   {item.labels.slice(0, 3).map((label) => (
                     <span
                       key={label}
-                      className="rounded-full border border-border/40 bg-muted/30 px-1.5 py-0 text-[10px] text-muted-foreground"
+                      className="rounded-full border border-border bg-secondary/50 px-2 py-0.5 text-2xs text-muted-foreground"
                     >
                       {label}
                     </span>
@@ -268,22 +265,22 @@ export function TaskPageGitHubRows({
                 </TooltipContent>
               </Tooltip>
 
-              <div className="flex items-center justify-start gap-1 lg:justify-end">
+              <div className="flex items-center justify-start gap-1.5 lg:justify-end">
                 {item.type === 'pr' ? (
                   <DropdownMenu modal={false}>
-                    <ButtonGroup>
-                      <Button
+                    <div className="inline-flex items-center">
+                      <button
                         type="button"
-                        variant={attachedWorkspace ? 'default' : 'outline'}
-                        size="xs"
                         data-contextual-tour-target="tasks-start-workspace"
                         onClick={(event) => {
                           event.stopPropagation()
                           handleOpenOrUseGitHubWorkItem(item)
                         }}
                         className={cn(
-                          'min-w-[72px] gap-1 font-semibold',
-                          attachedWorkspace ? 'shadow-xs' : 'bg-background/80'
+                          'inline-flex h-7 min-w-18 cursor-pointer items-center justify-center gap-1 rounded-l-full border px-3 text-xs font-medium transition-colors',
+                          attachedWorkspace
+                            ? 'border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90'
+                            : 'border-border bg-secondary/70 text-foreground hover:bg-accent'
                         )}
                         aria-label={
                           attachedWorkspace
@@ -298,20 +295,23 @@ export function TaskPageGitHubRows({
                           ? t('auto.components.TaskPage.7753652524', 'Resume')
                           : t('auto.components.TaskPage.7d08e8be0f', 'Start')}
                         <ArrowRight className="size-3" />
-                      </Button>
+                      </button>
                       <DropdownMenuTrigger asChild>
-                        <Button
+                        <button
                           type="button"
-                          variant={attachedWorkspace ? 'default' : 'outline'}
-                          size="icon-xs"
                           onClick={(event) => event.stopPropagation()}
-                          className={cn(attachedWorkspace ? 'shadow-xs' : 'bg-background/80')}
+                          className={cn(
+                            '-ml-px inline-flex h-7 w-6 cursor-pointer items-center justify-center rounded-r-full border transition-colors',
+                            attachedWorkspace
+                              ? 'border-primary-foreground/20 bg-primary text-primary-foreground hover:bg-primary/90'
+                              : 'border-border bg-secondary/70 text-muted-foreground hover:bg-accent hover:text-foreground'
+                          )}
                           aria-label={t('auto.components.TaskPage.7deb9e59a5', 'More PR actions')}
                         >
                           <ChevronDown className="size-3" />
-                        </Button>
+                        </button>
                       </DropdownMenuTrigger>
-                    </ButtonGroup>
+                    </div>
                     <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
                       {attachedWorkspace ? (
                         <DropdownMenuItem onSelect={() => handleUseWorkItem(item)}>
@@ -326,19 +326,18 @@ export function TaskPageGitHubRows({
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (
-                  <Button
+                  <button
                     type="button"
-                    // Why: Open resumes an existing workspace — solid primary reads stronger than outline Start (new workspace).
-                    variant={attachedWorkspace ? 'default' : 'outline'}
-                    size="xs"
                     data-contextual-tour-target="tasks-start-workspace"
                     onClick={(event) => {
                       event.stopPropagation()
                       handleOpenOrUseGitHubWorkItem(item)
                     }}
                     className={cn(
-                      'min-w-[72px] gap-1 font-semibold',
-                      attachedWorkspace ? 'shadow-xs' : 'bg-background/80'
+                      'inline-flex h-7 min-w-18 cursor-pointer items-center justify-center gap-1 rounded-full border px-3 text-xs font-medium transition-colors',
+                      attachedWorkspace
+                        ? 'border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90'
+                        : 'border-border bg-secondary/70 text-foreground hover:bg-accent'
                     )}
                     aria-label={
                       attachedWorkspace
@@ -353,7 +352,7 @@ export function TaskPageGitHubRows({
                       ? t('auto.components.TaskPage.606a85c774', 'Open')
                       : t('auto.components.TaskPage.7d08e8be0f', 'Start')}
                     <ArrowRight className="size-3" />
-                  </Button>
+                  </button>
                 )}
                 {item.type !== 'pr' ? (
                   <DropdownMenu modal={false}>
@@ -361,10 +360,10 @@ export function TaskPageGitHubRows({
                       <button
                         type="button"
                         onClick={(e) => e.stopPropagation()}
-                        className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted/60 hover:text-foreground"
+                        className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                         aria-label={t('auto.components.TaskPage.66ae7330f6', 'More actions')}
                       >
-                        <EllipsisVertical className="size-4" />
+                        <EllipsisVertical className="size-3.5" />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>

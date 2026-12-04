@@ -10,7 +10,6 @@ import {
   GITHUB_TASK_STICKY_TITLE_CELL_CLASS
 } from '../../task-page-source-context'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '@/components/ui/button'
 import { LoaderCircle } from 'lucide-react'
 import { TaskPageGitHubRows } from './Rows'
 import { PaginationBar } from '../../PaginationBar'
@@ -135,8 +134,7 @@ export function TaskPageGitHubList({
         ) : null}
 
         {!tasksError && !githubUnavailable && failedCount > 0 ? (
-          // Why: per-repo partial-failure signal, distinct from a hard IPC reject (tasksError); the two are mutually exclusive.
-          <div className="border-b border-border/50 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-200">
+          <div className="border-b border-status-warning-border bg-status-warning-background px-4 py-3 text-sm text-status-warning-text">
             {t(
               'auto.components.TaskPage.projectsFailedToLoad',
               '{{failed}} of {{count}} projects failed to load',
@@ -153,12 +151,10 @@ export function TaskPageGitHubList({
           .filter((s) => s.error)
           .map((s) => {
             const err = s.error!
-            // Why: Retry re-fetches force=true via the shared refresh nonce, invalidating any still-failing in-flight request first.
             return (
               <div
                 key={`source-err-${s.repoId}`}
                 role="alert"
-                // Why: aria-atomic re-announces the whole banner on a new same-repo error SRs would otherwise miss (stable key → text-only diff).
                 aria-atomic="true"
                 className="flex items-center justify-between gap-3 border-b border-border/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
               >
@@ -169,11 +165,11 @@ export function TaskPageGitHubList({
                   </span>{' '}
                   — {err.message}
                 </span>
-                <Button
-                  variant="outline"
-                  size="sm"
+                <button
+                  type="button"
                   onClick={() => handleRetryIssuesFetch(s.sourceKey)}
                   disabled={githubListPending || retryingSourceKeys.has(s.sourceKey)}
+                  className="inline-flex h-7 shrink-0 cursor-pointer items-center rounded-full border border-border bg-secondary/70 px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
                 >
                   {retryingSourceKeys.has(s.sourceKey) ? (
                     <span className="flex items-center gap-1">
@@ -183,13 +179,12 @@ export function TaskPageGitHubList({
                   ) : (
                     t('auto.components.TaskPage.0bfbf62f75', 'Retry')
                   )}
-                </Button>
+                </button>
               </div>
             )
           })}
 
         {unresolvedSourceRepos.map((r) => (
-          // Why: null-source repos (#9660) render empty like genuine zero — name the repo and offer Retry so a transient resolve blip is recoverable.
           <div
             key={`source-unresolved-${r.repoId}`}
             role="status"
@@ -207,11 +202,11 @@ export function TaskPageGitHubList({
                 'it may have no GitHub remote, or the source could not be resolved.'
               )}
             </span>
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               onClick={() => handleRetryIssuesFetch(r.sourceKey)}
               disabled={githubListPending || retryingSourceKeys.has(r.sourceKey)}
+              className="inline-flex h-7 shrink-0 cursor-pointer items-center rounded-full border border-border bg-secondary/70 px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
             >
               {retryingSourceKeys.has(r.sourceKey) ? (
                 <span className="flex items-center gap-1">
@@ -221,7 +216,7 @@ export function TaskPageGitHubList({
               ) : (
                 t('auto.components.TaskPage.0bfbf62f75', 'Retry')
               )}
-            </Button>
+            </button>
           </div>
         ))}
 
@@ -296,9 +291,9 @@ export function TaskPageGitHubList({
         failedCount === 0 &&
         unresolvedSourceRepos.length === 0 &&
         perRepoSourceState.every((s) => !s.error) ? (
-          <div className="px-4 py-10 text-center">
-            <p className="text-base font-medium text-foreground">{githubEmptyState.title}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{githubEmptyState.description}</p>
+          <div className="mmp-bento-card mx-(--rail-page-gutter) my-6 rounded-2xl border border-border bg-card px-6 py-10 text-center">
+            <p className="text-sm font-semibold text-foreground">{githubEmptyState.title}</p>
+            <p className="mt-1.5 text-xs text-muted-foreground">{githubEmptyState.description}</p>
           </div>
         ) : null}
 

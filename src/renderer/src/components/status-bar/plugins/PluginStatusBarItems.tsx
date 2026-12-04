@@ -14,7 +14,7 @@ import {
 } from '@/store/plugins/status-bar/plugin-status-bar-items'
 
 const ITEM_CLASS =
-  'inline-flex items-center gap-1 rounded px-1 py-0.5 text-muted-foreground data-[pressable=true]:cursor-pointer data-[pressable=true]:hover:bg-accent/70 data-[pressable=true]:hover:text-foreground data-[tone=accent]:text-primary data-[tone=danger]:text-destructive data-[tone=success]:text-status-success data-[tone=warning]:text-status-warning-text'
+  'inline-flex h-6.5 items-center gap-1 rounded-full border border-border/80 bg-card/90 px-2.5 py-0.5 text-muted-foreground transition-colors data-[pressable=true]:cursor-pointer data-[pressable=true]:hover:bg-accent data-[pressable=true]:hover:text-foreground data-[tone=accent]:text-primary data-[tone=danger]:text-destructive data-[tone=success]:text-status-success data-[tone=warning]:text-status-warning-text'
 
 function runItemCommand(item: ActivePluginStatusBarItem): void {
   if (!item.command) {

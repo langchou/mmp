@@ -30,8 +30,8 @@ export function SectionHeader({
   const compact = useSourceControlScope() !== null
   // Share the rounded container so hover styling spans the whole row.
   return (
-    <div className={cn('pl-1 pr-3 pt-3', compact ? 'pb-0' : 'pb-1')}>
-      <div className="group/section flex items-center gap-x-1 rounded-md pr-1 hover:bg-accent hover:text-accent-foreground">
+    <div className={cn('pt-2.5 pr-2.5 pl-1.5', compact ? 'pb-0' : 'pb-1')}>
+      <div className="group/section flex items-center gap-x-1 rounded-xl pr-1 transition-colors hover:bg-secondary/70 hover:text-accent-foreground">
         <Button
           ref={buttonRef}
           type="button"

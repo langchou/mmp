@@ -38,7 +38,7 @@ export function NewWorkspaceComposerFooter({
       {createError ? (
         <div
           role="alert"
-          className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive"
         >
           {createError.help ? (
             <div className="space-y-1">
@@ -64,7 +64,7 @@ export function NewWorkspaceComposerFooter({
             role="switch"
             aria-checked={createMultiple}
             onClick={() => onCreateMultipleChange?.(!createMultiple)}
-            className="group flex w-fit cursor-pointer items-center gap-2 rounded-md text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="group flex w-fit cursor-pointer items-center gap-2 rounded-full text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
           >
             <SwitchIndicator checked={createMultiple} />
             <span className="text-muted-foreground transition-colors group-hover:text-foreground">
@@ -75,8 +75,8 @@ export function NewWorkspaceComposerFooter({
         <Button
           onClick={() => void onCreate()}
           disabled={createDisabled}
-          size="sm"
-          className="text-xs"
+          size="pill"
+          className="h-8"
           // Why: the title already says what is created; the button keeps the full name for AT.
           aria-label={primaryActionLabel}
         >

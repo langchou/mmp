@@ -3,7 +3,6 @@ import type React from 'react'
 import { LayoutTemplate, Search } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { CommandItem } from '@/components/ui/command'
-import { cn } from '@/lib/class-names'
 import { PaletteCreateWorktreeRow } from '@/components/cmd-j/PaletteCreateWorktreeRow'
 import type { PaletteListEntry } from '../worktree-jump-palette-model'
 import type { WorktreeJumpPaletteController } from '../use-worktree-jump-palette-controller'
@@ -32,7 +31,7 @@ export function WorktreeJumpPaletteEntry({
   const t = useTranslate()
   if (entry.type === 'section-header') {
     return (
-      <div className="mx-0.5 mt-3 mb-1 px-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+      <div className="mx-0.5 mt-3 mb-1 px-3 text-2xs font-medium tracking-wider text-muted-foreground/70 uppercase">
         {entry.label}
       </div>
     )
@@ -49,7 +48,7 @@ export function WorktreeJumpPaletteEntry({
           <div className="flex h-5 w-4 shrink-0 items-center justify-center">
             <Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
           </div>
-          <span className="min-w-0 truncate text-[13px] text-foreground">{entry.label}</span>
+          <span className="min-w-0 truncate text-xs text-foreground">{entry.label}</span>
         </div>
       </CommandItem>
     )
@@ -58,6 +57,7 @@ export function WorktreeJumpPaletteEntry({
     return (
       <CommandItem
         value={renderKey}
+        density="workspace"
         onSelect={() => {
           const previousIndex = controller.selectionItemIds.indexOf(renderKey)
           flushSync(() => entry.onSeeMore?.())
@@ -69,14 +69,11 @@ export function WorktreeJumpPaletteEntry({
           }
           controller.inputRef.current?.focus()
         }}
-        className={cn(
-          'group mx-0.5 mt-1 min-h-0 gap-2 py-1.5 text-[12px] text-muted-foreground',
-          'data-[selected=true]:bg-accent/60'
-        )}
+        className="group mx-0.5 mt-1 min-h-0"
       >
-        <span className="truncate">{entry.label}</span>
+        <span className="truncate text-muted-foreground">{entry.label}</span>
         {entry.onSeeMore ? (
-          <span className="h-6 shrink-0 rounded-md border border-input bg-background px-2 text-xs font-medium leading-6 text-foreground">
+          <span className="ml-auto inline-flex h-6 shrink-0 items-center rounded-full border border-border bg-secondary/70 px-2.5 text-xs font-medium text-foreground">
             {t('worktreeJumpPalette.seeMore', 'See more')}
           </span>
         ) : null}
@@ -87,7 +84,7 @@ export function WorktreeJumpPaletteEntry({
     const linearPreview = controller.currentLinearIssuePreview
     return (
       <PaletteCreateWorktreeRow
-        className="group mx-0.5 mt-1 flex cursor-pointer items-center gap-3 rounded-lg border border-transparent px-3 py-1.5 text-left outline-none transition-[background-color,border-color,box-shadow] data-[selected=true]:border-border data-[selected=true]:bg-accent data-[selected=true]:text-foreground"
+        className="mt-1"
         createWorktreeName={controller.createWorktreeName}
         linearIdentifier={controller.linearIssueUrlIntent?.identifier ?? null}
         linearIssue={linearPreview?.issue ?? null}

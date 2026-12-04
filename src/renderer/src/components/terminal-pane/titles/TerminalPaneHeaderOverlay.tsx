@@ -207,14 +207,14 @@ export default function TerminalPaneHeaderOverlay({
               )}
               {showAlwaysOnHeaders && !(isActivePane && canShowTerminal) && chips}
             </div>
-            <div className="pane-title-actions flex shrink-0 items-center">
+            <div className="pane-title-actions flex shrink-0 items-center gap-0.5">
               {canContinueAgentSessionInNewSession && isActivePane ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
                       type="button"
                       variant="pane-title"
-                      size="icon-xs"
+                      size="icon-xs-round"
                       aria-label={t(
                         'components.agentSessionContinuation.handOffToAnotherAgent',
                         'Hand off to agent'
@@ -241,7 +241,7 @@ export default function TerminalPaneHeaderOverlay({
                     <Button
                       type="button"
                       variant="pane-title"
-                      size="icon-xs"
+                      size="icon-xs-round"
                       aria-label={t('components.native-chat.toggle.showTerminal', 'Show terminal')}
                       onClick={(event) => {
                         event.stopPropagation()
@@ -268,7 +268,7 @@ export default function TerminalPaneHeaderOverlay({
                     <Button
                       type="button"
                       variant="pane-title"
-                      size="icon-xs"
+                      size="icon-xs-round"
                       data-contextual-tour-target={
                         isActivePane ? 'terminal-pane-split-target' : undefined
                       }
@@ -292,7 +292,7 @@ export default function TerminalPaneHeaderOverlay({
                     <Button
                       type="button"
                       variant="pane-title-close"
-                      size="icon-xs"
+                      size="icon-xs-round"
                       onClick={(event) => {
                         event.stopPropagation()
                         onRemoveTitle(pane.id)
@@ -317,7 +317,7 @@ export default function TerminalPaneHeaderOverlay({
                     <Button
                       type="button"
                       variant="pane-title-close"
-                      size="icon-xs"
+                      size="icon-xs-round"
                       onClick={(event) => {
                         event.stopPropagation()
                         onClosePane(pane.id)

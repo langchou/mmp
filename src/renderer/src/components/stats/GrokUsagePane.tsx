@@ -1,23 +1,29 @@
 import { useState } from 'react'
-import { CalendarClock, ExternalLink, RefreshCw, Sparkles } from 'lucide-react'
+import { CalendarClock, ExternalLink, Settings2, Sparkles } from 'lucide-react'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '../../store/index'
 import { Button } from '../ui/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
 import { StatCard } from './StatCard'
-import { formatUpdatedAt } from './usage-formatters'
+import { UsageHeroBentoSection } from './UsageHeroBentoSection'
+import { UsageDashboardFooter } from './UsageTokenActivityMatrix'
+import {
+  formatPlanTierName,
+  formatResetCountdown,
+  getUsageDashboardCopy
+} from './usage-dashboard-copy'
 import { formatRateLimitUserFacingError } from '../../../../shared/agent-usage/status-copy/rate-limit-user-facing-error'
 
 export function GrokUsagePane(): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const copy = getUsageDashboardCopy(intlLocale)
   const grok = useAppStore((s) => s.rateLimits.grok)
   const grokAuthConfigured = useAppStore((s) => s.rateLimits.grokAuthConfigured)
   const refreshGrokRateLimits = useAppStore((s) => s.refreshGrokRateLimits)
   const openSettingsPage = useAppStore((s) => s.openSettingsPage)
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
   const recordFeatureInteraction = useAppStore((s) => s.recordFeatureInteraction)
-  // Settled snapshots hide background refetch status; track manual-refresh feedback locally like StatusBar.
   const [isRefreshing, setIsRefreshing] = useState(false)
 
   const handleRefresh = (): void => {
@@ -38,12 +44,17 @@ export function GrokUsagePane(): React.JSX.Element {
   if (!grokAuthConfigured) {
     return (
       <div
-        className="rounded-lg border border-border/60 bg-card/40 p-4"
+        className="mmp-bento-card rounded-2xl border border-border bg-card p-5"
         data-testid="grok-usage-pane"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">{paneTitle}</h3>
+            <div className="flex items-center gap-2">
+              <AgentIcon agent="grok" size={16} />
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
+                {paneTitle}
+              </h3>
+            </div>
             <p className="text-sm text-muted-foreground">
               {t(
                 'auto.components.stats.GrokUsagePane.b2d3e4f5c6',
@@ -67,58 +78,86 @@ export function GrokUsagePane(): React.JSX.Element {
     )
   }
 
-  const weeklyPercent =
+  const usedPercent =
     grok?.weekly && typeof grok.weekly.usedPercent === 'number'
       ? Math.round(grok.weekly.usedPercent)
       : null
+  const remainingPercent =
+    usedPercent !== null ? Math.max(0, Math.min(100, 100 - usedPercent)) : null
+  const sessionUsedPct =
+    grok?.session && typeof grok.session.usedPercent === 'number'
+      ? Math.round(grok.session.usedPercent)
+      : null
+  const monthlyUsedPct =
+    grok?.monthly && typeof grok.monthly.usedPercent === 'number'
+      ? Math.round(grok.monthly.usedPercent)
+      : null
+
   const isFetching = isRefreshing || grok?.status === 'fetching'
+  const resetCountdown = formatResetCountdown(
+    grok?.weekly?.resetsAt,
+    grok?.weekly?.resetDescription,
+    intlLocale
+  )
+  const shortReset = formatResetCountdown(
+    grok?.weekly?.resetsAt,
+    grok?.weekly?.resetDescription,
+    intlLocale,
+    true
+  )
+  const statusCapsuleText =
+    remainingPercent !== null
+      ? `${copy.weeklyCapsulePrefix} ${remainingPercent}%${shortReset ? ` ${shortReset}` : ''}`
+      : null
 
   return (
-    <div
-      className="space-y-4 rounded-lg border border-border/60 bg-card/30 p-4"
-      data-testid="grok-usage-pane"
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold text-foreground">{paneTitle}</h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {formatUpdatedAt(grok?.updatedAt ?? null, t, intlLocale)}
-            {grok?.error
-              ? t('auto.components.stats.GrokUsagePane.h9i0j1k2l3', ' • {{value0}}', {
-                  value0: formatRateLimitUserFacingError(grok.error, t)
-                })
-              : ''}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2 self-start">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={handleRefresh}
-                  disabled={isFetching}
-                  aria-label={t(
-                    'auto.components.stats.GrokUsagePane.i0j1k2l3m4',
-                    'Refresh Grok usage'
-                  )}
-                >
-                  <RefreshCw className={`size-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6}>
-                {t('auto.components.stats.GrokUsagePane.d4f5a6b7c8', 'Refresh')}
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-      </div>
+    <div className="space-y-6" data-testid="grok-usage-pane">
+      {grok?.error ? (
+        <p role="alert" className="text-xs text-destructive">
+          {formatRateLimitUserFacingError(grok.error, t)}
+        </p>
+      ) : null}
+
+      <UsageHeroBentoSection
+        icon={<AgentIcon agent="grok" size={16} />}
+        heading="Grok"
+        subtitle={grok?.usageMetadata?.authProvenance ?? undefined}
+        quotaTitle={copy.weeklyQuota}
+        quotaCountdown={resetCountdown}
+        heroPercent={remainingPercent}
+        heroPrimaryText={remainingPercent !== null ? `${remainingPercent}%` : '—'}
+        heroPrimaryUnit={copy.remaining}
+        heroSecondaryText={usedPercent !== null ? `${copy.usedPrefix} ${usedPercent}%` : ''}
+        triplets={[
+          {
+            label: copy.sessionQuota,
+            value: sessionUsedPct !== null ? `${Math.max(0, 100 - sessionUsedPct)}%` : '—'
+          },
+          {
+            label: copy.weeklyQuota,
+            value: remainingPercent !== null ? `${remainingPercent}%` : '—'
+          },
+          {
+            label: copy.last30Days,
+            value: monthlyUsedPct !== null ? `${Math.max(0, 100 - monthlyUsedPct)}%` : '—'
+          }
+        ]}
+        accountLabel={copy.account}
+        accountTitle={formatPlanTierName(grok, 'Grok CLI')}
+        accountMiddleLabel={copy.usedPrefix}
+        accountMiddleValue={usedPercent !== null ? `${usedPercent}%` : '—'}
+        accountBottomLabel={t(
+          'auto.components.stats.GrokUsagePane.f6b7c8d9e0',
+          'Billing period reset'
+        )}
+        accountBottomValue={grok?.weekly?.resetDescription ?? '—'}
+        emblemIcon={<AgentIcon agent="grok" size={18} />}
+      />
 
       <div className="grid gap-3 md:grid-cols-2">
         <StatCard
           label={t('auto.components.stats.GrokUsagePane.e5a6b7c8d9', 'Weekly credits used')}
-          value={weeklyPercent !== null ? `${weeklyPercent}%` : '—'}
+          value={usedPercent !== null ? `${usedPercent}%` : '—'}
           icon={<Sparkles className="size-4" />}
         />
         <StatCard
@@ -128,21 +167,31 @@ export function GrokUsagePane(): React.JSX.Element {
         />
       </div>
 
-      {grok?.usageMetadata?.authProvenance ? (
-        <p className="px-1 text-xs text-muted-foreground">{grok.usageMetadata.authProvenance}</p>
-      ) : null}
-
-      <div className="flex flex-wrap items-center gap-2 px-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-auto gap-1 px-0 text-xs"
-          onClick={openGrokAccounts}
-        >
-          {t('auto.components.stats.GrokUsagePane.a7b8c9d0e1', 'Grok account settings')}
-          <ExternalLink className="size-3" />
-        </Button>
-      </div>
+      <UsageDashboardFooter
+        updatedAt={grok?.updatedAt ?? null}
+        intlLocale={intlLocale}
+        isRefreshing={isFetching}
+        refreshAriaLabel={t('auto.components.stats.GrokUsagePane.i0j1k2l3m4', 'Refresh Grok usage')}
+        onRefresh={handleRefresh}
+        trailingActions={
+          <button
+            type="button"
+            onClick={openGrokAccounts}
+            aria-label={t(
+              'auto.components.stats.GrokUsagePane.a7b8c9d0e1',
+              'Grok account settings'
+            )}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Settings2 className="size-3.5" aria-hidden />
+            <span>
+              {t('auto.components.stats.GrokUsagePane.a7b8c9d0e1', 'Grok account settings')}
+            </span>
+            <ExternalLink className="size-3" aria-hidden />
+          </button>
+        }
+        statusCapsuleText={statusCapsuleText}
+      />
     </div>
   )
 }

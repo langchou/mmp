@@ -24,7 +24,7 @@ function LeadingIcon({ drag }: { drag: TabDragItemData }): React.JSX.Element {
 // Fill DragOverlay’s source-sized wrapper so the portal ghost stays aligned with the cursor outside its strip.
 export default function TabDragPreview({ drag }: { drag: TabDragItemData }): React.JSX.Element {
   return (
-    <div className="pointer-events-none flex h-full w-full items-center gap-1.5 rounded-sm border border-border bg-accent px-2 text-xs text-foreground shadow-md">
+    <div className="pointer-events-none flex h-7 w-full items-center gap-1.5 rounded-full border border-border bg-accent px-3 text-xs font-medium text-foreground shadow-floating">
       <span className="inline-flex shrink-0">
         <LeadingIcon drag={drag} />
       </span>

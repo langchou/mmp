@@ -11,7 +11,7 @@ export function CombinedDiffCommitHeader({
   const commitBody = getCombinedDiffCommitMessageBody(commitCompare.message, commitCompare.subject)
 
   return (
-    <div className="border-b border-border bg-background px-4 py-3">
+    <div className="border-b border-border/70 bg-background px-4 py-3">
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0">
           {commitCompare.subject && (
@@ -35,7 +35,7 @@ export function CombinedDiffCommitHeader({
             </div>
           )}
         </div>
-        <span className="shrink-0 font-mono text-[11px] leading-5 text-muted-foreground">
+        <span className="shrink-0 rounded-full border border-border/70 bg-secondary/60 px-2.5 py-0.5 font-mono text-2xs leading-5 text-muted-foreground">
           {commitCompare.compareRef}
         </span>
       </div>

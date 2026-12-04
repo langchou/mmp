@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useDroppable } from '@dnd-kit/core'
+import { cn } from '@/lib/class-names'
 import { useAppStore } from '../../store/index'
 import type { AppState } from '../../store/types'
 import { TabGroupHeaderStrip } from './panel/TabGroupHeaderStrip'
@@ -218,11 +219,12 @@ export default function TabGroupPanel({
       // Why: store focus, not DOM focus, so clicking the sidebar or a dialog keeps the active tab's underline.
       data-unfocused-split-group={hasSplitGroups && !isFocused ? '' : undefined}
       data-split-group={hasSplitGroups ? '' : undefined}
-      className={`group/tab-group relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden${
-        hasSplitGroups
-          ? ` ${touchesLeftEdge || suppressLeftBorder ? '' : 'border-l'} ${touchesRightEdge || suppressRightBorder ? '' : 'border-r'} border-border`
-          : ''
-      }`}
+      className={cn(
+        'group/tab-group relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
+        hasSplitGroups && 'border-border',
+        hasSplitGroups && !touchesLeftEdge && !suppressLeftBorder && 'border-l',
+        hasSplitGroups && !touchesRightEdge && !suppressRightBorder && 'border-r'
+      )}
       style={splitFocusStyle}
       onPointerDown={focusGroup}
       // Why: keyboard/AT focus can enter a split group without a pointer event.
@@ -241,7 +243,7 @@ export default function TabGroupPanel({
         />
       ) : (
         <div
-          className="h-(--workspace-tab-row-height) shrink-0 border-b border-border bg-tab-bar"
+          className="h-(--workspace-tab-row-height) shrink-0 border-b border-border/70 bg-background"
           aria-hidden="true"
         />
       )}

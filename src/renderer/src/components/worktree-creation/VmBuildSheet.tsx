@@ -147,7 +147,7 @@ export function VmBuildSheet({
             tabIndex={building ? undefined : -1}
             aria-hidden={!building}
             className={cn(
-              'text-xs text-muted-foreground transition-opacity duration-150 hover:text-foreground hover:underline motion-reduce:transition-none',
+              'rounded-full px-2.5 py-1 text-xs text-muted-foreground transition-[color,background-color,opacity] duration-150 hover:bg-secondary/70 hover:text-foreground motion-reduce:transition-none',
               !building && 'pointer-events-none opacity-0'
             )}
           >
@@ -159,7 +159,7 @@ export function VmBuildSheet({
         </div>
 
         <div>
-          <ol className="flex flex-col rounded-lg border border-border bg-card px-4 py-2 text-sm">
+          <ol className="mmp-bento-card flex flex-col rounded-2xl border border-border bg-card px-4 py-2.5 text-sm">
             {steps.map((step) => (
               <li key={step.id} className="flex items-center gap-2.5 py-1.5">
                 <StepIcon state={step.state} />

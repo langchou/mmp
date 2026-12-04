@@ -60,7 +60,7 @@ export function ComposerBaseRefPicker({
               }
         }
       />
-      {resetHint ? <p className="text-[11px] text-muted-foreground">{resetHint}</p> : null}
+      {resetHint ? <p className="text-2xs text-muted-foreground">{resetHint}</p> : null}
     </div>
   )
 }

@@ -134,7 +134,7 @@ export function SourceControlHeaderToolbar({
 
   // Folders without Git history have no file-list header, so their tools keep a header row.
   return (
-    <div className="border-b border-border px-3 pt-1.5 pb-1">
+    <div className="px-3 pt-1.5 pb-1">
       <div
         className="flex min-w-0 items-center gap-1"
         data-filter-expanded={filterExpanded ? 'true' : 'false'}
@@ -159,10 +159,7 @@ export function SourceControlHeaderToolbar({
 /** Renders its block only when a child has content, so an empty header leaves no bordered strip. */
 function SourceControlHeaderBlock({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    <div
-      className="flex flex-col border-b border-border px-3 py-1 empty:hidden"
-      data-testid="source-control-header"
-    >
+    <div className="flex flex-col px-3 py-1 empty:hidden" data-testid="source-control-header">
       {children}
     </div>
   )

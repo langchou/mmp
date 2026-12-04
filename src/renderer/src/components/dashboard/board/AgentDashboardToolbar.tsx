@@ -1,6 +1,5 @@
 import { ChevronDown, Filter, Search, X } from 'lucide-react'
 import { useMemo } from 'react'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -93,9 +92,9 @@ export function AgentDashboardToolbar({
 
   return (
     <>
-      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
-        <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex shrink-0 items-center gap-2 border-b border-border/60 px-5 py-2.5">
+        <div className="relative min-w-0 flex-1 [&_input]:h-8 [&_input]:rounded-full [&_input]:border-border [&_input]:bg-secondary/60 [&_input]:text-xs [&_input]:shadow-none [&_input:focus-visible]:bg-secondary">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             ref={searchInputRef}
             value={query}
@@ -105,29 +104,29 @@ export function AgentDashboardToolbar({
               'Search worktree, project, or agent…'
             )}
             aria-label={t('dashboardPopout.search.label', 'Search agents')}
-            className="h-7 bg-muted/55 pr-16 pl-7 text-xs"
+            density="compact"
+            inset="leadingIcon"
+            adornment="trailing"
           />
           {query ? (
-            <Button
-              variant="ghost"
-              size="icon-xs"
+            <button
+              type="button"
               onClick={() => onQueryChange('')}
               aria-label={t('dashboardPopout.search.clear', 'Clear search')}
-              className="absolute top-1/2 right-0.5 -translate-y-1/2 text-muted-foreground"
+              className="absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <X className="size-3" />
-            </Button>
+            </button>
           ) : (
             <ShortcutKeyCombo
               keys={[isMac ? '⌘' : 'Ctrl', 'K']}
-              className="pointer-events-none absolute top-1/2 right-1 -translate-y-1/2"
-              keyCapClassName="min-w-4 px-1 py-0 text-[9px] shadow-none"
-              separatorClassName="text-[9px] text-muted-foreground"
+              size="compact"
+              className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2"
             />
           )}
         </div>
         {!filterControl && (query || activeCount > 0) ? (
-          <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
             {t('dashboardPopout.search.results', '{{shown}} of {{total}} shown', {
               shown: filteredCount,
               total: cards.length
@@ -137,23 +136,24 @@ export function AgentDashboardToolbar({
         {filterControl ?? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="xs"
+              <button
+                type="button"
                 className={cn(
-                  'h-7 gap-1.5 px-2 text-xs',
-                  activeCount > 0 && 'border-foreground/25'
+                  'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors',
+                  activeCount > 0
+                    ? 'border-border bg-accent text-foreground shadow-xs'
+                    : 'border-border bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground'
                 )}
               >
-                <Filter className="size-3" />
+                <Filter className="size-3.5" />
                 {t('dashboardPopout.filters.label', 'Filter')}
                 {activeCount > 0 ? (
-                  <span className="rounded-full bg-foreground px-1.5 py-px text-[10px] leading-none text-background">
+                  <span className="rounded-full bg-secondary px-1.5 py-px font-mono text-3xs leading-none font-semibold text-foreground tabular-nums">
                     {activeCount}
                   </span>
                 ) : null}
                 <ChevronDown className="size-3" />
-              </Button>
+              </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64" sideOffset={6}>
               <DropdownMenuLabel>
@@ -212,11 +212,7 @@ export function AgentDashboardToolbar({
                 </DropdownMenuCheckboxItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                disabled={activeCount === 0}
-                onSelect={clearFilters}
-                className="text-muted-foreground"
-              >
+              <DropdownMenuItem disabled={activeCount === 0} onSelect={clearFilters}>
                 <X className="size-3.5" />
                 {t('dashboardPopout.filters.clearAll', 'Clear all filters')}
               </DropdownMenuItem>

@@ -61,7 +61,7 @@ export function CsvTableToolbar({
         )
       : []
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
+    <div className="flex flex-wrap items-center gap-1.5 border-b border-border/70 bg-background px-3 py-2">
       <div className="min-w-0 flex-1 max-w-xs">
         <Input
           aria-label={t('csv.filterRows', 'Filter rows')}
@@ -70,18 +70,18 @@ export function CsvTableToolbar({
           onChange={(event) => onFilter(event.target.value)}
         />
       </div>
-      <Button variant="ghost" size="xs" disabled={!selection || !canEdit} onClick={onEdit}>
+      <Button variant="ghost" size="pill" disabled={!selection || !canEdit} onClick={onEdit}>
         {t('csv.edit', 'Edit cell')}
       </Button>
-      <Button variant="ghost" size="xs" disabled={!selection} onClick={onCopy}>
+      <Button variant="ghost" size="pill" disabled={!selection} onClick={onCopy}>
         {t('csv.copy', 'Copy')}
       </Button>
-      <Button variant="ghost" size="xs" disabled={!selection || !canEdit} onClick={onPaste}>
+      <Button variant="ghost" size="pill" disabled={!selection || !canEdit} onClick={onPaste}>
         {t('csv.paste', 'Paste')}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="xs" disabled={!canEdit || !columnCount}>
+          <Button variant="ghost" size="pill" disabled={!canEdit || !columnCount}>
             {t('csv.rows', 'Rows')}
           </Button>
         </DropdownMenuTrigger>
@@ -114,7 +114,7 @@ export function CsvTableToolbar({
       </DropdownMenu>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="xs" disabled={!canEdit}>
+          <Button variant="ghost" size="pill" disabled={!canEdit}>
             {t('csv.columns', 'Columns')}
           </Button>
         </DropdownMenuTrigger>
@@ -163,7 +163,7 @@ export function CsvTableToolbar({
       </DropdownMenu>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="xs" disabled={!columnCount}>
+          <Button variant="ghost" size="pill" disabled={!columnCount}>
             {t('csv.sort', 'Sort')}
           </Button>
         </DropdownMenuTrigger>
@@ -180,7 +180,7 @@ export function CsvTableToolbar({
         </DropdownMenuContent>
       </DropdownMenu>
       {canSave && (
-        <Button variant="outline" size="xs" disabled={saving} aria-busy={saving} onClick={onSave}>
+        <Button variant="outline" size="pill" disabled={saving} aria-busy={saving} onClick={onSave}>
           {t('csv.save', 'Save')}
         </Button>
       )}

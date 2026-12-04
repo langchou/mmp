@@ -13,7 +13,6 @@ import {
   type AppIconId,
   type CustomAppIconImportFailureCode
 } from '../../../../../shared/app-lifecycle/identity/app-icon'
-import { Button } from '../../ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { APP_ICON_URLS } from './app-icon-urls'
@@ -76,19 +75,26 @@ function importFailureText(t: Translate, code: CustomAppIconImportFailureCode): 
   }
 }
 
-type IconCycleButtonProps = {
+function IconCycleButton({
+  label,
+  onClick,
+  children
+}: {
   label: string
   onClick: () => void
   children: React.ReactNode
-}
-
-function IconCycleButton({ label, onClick, children }: IconCycleButtonProps): React.JSX.Element {
+}): React.JSX.Element {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={label} onClick={onClick}>
+        <button
+          type="button"
+          aria-label={label}
+          onClick={onClick}
+          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/80 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           {children}
-        </Button>
+        </button>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={4}>
         {label}
@@ -99,7 +105,6 @@ function IconCycleButton({ label, onClick, children }: IconCycleButtonProps): Re
 
 export function AppIconSelector({ value, onChange }: AppIconSelectorProps): React.JSX.Element {
   const t = useTranslate()
-  // Web clients have no local Dock or taskbar to apply an imported file to.
   const canUseCustomIcon = !isWebClientLocation()
   const [customPreviewUrl, setCustomPreviewUrl] = useState<string | null>(null)
 
@@ -125,7 +130,6 @@ export function AppIconSelector({ value, onChange }: AppIconSelectorProps): Reac
     ? [...BUILT_IN_APP_ICON_IDS, CUSTOM_APP_ICON_ID]
     : BUILT_IN_APP_ICON_IDS
   const normalized = normalizeAppIconId(value)
-  // Main falls back to Classic when the imported file is gone, so the preview does too.
   const builtInSelection = normalized === CUSTOM_APP_ICON_ID ? DEFAULT_APP_ICON_ID : normalized
   const showsCustom = normalized === CUSTOM_APP_ICON_ID && customPreviewUrl !== null
   const selected = showsCustom ? CUSTOM_APP_ICON_ID : builtInSelection
@@ -160,19 +164,21 @@ export function AppIconSelector({ value, onChange }: AppIconSelectorProps): Reac
   }
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="flex items-center justify-center gap-2">
+    <div className="flex flex-col items-center gap-3.5">
+      <div className="flex items-center justify-center gap-3">
         <IconCycleButton
           label={t('auto.components.settings.AppIconSelector.5f5142a62a', 'Previous icon')}
           onClick={() => onChange(getOffsetIcon(options, selected, -1))}
         >
           <ChevronLeft className="size-4" />
         </IconCycleButton>
-        <img
-          src={selectedUrl}
-          alt={t('auto.components.settings.AppIconSelector.415fa76f64', 'Selected app icon')}
-          className="size-24 rounded-2xl object-contain"
-        />
+        <div className="flex size-26 items-center justify-center rounded-2xl border border-border bg-secondary/45 p-2">
+          <img
+            src={selectedUrl}
+            alt={t('auto.components.settings.AppIconSelector.415fa76f64', 'Selected app icon')}
+            className="size-20 rounded-xl object-contain"
+          />
+        </div>
         <IconCycleButton
           label={t('auto.components.settings.AppIconSelector.d5a112dc9b', 'Next icon')}
           onClick={() => onChange(getOffsetIcon(options, selected, 1))}
@@ -182,15 +188,23 @@ export function AppIconSelector({ value, onChange }: AppIconSelectorProps): Reac
       </div>
       {canUseCustomIcon ? (
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => void importCustomIcon()}>
+          <button
+            type="button"
+            onClick={() => void importCustomIcon()}
+            className="inline-flex h-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/80 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             {customPreviewUrl
               ? t('settings.appearance.appIcon.replaceCustom', 'Replace custom icon…')
               : t('settings.appearance.appIcon.importCustom', 'Custom…')}
-          </Button>
+          </button>
           {customPreviewUrl ? (
-            <Button variant="ghost" size="sm" onClick={() => void removeCustomIcon()}>
+            <button
+              type="button"
+              onClick={() => void removeCustomIcon()}
+              className="inline-flex h-8 cursor-pointer items-center justify-center rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               {t('settings.appearance.appIcon.removeCustom', 'Remove custom icon')}
-            </Button>
+            </button>
           ) : null}
         </div>
       ) : null}

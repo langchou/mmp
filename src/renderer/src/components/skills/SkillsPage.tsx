@@ -14,6 +14,7 @@ import type {
 } from '../../../../shared/skills/discovery/skills'
 import { MAX_SKILL_DELETE_BATCH } from '../../../../shared/skills/deletion/skill-delete-contract'
 import { SkillsList } from './catalog/SkillsList'
+import { SkillsHeroSummary } from './catalog/SkillsHeroSummary'
 import { SkillsPageHeader } from './catalog/SkillsPageHeader'
 import { SkillsFilterToolbar } from './catalog/SkillsFilterToolbar'
 import { SkillsSelectionHeader } from './catalog/SkillsSelectionHeader'
@@ -95,7 +96,7 @@ export default function SkillsPage(): React.JSX.Element {
   const ownedShares = useOwnedSkillShares()
   const mountedRef = useMountedRef()
   const scanGenerationRef = useRef(0)
-  // Keep selection mode in a ref so changing modes cannot trigger discovery; mode changes already clear selection.
+  // Keep selection mode in a ref so changing modes cannot trigger discovery.
   const selectionModeRef = useRef(selectionMode)
   useEffect(() => {
     selectionModeRef.current = selectionMode
@@ -104,12 +105,10 @@ export default function SkillsPage(): React.JSX.Element {
   const loadSkills = useCallback(
     async (refresh = false): Promise<void> => {
       setLoading(true)
-      // Guard generations because a cold local scan can resolve after a newer remote scan.
       const scanGeneration = ++scanGenerationRef.current
       const isCurrentScan = (): boolean =>
         mountedRef.current && scanGeneration === scanGenerationRef.current
       if (!runtimeTarget) {
-        // Wait for the owner instead of substituting client-local skills for an unresolved remote target.
         return
       }
       try {
@@ -129,17 +128,15 @@ export default function SkillsPage(): React.JSX.Element {
       } catch (error) {
         console.error('Failed to discover skills:', error)
         if (isCurrentScan()) {
-          // Persist scan errors with retry because toasts disappear before the user can act.
           setScanState((current) => ({
             runtimeTarget,
             result: current?.runtimeTarget === runtimeTarget ? current.result : null,
             error: { detail: readIpcErrorDetail(error) }
           }))
         }
-      } finally {
-        if (isCurrentScan()) {
-          setLoading(false)
-        }
+      }
+      if (isCurrentScan()) {
+        setLoading(false)
       }
     },
     [mountedRef, runtimeTarget]
@@ -179,12 +176,10 @@ export default function SkillsPage(): React.JSX.Element {
 
   const deleteFlow = useSkillDeleteFlow(runtimeTarget, hostLabel, () => {
     exitSelection()
-    // Refresh this page explicitly and notify other consumers separately to avoid a duplicate host scan.
     void loadSkills(true)
     window.dispatchEvent(new Event(INSTALLED_AGENT_SKILLS_REFRESHED_EVENT))
   })
 
-  // Clear search between skills and shared links because their query domains differ.
   const exitSharedLinks = useCallback((): void => {
     setView('skills')
     setFilters((current) => ({ ...NO_FILTERS, sourceKind: current.sourceKind }))
@@ -324,6 +319,15 @@ export default function SkillsPage(): React.JSX.Element {
           onOpenSharedLinks={openSharedLinks}
         />
       )}
+      {view === 'skills' ? (
+        <SkillsHeroSummary
+          skills={skills}
+          sourceCounts={sourceCounts}
+          scannedSourceCount={scannedSkillSourceCount(sourceEntries)}
+          sharedLinkCount={ownedShares.shares.length}
+          hostLabel={local ? null : hostLabel}
+        />
+      ) : null}
       <SkillsFilterToolbar
         view={view}
         filters={filters}

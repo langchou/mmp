@@ -35,7 +35,7 @@ export default function TabGroupDropOverlay({
       style={fillContainer ? { inset: 0 } : getOverlayStyle(zone)}
     >
       {showPaneColumnLabel && zone !== 'center' ? (
-        <span className="tab-drop-overlay__label pointer-events-none absolute bottom-2 left-2 rounded-sm px-1.5 py-0.5 font-medium">
+        <span className="tab-drop-overlay__label pointer-events-none absolute bottom-2 left-2 rounded-full px-2.5 py-0.5 text-2xs font-medium">
           {t('auto.components.tab.group.TabGroupDropOverlay.paneColumnLabel', 'New split')}
         </span>
       ) : null}

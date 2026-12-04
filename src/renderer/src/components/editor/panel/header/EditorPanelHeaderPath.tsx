@@ -1,6 +1,7 @@
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
 import { useEffect, useRef, useState } from 'react'
 import { Eye, Pencil } from 'lucide-react'
+import { cn } from '@/lib/class-names'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -83,7 +84,7 @@ export function EditorPanelHeaderPath({
             )}
             defaultValue={currentFileName}
             // Span header for long-path rename space instead of sizing to filename.
-            className="h-6 w-full min-w-0 max-w-full rounded-md border border-accent/40 bg-input/40 px-1.5 font-mono text-xs text-foreground outline-none focus:border-accent focus:ring-1 focus:ring-ring"
+            className="h-6 w-full min-w-0 max-w-full rounded-full border border-border bg-secondary/70 px-2.5 font-mono text-xs text-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
             spellCheck={false}
             onPointerDown={(event) => event.stopPropagation()}
             onMouseDown={(event) => event.stopPropagation()}
@@ -109,7 +110,7 @@ export function EditorPanelHeaderPath({
         ) : (
           <button
             type="button"
-            className={`editor-header-path${canCopyHeaderPath ? '' : ' editor-header-path--static'}`}
+            className={cn('editor-header-path', !canCopyHeaderPath && 'editor-header-path--static')}
             onClick={canCopyHeaderPath ? onCopyPath : undefined}
             disabled={!canCopyHeaderPath}
             title={headerCopyState.pathTitle}
@@ -121,7 +122,7 @@ export function EditorPanelHeaderPath({
         {/* Unmount opacity-hidden toast while renaming or it reserves ~100px for an impossible message. */}
         {!isRenaming && (
           <span
-            className={`editor-header-copy-toast${copiedPathVisible ? ' is-visible' : ''}`}
+            className={cn('editor-header-copy-toast', copiedPathVisible && 'is-visible')}
             aria-live="polite"
           >
             {headerCopyState.copyToastLabel}

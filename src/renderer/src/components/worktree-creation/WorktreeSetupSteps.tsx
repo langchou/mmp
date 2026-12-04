@@ -34,7 +34,7 @@ export function StepIcon({ state }: { state: WorktreeSetupStep['state'] }): Reac
         <Loader2 aria-hidden className="size-3.5 shrink-0 animate-spin text-muted-foreground" />
       )
     case 'done':
-      return <CircleCheck aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+      return <CircleCheck aria-hidden className="size-3.5 shrink-0 text-status-success" />
     case 'failed':
       return <CircleX aria-hidden className="size-3.5 shrink-0 text-destructive" />
     case 'pending':
@@ -60,7 +60,7 @@ export function WorktreeSetupSteps({
   const t = useTranslate()
   const progressId = React.useId()
   return (
-    <div className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground">
+    <div className="mmp-bento-card w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-foreground">
       <ol className="flex flex-col">
         {steps.map((step) => (
           <li key={step.id} className="flex flex-col gap-1 py-1">
@@ -87,23 +87,24 @@ export function WorktreeSetupSteps({
             </div>
             {step.percent !== null ? (
               <Progress
+                variant="vitality"
                 value={step.percent}
                 aria-labelledby={progressId}
-                className="ml-5.5 h-1 w-auto"
+                className="ml-5.5 h-1.5 w-auto"
               />
             ) : null}
           </li>
         ))}
       </ol>
       {error !== null ? (
-        <div className="mt-1 flex flex-col gap-2 border-t border-border pt-2">
+        <div className="mt-1.5 flex flex-col gap-2.5 border-t border-border/70 pt-2.5">
           <p className="break-words text-xs text-muted-foreground">{error}</p>
           <div className="flex items-center gap-1.5">
-            <Button type="button" variant="outline" size="xs" onClick={onRetry}>
+            <Button type="button" variant="outline" size="pill" onClick={onRetry}>
               <RotateCcw />
               {t('auto.components.worktree.creation.WorktreeCreationPanel.34dd5ee38b', 'Retry')}
             </Button>
-            <Button type="button" variant="ghost" size="xs" onClick={onDismiss}>
+            <Button type="button" variant="ghost" size="pill" onClick={onDismiss}>
               {t('auto.components.worktree.creation.WorktreeCreationPanel.dabd226118', 'Dismiss')}
             </Button>
           </div>

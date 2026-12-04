@@ -4,8 +4,6 @@ import { isClipboardTextByteLengthOverLimit } from '../../../../../shared/clipbo
 import { formatKeybindingList } from '../../../../../shared/keybindings/formatting'
 import type { KeybindingDefinition } from '../../../../../shared/keybindings/types'
 import { cn } from '../../../lib/class-names'
-import { Button } from '../../ui/button'
-import { Input } from '../../ui/input'
 import type { ShortcutTerminalStatus } from './shortcut-terminal-status'
 import { matchesSettingsSearch, type SettingsSearchEntry } from '../search/settings-search'
 import { translate } from '@/i18n/i18n'
@@ -65,7 +63,6 @@ export function getShortcutSearchEntry(row: ShortcutRowModel): SettingsSearchEnt
   }
 }
 
-// Title-only sidebar queries can select the pane without matching rows; keep all rows rather than blanking it.
 export function buildShortcutGlobalSearchMatcher(
   rows: readonly ShortcutRowModel[],
   searchQuery: string
@@ -138,17 +135,17 @@ export function ShortcutFilterRail({
   return (
     <aside className="flex min-h-0 flex-col gap-5 xl:h-full">
       <div className="shrink-0 space-y-2">
-        <div className="flex items-center justify-between gap-3">
-          <label htmlFor="shortcut-filter-search" className="text-xs font-medium">
+        <div className="flex items-center justify-between gap-3 px-1">
+          <label htmlFor="shortcut-filter-search" className="text-xs font-medium text-foreground">
             {t('auto.components.settings.ShortcutFilterRail.02dc7d4251', 'Find shortcuts')}
           </label>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-[11px] tabular-nums text-muted-foreground">
             {visibleCount}/{totalCount}
           </span>
         </div>
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <input
             ref={searchInputRef}
             id="shortcut-filter-search"
             value={query}
@@ -157,22 +154,20 @@ export function ShortcutFilterRail({
               'auto.components.settings.ShortcutFilterRail.f733c4b89f',
               'Search command or keys'
             )}
-            className="h-8 pl-8 pr-8 text-sm"
+            className="h-9 w-full rounded-full border border-border bg-secondary/65 pr-8 pl-9 text-[13px] text-foreground placeholder:text-muted-foreground outline-none transition-colors hover:bg-secondary/85 focus:border-ring/50 focus:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/40"
           />
           {query ? (
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon-xs"
               aria-label={t(
                 'auto.components.settings.ShortcutFilterRail.df8466f3fc',
                 'Clear shortcut search'
               )}
               onClick={() => onQueryChange('')}
-              className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
+              className="absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <X className="size-3" />
-            </Button>
+              <X className="size-3.5" />
+            </button>
           ) : null}
         </div>
       </div>
@@ -184,26 +179,31 @@ export function ShortcutFilterRail({
         )}
         className="shrink-0 space-y-2"
       >
-        <p className="text-[11px] font-semibold tracking-[0.05em] text-muted-foreground uppercase">
+        <p className="px-2 text-[11px] font-medium tracking-wider text-muted-foreground/75 uppercase">
           {t('auto.components.settings.ShortcutFilterRail.28b63545bf', 'Status')}
         </p>
         <div className="grid gap-1">
-          {filters.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => onFilterChange(option.id)}
-              className={cn(
-                'flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                filter === option.id
-                  ? 'bg-accent font-medium text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground'
-              )}
-            >
-              <span className="truncate">{option.label}</span>
-              <span className="text-[11px] tabular-nums opacity-80">{option.count}</span>
-            </button>
-          ))}
+          {filters.map((option) => {
+            const isActive = filter === option.id
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => onFilterChange(option.id)}
+                className={cn(
+                  'flex cursor-pointer items-center justify-between gap-2 rounded-full border px-3.5 py-1.5 text-left text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                  isActive
+                    ? 'border-border bg-accent font-medium text-foreground shadow-xs'
+                    : 'border-transparent text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+                )}
+              >
+                <span className="truncate">{option.label}</span>
+                <span className="rounded-full bg-background/60 px-2 py-0.5 text-2xs tabular-nums text-muted-foreground">
+                  {option.count}
+                </span>
+              </button>
+            )
+          })}
         </div>
       </nav>
     </aside>

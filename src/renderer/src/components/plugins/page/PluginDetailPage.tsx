@@ -241,12 +241,16 @@ export function PluginDetailPage({
 
   return (
     <article aria-labelledby="plugin-detail-heading" className="@container/plugin-detail">
-      <Button variant="ghost" size="xs" className="-ml-2" onClick={onBack}>
-        <ChevronLeft />
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-secondary/80 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+      >
+        <ChevronLeft className="size-3.5 text-muted-foreground" />
         {hasPreviousPage
           ? t('auto.components.settings.PluginDetailPage.backToPlugin', 'Back')
           : t('auto.components.settings.PluginDetailPage.back', 'Plugins')}
-      </Button>
+      </button>
       <div className="mt-4 flex flex-wrap items-start gap-x-4 gap-y-3">
         <PluginPageIcon entry={entry} icon={model.images?.icon} />
         <div className="min-w-0 flex-1">

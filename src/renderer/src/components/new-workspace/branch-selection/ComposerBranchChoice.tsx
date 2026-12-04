@@ -42,8 +42,8 @@ export function ComposerBranchChoice({
       >
         <div
           className={cn(
-            'min-w-0 rounded-md border border-border',
-            reuseSelectedBranch && 'bg-accent/50 text-accent-foreground'
+            'min-w-0 rounded-xl border border-border bg-secondary/35 transition-colors',
+            reuseSelectedBranch && 'bg-accent/65 text-accent-foreground'
           )}
         >
           <label className="flex cursor-pointer items-start gap-2 p-3">
@@ -84,7 +84,7 @@ export function ComposerBranchChoice({
               <Button
                 type="button"
                 variant="outline"
-                size="xs"
+                size="pill"
                 onClick={onOpenSelectedBranchWorkspace}
               >
                 {t(
@@ -98,8 +98,8 @@ export function ComposerBranchChoice({
         </div>
         <div
           className={cn(
-            'min-w-0 rounded-md border border-border',
-            !reuseSelectedBranch && 'bg-accent/50 text-accent-foreground'
+            'min-w-0 rounded-xl border border-border bg-secondary/35 transition-colors',
+            !reuseSelectedBranch && 'bg-accent/65 text-accent-foreground'
           )}
         >
           <label className="flex cursor-pointer items-start gap-2 p-3">

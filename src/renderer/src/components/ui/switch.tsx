@@ -5,9 +5,9 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 
 const trackClassName =
-  'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-transparent p-0.5 transition-colors data-[state=checked]:bg-foreground data-[state=unchecked]:bg-muted-foreground/30'
+  'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border/70 p-0.5 transition-[background-color,border-color,box-shadow] data-[state=checked]:border-status-success-border data-[state=checked]:bg-status-success data-[state=unchecked]:bg-secondary dark:data-[state=unchecked]:bg-muted-foreground/25'
 const thumbClassName =
-  'pointer-events-none block size-3.5 translate-x-0 rounded-full bg-background shadow-sm transition-transform data-[state=checked]:translate-x-4'
+  'pointer-events-none block size-3.5 translate-x-0 rounded-full bg-card shadow-sm transition-transform data-[state=checked]:translate-x-4 dark:bg-foreground'
 const compactTrackClassName = 'h-3.5 w-6 border-0 p-0.5'
 const compactThumbClassName = 'size-2.5 data-[state=checked]:translate-x-2.5'
 
@@ -34,10 +34,10 @@ function Switch({
       className={cn(
         trackClassName,
         size === 'compact' && compactTrackClassName,
-        'cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed',
+        'cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed',
         // A pending switch is unavailable but stays at full strength; its spinner says why.
         !pending && 'aria-disabled:opacity-50',
-        pending === 'turning-on' && 'data-[state=checked]:bg-foreground/45',
+        pending === 'turning-on' && 'data-[state=checked]:bg-status-success/45',
         className
       )}
       aria-busy={pending ? true : undefined}
@@ -56,7 +56,7 @@ function Switch({
           <Loader2
             aria-hidden="true"
             className={cn(
-              'animate-spin text-muted-foreground motion-reduce:animate-none',
+              'animate-spin text-muted-foreground motion-reduce:animate-none dark:text-background',
               size === 'compact' ? 'size-2' : 'size-2.5'
             )}
           />

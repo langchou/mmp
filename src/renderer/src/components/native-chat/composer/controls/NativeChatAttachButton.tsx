@@ -17,12 +17,12 @@ export function NativeChatAttachButton({
       <TooltipTrigger asChild>
         <Button
           type="button"
-          variant="ghost"
-          size="icon-sm"
+          variant="secondary"
+          size="icon-round"
           aria-label={t('components.native-chat.composer.attach', 'Attach file')}
           disabled={disabled}
           onClick={onAttach}
-          className="pointer-coarse:size-11"
+          className="size-7 pointer-coarse:size-11"
         >
           <Plus className="size-4" />
         </Button>

@@ -39,7 +39,7 @@ export function renderResourceUsageStatusTrigger(
             type="button"
             data-resource-manager-trigger=""
             {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
-            className="relative inline-flex items-center gap-1.5 cursor-pointer rounded px-1 py-0.5 hover:bg-accent/70"
+            className="relative inline-flex h-6.5 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-2.5 py-0.5 transition-colors hover:bg-accent hover:text-foreground"
             aria-label={
               daemonUnreachable
                 ? t(
@@ -52,13 +52,13 @@ export function renderResourceUsageStatusTrigger(
           >
             {spaceScanReady ? (
               <span
-                className="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-primary"
+                className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-status-success"
                 aria-hidden="true"
               />
             ) : null}
             <MemoryStick className={cn('size-3', commitToneClass ?? 'text-muted-foreground')} />
             <Terminal className="size-3 text-muted-foreground" />
-            <span className="text-[11px] tabular-nums text-muted-foreground">
+            <span className="text-2xs font-medium text-foreground tabular-nums">
               {triggerSessionCount}
               {orphanCount > 0 && (
                 <span className="ml-0.5 text-status-warning-text">({orphanCount})</span>
@@ -66,7 +66,7 @@ export function renderResourceUsageStatusTrigger(
             </span>
             {daemonUnreachable && (
               <AlertTriangle
-                className="size-3 text-yellow-500"
+                className="size-3 text-status-warning-text"
                 aria-label={t(
                   'auto.components.status.bar.ResourceUsageStatusSegment.ca95d077db',
                   'Daemon unreachable'

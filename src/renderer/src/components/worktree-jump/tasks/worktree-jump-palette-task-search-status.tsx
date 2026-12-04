@@ -31,7 +31,7 @@ export function WorktreeJumpPaletteTaskSearchStatus({
             {t('worktreeJumpPalette.taskSearchFailed', 'Some task sources could not be searched')}:{' '}
             {failures.join(', ')}
           </span>
-          <Button variant="ghost" size="sm" onClick={onRetry}>
+          <Button variant="outline" size="pill" onClick={onRetry}>
             {t('worktreeJumpPalette.taskSearchRetry', 'Retry')}
           </Button>
         </>

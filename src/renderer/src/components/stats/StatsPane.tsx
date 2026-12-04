@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BarChart3, Bot, Check, ChevronDown, Clock, GitPullRequest } from 'lucide-react'
+import { Bot, Clock, GitPullRequest } from 'lucide-react'
 import { useAppStore } from '../../store'
 import { StatCard } from './StatCard'
 import { ClaudeUsagePane } from './ClaudeUsagePane'
@@ -17,15 +17,13 @@ import {
 import { usageHostKey } from '../../store/slices/usage/usage-host'
 import type { StatsHostUsageSupport } from '../../store/slices/process-stats/stats'
 import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
-import { Button } from '../ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '../ui/dropdown-menu'
-import { AgentIcon } from '@/components/agent/icons/AgentIcon'
-import { getIntlLocale, translate } from '@/i18n/i18n'
+  PROVIDER_TABS,
+  StatsPaneTopBar,
+  StatsProviderCapsuleBar,
+  resolveUsageTabLabel,
+  type UsageTab
+} from './StatsProviderCapsuleBar'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 export { getStatsPaneSearchEntries } from './stats-search'
 
@@ -33,13 +31,11 @@ function formatDuration(ms: number): string {
   if (ms <= 0) {
     return '0m'
   }
-
   const totalMinutes = Math.floor(ms / 60_000)
   const totalHours = Math.floor(totalMinutes / 60)
   const totalDays = Math.floor(totalHours / 24)
   const remainingHours = totalHours % 24
   const remainingMinutes = totalMinutes % 60
-
   if (totalDays > 0) {
     return `${totalDays}d ${remainingHours}h`
   }
@@ -49,11 +45,7 @@ function formatDuration(ms: number): string {
   return `${totalMinutes}m`
 }
 
-function formatTrackingSince(
-  timestamp: number | null,
-  t: Translate = translate,
-  intlLocale: string = getIntlLocale()
-): string {
+function formatTrackingSince(timestamp: number | null, t: Translate, intlLocale: string): string {
   if (!timestamp) {
     return ''
   }
@@ -65,54 +57,6 @@ function formatTrackingSince(
       year: 'numeric'
     })
   })
-}
-
-type UsageTab = 'overview' | 'claude' | 'codex' | 'opencode' | 'muse' | 'grok'
-
-const USAGE_ANALYTICS_OPTIONS = [
-  {
-    id: 'overview',
-    get label() {
-      return translate('auto.components.stats.StatsPane.b2cf4310ce', 'Overview')
-    }
-  },
-  {
-    id: 'claude',
-    get label() {
-      return translate('auto.components.stats.StatsPane.85457c02fe', 'Claude')
-    }
-  },
-  {
-    id: 'codex',
-    get label() {
-      return translate('auto.components.stats.StatsPane.7d26110cea', 'Codex')
-    }
-  },
-  {
-    id: 'opencode',
-    get label() {
-      return translate('auto.components.stats.StatsPane.1e696db2f6', 'OpenCode')
-    }
-  },
-  {
-    id: 'muse',
-    get label() {
-      return translate('auto.lib.agent.catalog.muse_label', 'Muse')
-    }
-  },
-  {
-    id: 'grok',
-    get label() {
-      return translate('auto.components.stats.StatsPane.grokUsageTab', 'Grok')
-    }
-  }
-] as const satisfies readonly { id: UsageTab; label: string }[]
-
-function UsageAnalyticsOptionIcon({ tab }: { tab: UsageTab }): React.JSX.Element {
-  if (tab === 'overview') {
-    return <BarChart3 className="size-3.5 text-muted-foreground" />
-  }
-  return <AgentIcon agent={tab} size={14} />
 }
 
 const LOCAL_STATS_HOST: StatsHost = { target: { kind: 'local' }, name: null }
@@ -140,21 +84,25 @@ function StatsPaneContent({
 }: {
   hostName: string | null
   usageSupport: StatsHostUsageSupport
-  /** The store's view of this host; a new one (contact returned) reads it again. */
   view: number
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const summary = useAppStore((s) => s.statsSummary)
   const fetchStatsSummary = useAppStore((s) => s.fetchStatsSummary)
+  const fetchRateLimits = useAppStore((s) => s.fetchRateLimits)
   const recordFeatureInteraction = useAppStore((s) => s.recordFeatureInteraction)
+  const isSettingsView = useAppStore((s) => s.activeView === 'settings')
+  const closeSettingsPage = useAppStore((s) => s.closeSettingsPage)
   const [activeUsageTab, setActiveUsageTab] = useState<UsageTab>('overview')
-  // Grok credits come from this computer's status bar, so a remote host has no Grok tab.
-  const usageOptions = hostName
-    ? USAGE_ANALYTICS_OPTIONS.filter((option) => option.id !== 'grok')
-    : USAGE_ANALYTICS_OPTIONS
-  const activeUsageOption =
-    usageOptions.find((option) => option.id === activeUsageTab) ?? usageOptions[0]
+  const [summaryExpanded, setSummaryExpanded] = useState(false)
+  const [isManualRefreshing, setIsManualRefreshing] = useState(false)
+
+  const providerTabs = hostName ? PROVIDER_TABS.filter((tab) => tab !== 'grok') : PROVIDER_TABS
+  const activeTab: UsageTab =
+    activeUsageTab !== 'overview' && !providerTabs.includes(activeUsageTab)
+      ? 'overview'
+      : activeUsageTab
 
   useEffect(() => {
     recordFeatureInteraction('usage-tracking')
@@ -162,15 +110,42 @@ function StatsPaneContent({
 
   useEffect(() => {
     void fetchStatsSummary()
-  }, [view, fetchStatsSummary])
+    if (!hostName) {
+      void fetchRateLimits()
+    }
+  }, [view, hostName, fetchStatsSummary, fetchRateLimits])
+
+  const handleHeaderRefresh = (): void => {
+    if (isManualRefreshing) {
+      return
+    }
+    setIsManualRefreshing(true)
+    const tasks: Promise<unknown>[] = [fetchStatsSummary()]
+    if (!hostName) {
+      tasks.push(fetchRateLimits())
+    }
+    void Promise.all(tasks).finally(() => setIsManualRefreshing(false))
+  }
 
   return (
-    <div className="space-y-5">
+    <div className="mmp-glass-shell relative space-y-6 rounded-2xl border border-border bg-background/90 p-5 sm:p-6">
+      <StatsPaneTopBar
+        isSettingsView={isSettingsView}
+        hostName={hostName}
+        hasSummary={Boolean(summary)}
+        summaryExpanded={summaryExpanded}
+        isRefreshing={isManualRefreshing}
+        onCloseSettings={closeSettingsPage}
+        onRefresh={handleHeaderRefresh}
+        onToggleSummary={() => setSummaryExpanded((prev) => !prev)}
+      />
+
       {hostName ? <StatsHostCaption name={hostName} /> : null}
-      {summary ? (
-        <div className="space-y-3">
+
+      {summary && summaryExpanded ? (
+        <div className="space-y-2.5 border-b border-border/60 pb-5">
           {summary.totalAgentsSpawned === 0 && summary.totalPRsCreated === 0 ? (
-            <div className="flex min-h-[8rem] items-center justify-center rounded-lg border border-dashed border-border/60 bg-card/30 text-sm text-muted-foreground">
+            <div className="mmp-bento-card flex min-h-20 items-center justify-center rounded-2xl border border-border bg-card px-4 py-4 text-sm text-muted-foreground">
               {t(
                 'auto.components.stats.StatsPane.73ed07859c',
                 'Start your first agent to begin tracking'
@@ -178,7 +153,7 @@ function StatsPaneContent({
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <StatCard
                   label={t('auto.components.stats.StatsPane.9dbec9e675', 'Agents spawned')}
                   value={summary.totalAgentsSpawned.toLocaleString(intlLocale)}
@@ -195,82 +170,40 @@ function StatsPaneContent({
                   icon={<GitPullRequest className="size-4" />}
                 />
               </div>
-              {formatTrackingSince(summary.firstEventAt, t, intlLocale) && (
+              {formatTrackingSince(summary.firstEventAt, t, intlLocale) ? (
                 <p className="px-1 text-xs text-muted-foreground">
                   {formatTrackingSince(summary.firstEventAt, t, intlLocale)}
                 </p>
-              )}
+              ) : null}
             </>
           )}
         </div>
       ) : null}
 
-      <div className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold text-foreground">
-            {t('auto.components.stats.StatsPane.c79f073d4c', 'Usage Analytics')}
-          </h3>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                data-testid="usage-provider-select"
-                aria-label={t(
-                  'auto.components.stats.StatsPane.42d3e0bdf7',
-                  'Usage analytics provider: {{value0}}',
-                  { value0: activeUsageOption.label }
-                )}
-                className="min-w-36 justify-between"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <UsageAnalyticsOptionIcon tab={activeUsageOption.id} />
-                  <span className="truncate">{activeUsageOption.label}</span>
-                </span>
-                <ChevronDown className="ml-1 size-3.5 text-muted-foreground" aria-hidden />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              {usageOptions.map((option) => (
-                <DropdownMenuItem key={option.id} onSelect={() => setActiveUsageTab(option.id)}>
-                  <span className="flex min-w-0 items-center gap-2">
-                    <UsageAnalyticsOptionIcon tab={option.id} />
-                    <span className="truncate">{option.label}</span>
-                  </span>
-                  <Check
-                    className={`ml-auto size-3.5 ${
-                      activeUsageTab === option.id ? 'opacity-100' : 'opacity-0'
-                    }`}
-                    aria-hidden
-                  />
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+      <StatsProviderCapsuleBar
+        activeTab={activeTab}
+        providerTabs={providerTabs}
+        onSelectTab={setActiveUsageTab}
+      />
 
-        {/* Mount only the active panel to avoid hidden layout/focus churn jittering the scroll-tracked settings page. */}
-        <div key={view}>
-          {usageSupport === 'checking' ? (
-            // Panes would start reads before the host says whether it can answer them.
-            <ClaudeUsageLoadingState title={activeUsageOption.label} />
-          ) : usageSupport === 'unsupported' && hostName ? (
-            <StatsHostTooOldNotice name={hostName} />
-          ) : activeUsageTab === 'overview' ? (
-            <UsageOverviewPane />
-          ) : activeUsageTab === 'claude' ? (
-            <ClaudeUsagePane />
-          ) : activeUsageTab === 'codex' ? (
-            <CodexUsagePane />
-          ) : activeUsageTab === 'opencode' ? (
-            <OpenCodeUsagePane />
-          ) : activeUsageTab === 'muse' ? (
-            <MuseUsagePane />
-          ) : (
-            <GrokUsagePane />
-          )}
-        </div>
+      <div key={view} className="pt-1">
+        {usageSupport === 'checking' ? (
+          <ClaudeUsageLoadingState title={resolveUsageTabLabel(activeTab, t, intlLocale)} />
+        ) : usageSupport === 'unsupported' && hostName ? (
+          <StatsHostTooOldNotice name={hostName} />
+        ) : activeTab === 'overview' ? (
+          <UsageOverviewPane />
+        ) : activeTab === 'claude' ? (
+          <ClaudeUsagePane />
+        ) : activeTab === 'codex' ? (
+          <CodexUsagePane />
+        ) : activeTab === 'opencode' ? (
+          <OpenCodeUsagePane />
+        ) : activeTab === 'muse' ? (
+          <MuseUsagePane />
+        ) : (
+          <GrokUsagePane />
+        )}
       </div>
     </div>
   )

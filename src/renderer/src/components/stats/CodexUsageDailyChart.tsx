@@ -4,7 +4,6 @@ import { UsageDailyTokenChart } from './UsageDailyTokenChart'
 
 type CodexUsageDailyChartProps = {
   daily: CodexUsageDailyPoint[]
-  // Codex and Muse count reasoning inside output; OpenCode reports it separately.
   reasoningIncludedInOutput?: boolean
 }
 
@@ -30,7 +29,7 @@ export function CodexUsageDailyChart({
           key: 'input',
           label: t('auto.components.stats.CodexUsageDailyChart.99a91d3143', 'Input'),
           value: (entry) => Math.max(0, entry.inputTokens - entry.cachedInputTokens),
-          className: 'bg-sky-500/80'
+          className: 'bg-chart-1'
         },
         {
           key: 'output',
@@ -40,19 +39,19 @@ export function CodexUsageDailyChart({
               ? Math.max(0, entry.outputTokens - entry.reasoningOutputTokens)
               : entry.outputTokens,
           tooltipValue: (entry) => entry.outputTokens,
-          className: 'bg-emerald-500/80'
+          className: 'bg-chart-2'
         },
         {
           key: 'cached-input',
           label: t('auto.components.stats.CodexUsageDailyChart.c646e1783c', 'Cached input'),
           value: (entry) => entry.cachedInputTokens,
-          className: 'bg-amber-500/70'
+          className: 'bg-chart-3'
         },
         {
           key: 'reasoning',
           label: t('auto.components.stats.CodexUsageDailyChart.1e6f62d7e3', 'Reasoning'),
           value: (entry) => entry.reasoningOutputTokens,
-          className: 'bg-fuchsia-500/70'
+          className: 'bg-chart-4'
         }
       ]}
     />

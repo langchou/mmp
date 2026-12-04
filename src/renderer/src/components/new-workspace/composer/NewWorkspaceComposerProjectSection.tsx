@@ -154,9 +154,9 @@ export function NewWorkspaceComposerProjectSection({
                 >
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    className="size-5 shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
+                    variant="ghost-muted"
+                    size="icon-xs-round"
+                    className="size-5 shrink-0"
                     aria-label={addProjectLabel}
                   >
                     <FolderPlus className="size-3" />
@@ -167,10 +167,10 @@ export function NewWorkspaceComposerProjectSection({
                   <TooltipTrigger asChild>
                     <Button
                       type="button"
-                      variant="ghost"
-                      size="icon-xs"
+                      variant="ghost-muted"
+                      size="icon-xs-round"
                       onClick={onAddProject}
-                      className="size-5 shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
+                      className="size-5 shrink-0"
                       aria-label={addProjectLabel}
                     >
                       <FolderPlus className="size-3" />
@@ -220,11 +220,11 @@ export function NewWorkspaceComposerProjectSection({
               describedBy={projectDescriptionId}
             />
             {projectError ? (
-              <p id={projectDescriptionId} className="text-[11px] text-destructive">
+              <p id={projectDescriptionId} className="text-2xs text-destructive">
                 {projectError}
               </p>
             ) : projectOptions.length === 0 ? (
-              <p id={projectDescriptionId} className="text-[11px] text-muted-foreground">
+              <p id={projectDescriptionId} className="text-2xs text-muted-foreground">
                 {emptyProjectMessage ??
                   t(
                     'auto.components.NewWorkspaceComposerCard.addProjectBeforeWorkspace',
@@ -257,7 +257,7 @@ export function NewWorkspaceComposerProjectSection({
               onSetLocation={handleSetLocation}
             />
             {ephemeralVmRecipeError ? (
-              <p className="whitespace-pre-line text-[11px] text-destructive">
+              <p className="whitespace-pre-line text-2xs text-destructive">
                 {ephemeralVmRecipeError}
               </p>
             ) : null}
@@ -271,7 +271,7 @@ export function NewWorkspaceComposerProjectSection({
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center justify-between gap-3 rounded-md border border-border/70 bg-muted/35 px-3 py-2"
+          className="mmp-bento-card flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-3.5 py-2.5"
         >
           <div className="min-w-0">
             <div className="truncate text-xs font-medium text-foreground">
@@ -279,12 +279,12 @@ export function NewWorkspaceComposerProjectSection({
                 name: selectedProjectName
               })}
             </div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">{sshStatusLabel}</div>
+            <div className="mt-0.5 text-2xs text-muted-foreground">{sshStatusLabel}</div>
           </div>
           <Button
             type="button"
             variant="outline"
-            size="xs"
+            size="pill"
             onClick={() => void onConnectSelectedRepo()}
             disabled={selectedRepoConnectInProgress}
             className="shrink-0"

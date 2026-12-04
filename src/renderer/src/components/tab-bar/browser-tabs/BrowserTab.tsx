@@ -19,6 +19,7 @@ import {
 } from '../strip/drop-indicator'
 import { preventMiddleButtonDefault } from '../strip/middle-button-default-guard'
 import '@/i18n/i18n'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { TAB_LABEL_WIDTH_CLASSES } from '../strip/tab-width-rules'
 import { useTabStripSlotProps } from '../strip/use-tab-strip-slot-props'
@@ -136,7 +137,12 @@ export default function BrowserTab({
       data-pinned={isPinned ? 'true' : 'false'}
       {...attributes}
       {...listeners}
-      className={`w-full group relative flex items-center h-full px-1.5 text-xs cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none ${getTabStripBorderClasses(hasTabsToRight, { includeTopBorder: includeTopTabBorder })} ${getDropIndicatorClasses(dropIndicator ?? null)} ${getTabRootStateClasses(isActive)}`}
+      className={cn(
+        'group relative flex h-7 w-full cursor-pointer items-center gap-1 px-2.5 text-xs font-medium select-none outline-none focus:outline-none focus-visible:outline-none',
+        getTabStripBorderClasses(hasTabsToRight, { includeTopBorder: includeTopTabBorder }),
+        getDropIndicatorClasses(dropIndicator ?? null),
+        getTabRootStateClasses(isActive)
+      )}
       onPointerDown={(e) => {
         onTabPointerDown(
           e,
@@ -164,29 +170,29 @@ export default function BrowserTab({
       {/* Keep browser identity distinct on inactive tabs too; muted icons look disabled. */}
       {agentDriving ? (
         // Why: the dimmed favicon keeps the site recognizable under the agent's arrow.
-        <span role="img" aria-label={agentDrivingLabel} className="relative mr-1 size-3 shrink-0">
+        <span role="img" aria-label={agentDrivingLabel} className="relative size-3.5 shrink-0">
           <BrowserFavicon
             faviconUrl={tab.faviconUrl}
-            className="size-3 opacity-30"
-            fallbackClassName="text-blue-500"
+            className="size-3.5 opacity-30"
+            fallbackClassName="text-muted-foreground"
           />
-          <AgentCursorGlyph className="pointer-events-none absolute inset-0 size-3" />
+          <AgentCursorGlyph className="pointer-events-none absolute inset-0 size-3.5" />
         </span>
       ) : (
         <BrowserFavicon
           faviconUrl={tab.faviconUrl}
           loading={tab.loading && !tab.loadError && !isBlankBrowserUrl(tab.url)}
-          className="size-3 mr-1"
-          fallbackClassName="text-blue-500"
+          className="size-3.5"
+          fallbackClassName="text-muted-foreground"
         />
       )}
-      <span className={`${TAB_LABEL_WIDTH_CLASSES} mr-1`}>{tabLabel}</span>
+      <span className={TAB_LABEL_WIDTH_CLASSES}>{tabLabel}</span>
       {hasPendingPrompt && (
         <span
           data-browser-tab-prompt-badge=""
           role="img"
           aria-label={pendingPromptLabel}
-          className="mr-1 size-1.5 shrink-0 rounded-full bg-unread"
+          className="size-1.5 shrink-0 rounded-full bg-unread"
         />
       )}
       {showAudioControl && (
@@ -194,7 +200,7 @@ export default function BrowserTab({
         <button
           type="button"
           aria-label={toggleAudioMutedLabel}
-          className="flex items-center justify-center w-4 h-4 rounded-sm shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted"
+          className="flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation()
@@ -208,11 +214,12 @@ export default function BrowserTab({
         <button
           type="button"
           aria-label={t('auto.components.tab.bar.SortableTab.95db5f2f7d', 'Close tab')}
-          className={`flex items-center justify-center w-4 h-4 rounded-sm shrink-0 ${
+          className={cn(
+            'flex size-4 shrink-0 items-center justify-center rounded-full transition-colors',
             isActive
-              ? 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              : 'text-transparent group-hover:text-muted-foreground hover:!text-foreground hover:!bg-muted'
-          }`}
+              ? 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+              : 'text-transparent group-hover:text-muted-foreground hover:!bg-secondary hover:!text-foreground'
+          )}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation()

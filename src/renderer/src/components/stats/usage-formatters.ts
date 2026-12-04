@@ -2,6 +2,9 @@ import { getIntlLocale, translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
 export function formatTokens(value: number, intlLocale: string = getIntlLocale()): string {
+  if (value >= 1_000_000_000) {
+    return `${(value / 1_000_000_000).toFixed(1)}B`
+  }
   if (value >= 1_000_000) {
     return `${(value / 1_000_000).toFixed(1)}M`
   }
@@ -15,7 +18,10 @@ export function formatCost(value: number | null): string {
   if (value === null) {
     return 'n/a'
   }
-  return value < 0.01 ? `$${value.toFixed(4)}` : `$${value.toFixed(2)}`
+  if (value >= 100) {
+    return `$${Math.round(value).toLocaleString('en-US')}`
+  }
+  return value < 0.01 && value > 0 ? `$${value.toFixed(4)}` : `$${value.toFixed(2)}`
 }
 
 export function formatUpdatedAt(

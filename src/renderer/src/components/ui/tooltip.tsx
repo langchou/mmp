@@ -49,39 +49,39 @@ function TooltipTrigger({
 }
 
 const TAB_PREVIEW_CLASSES =
-  'w-64 max-w-[calc(100vw-1rem)] border border-border bg-popover p-3 text-popover-foreground shadow-floating motion-safe:animate-in motion-safe:fade-in-0 data-[state=closed]:animate-none'
+  'mmp-bento-card w-64 max-w-[calc(100vw-1rem)] rounded-2xl border border-floating-border bg-floating-surface p-3 text-popover-foreground shadow-floating backdrop-blur-2xl motion-safe:animate-in motion-safe:fade-in-0 data-[state=closed]:animate-none'
 
-const tooltipContentVariants = cva('z-[90] rounded-md text-xs', {
+const tooltipContentVariants = cva('z-[90] rounded-xl text-xs', {
   variants: {
     variant: {
       default:
-        'pointer-events-none w-fit origin-(--radix-tooltip-content-transform-origin) animate-in bg-foreground px-3 py-1.5 text-balance text-background fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
+        'pointer-events-none w-fit origin-(--radix-tooltip-content-transform-origin) animate-in rounded-full border border-floating-border bg-popover px-3 py-1.5 font-medium text-balance text-popover-foreground shadow-floating fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
       'tab-preview': ['pointer-events-none', TAB_PREVIEW_CLASSES],
       // Why: a preview with its own controls takes the pointer; pair it with hoverable content.
       'tab-preview-interactive': TAB_PREVIEW_CLASSES,
       // An interactive card that must stand out from a lifted surface such as the sidebar: the notice lift.
       'notice-card':
-        'w-64 max-w-[calc(100vw-1rem)] border border-(--notice-border) bg-(--notice-surface) p-3 text-popover-foreground shadow-notice [--accent:var(--notice-accent)] [--muted-foreground:var(--notice-muted-foreground)] motion-safe:animate-in motion-safe:fade-in-0 data-[state=closed]:animate-none'
+        'w-64 max-w-[calc(100vw-1rem)] rounded-2xl border border-(--notice-border) bg-(--notice-surface) p-3 text-popover-foreground shadow-notice [--accent:var(--notice-accent)] [--muted-foreground:var(--notice-muted-foreground)] motion-safe:animate-in motion-safe:fade-in-0 data-[state=closed]:animate-none'
     },
     wrap: {
       default: '',
       // Why: balanced lines in a capped box leave it part-empty; normal wrap fills each line.
-      normal: 'text-wrap'
+      normal: 'rounded-xl text-wrap'
     }
   },
   defaultVariants: { variant: 'default', wrap: 'default' }
 })
 
-const FILLED_ARROW_CLASSES =
-  'translate-y-[calc(-50%_-_2px)] rounded-[2px] bg-foreground fill-foreground'
+const BORDERED_ARROW_CLASSES =
+  'translate-y-[calc(-50%_+_1px)] rounded-br-[2px] border-r border-b border-floating-border bg-popover fill-transparent'
 
-// The notice card's arrow carries the card border on its outer edges, so card and arrow read as one shape.
+// Each tooltip variant's arrow matches its bordered smoked/ceramic surface cleanly.
 const tooltipArrowVariants = cva('size-2.5 rotate-45', {
   variants: {
     variant: {
-      default: FILLED_ARROW_CLASSES,
-      'tab-preview': FILLED_ARROW_CLASSES,
-      'tab-preview-interactive': FILLED_ARROW_CLASSES,
+      default: BORDERED_ARROW_CLASSES,
+      'tab-preview': BORDERED_ARROW_CLASSES,
+      'tab-preview-interactive': BORDERED_ARROW_CLASSES,
       'notice-card':
         'translate-y-[calc(-50%_+_1px)] rounded-br-[2px] border-r border-b border-(--notice-border) bg-(--notice-surface) fill-transparent'
     }

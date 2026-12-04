@@ -84,12 +84,12 @@ export function WorktreeJumpPaletteWorkspaceTabRow({
               leadingBadges={
                 <>
                   {result.isCurrentTab && (
-                    <span className="shrink-0 self-center rounded-[6px] border border-border/60 bg-background/45 px-1.5 py-px text-[9px] font-medium leading-normal text-muted-foreground/88">
+                    <span className="shrink-0 self-center rounded-full border border-border/70 bg-secondary/65 px-2 py-0.5 text-3xs font-medium leading-normal text-muted-foreground">
                       {t('auto.components.WorktreeJumpPalette.52404f8096', 'Current Tab')}
                     </span>
                   )}
                   {!result.isCurrentTab && result.isCurrentWorktree && (
-                    <span className="shrink-0 self-center rounded-[6px] border border-border/60 bg-background/45 px-1.5 py-px text-[9px] font-medium leading-normal text-muted-foreground/88">
+                    <span className="shrink-0 self-center rounded-full border border-border/70 bg-secondary/65 px-2 py-0.5 text-3xs font-medium leading-normal text-muted-foreground">
                       {t('auto.components.WorktreeJumpPalette.c5081f2814', 'Current Worktree')}
                     </span>
                   )}

@@ -3,18 +3,26 @@ import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getMachineNameSearchKeywords } from '../../machine-identity/machine-name-search'
+import {
+  resolveRemoteRuntimeServersDescription,
+  resolveRemoteRuntimeServersTitle
+} from '../../navigation/settings-mmp-copy'
 
-export const getRuntimeEnvironmentsSearchEntry = createLocalizedCatalog(
-  (): SettingsSearchEntry => ({
-    title: translate(
-      'auto.components.settings.runtime.environments.search.24cc0a2244',
-      'Remote Orca servers'
-    ),
-    description: translate(
-      'auto.components.settings.runtime.environments.search.addShareDefault',
-      'Add a remote Orca server, share this computer, or choose where new projects open.'
-    ),
+export const getRuntimeEnvironmentsSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => {
+  const legacyTitle = translate(
+    'auto.components.settings.runtime.environments.search.24cc0a2244',
+    'Remote Orca servers'
+  )
+  const legacyDescription = translate(
+    'auto.components.settings.runtime.environments.search.addShareDefault',
+    'Add a remote Orca server, share this computer, or choose where new projects open.'
+  )
+  return {
+    title: resolveRemoteRuntimeServersTitle(legacyTitle),
+    description: resolveRemoteRuntimeServersDescription(false, legacyDescription),
     keywords: [
+      'MMP',
+      '远程节点',
       ...translateSearchKeyword(
         'auto.components.settings.runtime.environments.search.d198440ce3',
         'runtime'
@@ -97,52 +105,58 @@ export const getRuntimeEnvironmentsSearchEntry = createLocalizedCatalog(
       // Index machine-name fields mounted by Share this computer.
       ...getMachineNameSearchKeywords()
     ]
-  })
-)
+  }
+})
 
 export const getWebRuntimeEnvironmentsSearchEntry = createLocalizedCatalog(
-  (): SettingsSearchEntry => ({
-    title: translate(
+  (): SettingsSearchEntry => {
+    const legacyTitle = translate(
       'auto.components.settings.runtime.environments.search.24cc0a2244',
       'Remote Orca servers'
-    ),
-    description: translate(
+    )
+    const legacyDescription = translate(
       'auto.components.settings.runtime.environments.search.baec27aa8f',
       'Connect this browser to a saved Orca server.'
-    ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.runtime.environments.search.d198440ce3',
-        'runtime'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.runtime.environments.search.ebd5369acf',
-        'environment'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.runtime.environments.search.09568ccc65',
-        'server'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.runtime.environments.search.d760866285',
-        'client'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.runtime.environments.search.5cd7dca3b8',
-        'remote'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.runtime.environments.search.2bd988d041',
-        'pairing code'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.runtime.environments.search.45501ff2c3',
-        'cloud'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.runtime.environments.search.772e3b4753',
-        'vm'
-      )
-    ]
-  })
+    )
+    return {
+      title: resolveRemoteRuntimeServersTitle(legacyTitle),
+      description: resolveRemoteRuntimeServersDescription(true, legacyDescription),
+      keywords: [
+        'MMP',
+        '远程节点',
+        ...translateSearchKeyword(
+          'auto.components.settings.runtime.environments.search.d198440ce3',
+          'runtime'
+        ),
+        ...translateSearchKeyword(
+          'auto.components.settings.runtime.environments.search.ebd5369acf',
+          'environment'
+        ),
+        ...translateSearchKeyword(
+          'auto.components.settings.runtime.environments.search.09568ccc65',
+          'server'
+        ),
+        ...translateSearchKeyword(
+          'auto.components.settings.runtime.environments.search.d760866285',
+          'client'
+        ),
+        ...translateSearchKeyword(
+          'auto.components.settings.runtime.environments.search.5cd7dca3b8',
+          'remote'
+        ),
+        ...translateSearchKeyword(
+          'auto.components.settings.runtime.environments.search.2bd988d041',
+          'pairing code'
+        ),
+        ...translateSearchKeyword(
+          'auto.components.settings.runtime.environments.search.45501ff2c3',
+          'cloud'
+        ),
+        ...translateSearchKeyword(
+          'auto.components.settings.runtime.environments.search.772e3b4753',
+          'vm'
+        )
+      ]
+    }
+  }
 )

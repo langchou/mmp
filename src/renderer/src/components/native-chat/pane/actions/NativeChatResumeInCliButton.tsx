@@ -89,7 +89,7 @@ export function NativeChatResumeInCliButton({
         <Button
           type="button"
           variant="pane-title"
-          size="icon-xs"
+          size="icon-xs-round"
           aria-label={label}
           disabled={pending}
           aria-busy={pending || undefined}

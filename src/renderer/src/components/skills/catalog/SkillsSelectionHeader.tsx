@@ -1,10 +1,9 @@
 import { X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { RailPageBand } from '@/components/rail-page/RailPageHeader'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { selectedCountLabel } from '../presentation/skill-display-labels'
-import { SKILLS_SUBTITLE_ACTION_CLASS } from './skills-subtitle-action'
 
 /** Keep submit in the header’s action slot; close and Escape leave selection mode before leaving the page. */
 export function SkillsSelectionHeader({
@@ -43,14 +42,14 @@ export function SkillsSelectionHeader({
     <RailPageBand className="gap-2">
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-toolbar"
+          <button
+            type="button"
             onClick={onCancel}
             aria-label={t('auto.components.skills.SkillsSelectionHeader.exit', 'Exit selection')}
+            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
-            <X className="size-4" />
-          </Button>
+            <X className="size-3.5" />
+          </button>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>
           {t('auto.components.skills.SkillsSelectionHeader.exitTooltip', 'Exit selection · Esc')}
@@ -65,43 +64,45 @@ export function SkillsSelectionHeader({
             {selectedCountLabel(selectedCount, t)}
           </span>
           <span aria-hidden>·</span>
-          <Button
+          <button
             type="button"
-            variant="link"
-            className={SKILLS_SUBTITLE_ACTION_CLASS}
             disabled={eligibleCount === 0}
             onClick={onSelectAll}
+            className="cursor-pointer text-xs text-foreground underline-offset-4 hover:underline disabled:pointer-events-none disabled:opacity-50"
           >
             {t(
               'auto.components.skills.SkillsSelectionHeader.selectAll',
               'Select all {{count}} eligible',
               { count: eligibleCount }
             )}
-          </Button>
+          </button>
           <span aria-hidden>·</span>
-          <Button
+          <button
             type="button"
-            variant="link"
-            className={SKILLS_SUBTITLE_ACTION_CLASS}
             disabled={selectedCount === 0}
             onClick={onClear}
+            className="cursor-pointer text-xs text-foreground underline-offset-4 hover:underline disabled:pointer-events-none disabled:opacity-50"
           >
             {t('auto.components.skills.SkillsSelectionHeader.clear', 'Clear')}
-          </Button>
+          </button>
         </div>
       </div>
       {refresh}
-      <Button
+      <button
         type="button"
-        size="toolbar"
         aria-label={actionLabel}
-        variant={destructive ? 'destructive' : 'default'}
         disabled={selectedCount === 0 || busy}
         onClick={onSubmit}
+        className={cn(
+          'inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-medium shadow-xs transition-colors disabled:pointer-events-none disabled:opacity-50 @max-[40rem]/rail-page:w-8 @max-[40rem]/rail-page:px-0',
+          destructive
+            ? 'bg-destructive text-primary-foreground hover:bg-destructive/90'
+            : 'bg-primary text-primary-foreground hover:bg-primary/90'
+        )}
       >
         {actionIcon}
         <span className="@max-[40rem]/rail-page:hidden">{actionLabel}</span>
-      </Button>
+      </button>
     </RailPageBand>
   )
 }

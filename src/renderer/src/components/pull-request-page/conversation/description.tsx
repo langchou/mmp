@@ -2,7 +2,6 @@ import { useGitHubImagePending } from '@/components/github/use-github-image-uplo
 import type { GitHubImageUploadAddress } from '@/components/github/github-image-upload'
 import React from 'react'
 import { Check, LoaderCircle, Pencil, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { isScreenSubmitShortcut } from '@/lib/keyboard/screen-submit-shortcut'
@@ -62,8 +61,8 @@ export function ConversationDescription({
     }
   }
   return (
-    <div className="rounded-lg border border-border/50 bg-card shadow-xs">
-      <div className="flex items-center gap-2 border-b border-border/50 px-3 py-2 text-[12px] text-muted-foreground">
+    <div className="mmp-bento-card rounded-2xl border border-border bg-card">
+      <div className="flex items-center gap-2 border-b border-border/60 px-4 py-2.5 text-[12px] text-muted-foreground">
         <span className="font-medium text-foreground">{authorLabel}</span>
         <span>
           {t('auto.components.PullRequestPage.updatedRelativeTime', 'updated {{time}}', {
@@ -72,24 +71,21 @@ export function ConversationDescription({
         </span>
         {canEditBody && !loading && detailsLoaded ? (
           bodyEditing ? (
-            <div className="ml-auto flex items-center gap-1">
-              <Button
+            <div className="ml-auto flex items-center gap-1.5">
+              <button
                 type="button"
-                variant="ghost"
-                size="xs"
-                className="gap-1.5"
                 disabled={bodySaving}
                 onClick={onCancelEdit}
+                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-border bg-secondary/60 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
               >
                 <X className="size-3.5" />
                 {t('auto.components.PullRequestPage.6591b1fa82', 'Cancel')}
-              </Button>
-              <Button
+              </button>
+              <button
                 type="button"
-                size="xs"
-                className="gap-1.5"
                 disabled={bodySaving || !bodyChanged || images.pending}
                 onClick={save}
+                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
               >
                 {bodySaving ? (
                   <LoaderCircle className="size-3.5 animate-spin" />
@@ -97,21 +93,19 @@ export function ConversationDescription({
                   <Check className="size-3.5" />
                 )}
                 {t('auto.components.PullRequestPage.4a337ac05f', 'Save')}
-              </Button>
+              </button>
             </div>
           ) : (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  className="ml-auto size-7"
                   onClick={onStartEdit}
                   aria-label={t('auto.components.PullRequestPage.da9aaa8bcf', 'Edit description')}
+                  className="ml-auto inline-flex size-7 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
                   <Pencil className="size-3.5" />
-                </Button>
+                </button>
               </TooltipTrigger>
               <TooltipContent>
                 {t('auto.components.PullRequestPage.da9aaa8bcf', 'Edit description')}

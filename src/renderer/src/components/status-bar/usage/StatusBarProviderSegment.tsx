@@ -84,9 +84,9 @@ function WindowLabel({
           ''
         )}
         {at === -1 ? (
-          <span className="text-foreground">{text}</span>
+          <span className="font-semibold text-foreground">{text}</span>
         ) : (
-          <span className="text-foreground">
+          <span className="font-semibold text-foreground">
             {unit(text.slice(0, at))}
             {value}
             {unit(text.slice(at + value.length))}
@@ -101,10 +101,18 @@ function WindowLabel({
     )
   }
   return (
-    <span className="tabular-nums">
-      {showLabel && labelFirst ? `${label} ` : ''}
+    <span className="font-medium text-foreground tabular-nums">
+      {showLabel && labelFirst ? (
+        <span className="font-normal text-muted-foreground">{`${label} `}</span>
+      ) : (
+        ''
+      )}
       {text}
-      {showLabel && !labelFirst ? ` ${label}` : ''}
+      {showLabel && !labelFirst ? (
+        <span className="font-normal text-muted-foreground">{` ${label}`}</span>
+      ) : (
+        ''
+      )}
     </span>
   )
 }

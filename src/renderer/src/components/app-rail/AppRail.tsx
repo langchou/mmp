@@ -283,7 +283,7 @@ export function AppRail({
     <nav
       aria-label={navigationLabel}
       data-app-rail-nav=""
-      className="flex min-h-0 w-10 flex-1 shrink-0 flex-col border-r border-worktree-sidebar-border bg-worktree-sidebar"
+      className="flex min-h-0 w-10 flex-1 shrink-0 flex-col border-r border-worktree-sidebar-border/60 bg-worktree-sidebar"
       style={style}
     >
       {/* Why pb-1: the account button lines up with the list footer icons and its focus ring stays unclipped. */}

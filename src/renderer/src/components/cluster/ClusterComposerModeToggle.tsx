@@ -1,4 +1,5 @@
 import React from 'react'
+import { cn } from '@/lib/class-names'
 
 type ClusterComposerModeToggleProps = {
   mode: 'cluster' | 'classic'
@@ -10,26 +11,28 @@ export function ClusterComposerModeToggle({
   onModeChange
 }: ClusterComposerModeToggleProps): React.JSX.Element {
   return (
-    <div className="inline-flex rounded-md border border-border bg-muted/50 p-0.5 text-[11px]">
+    <div className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/70 p-1 text-2xs">
       <button
         type="button"
         onClick={() => onModeChange('cluster')}
-        className={
+        className={cn(
+          'cursor-pointer rounded-full border px-3 py-1 transition-colors',
           mode === 'cluster'
-            ? 'rounded bg-background px-2 py-0.5 font-medium text-foreground shadow-xs'
-            : 'rounded px-2 py-0.5 text-muted-foreground hover:text-foreground'
-        }
+            ? 'border-border bg-accent font-medium text-foreground'
+            : 'border-transparent text-muted-foreground hover:text-foreground'
+        )}
       >
         集群自动调度
       </button>
       <button
         type="button"
         onClick={() => onModeChange('classic')}
-        className={
+        className={cn(
+          'cursor-pointer rounded-full border px-3 py-1 transition-colors',
           mode === 'classic'
-            ? 'rounded bg-background px-2 py-0.5 font-medium text-foreground shadow-xs'
-            : 'rounded px-2 py-0.5 text-muted-foreground hover:text-foreground'
-        }
+            ? 'border-border bg-accent font-medium text-foreground'
+            : 'border-transparent text-muted-foreground hover:text-foreground'
+        )}
       >
         经典创建
       </button>

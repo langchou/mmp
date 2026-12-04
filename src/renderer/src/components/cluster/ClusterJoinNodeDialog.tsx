@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Check, Container, Copy, RefreshCw, Terminal } from 'lucide-react'
 import { toast } from 'sonner'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -12,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/class-names'
 import {
   createClusterJoinToken,
   refreshSharedClusterOverview,
@@ -22,6 +22,18 @@ type ClusterJoinNodeDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onlineNodeCount?: number
+}
+
+async function runBusyTask(
+  setBusy: (busy: boolean) => void,
+  task: () => Promise<void>
+): Promise<void> {
+  setBusy(true)
+  try {
+    await task()
+  } finally {
+    setBusy(false)
+  }
 }
 
 export function ClusterJoinNodeDialog({
@@ -38,25 +50,24 @@ export function ClusterJoinNodeDialog({
   const [copiedKey, setCopiedKey] = useState<'curl' | 'docker' | null>(null)
 
   const mintToken = useCallback(async () => {
-    setCreating(true)
     setError(null)
-    try {
-      const defaultLabels = labelsInput
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean)
-      const result = await createClusterJoinToken({
-        label: label.trim() || 'Remote Worker',
-        defaultLabels,
-        singleUse
-      })
-      setCreated(result)
-      void refreshSharedClusterOverview()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '生成接入令牌失败')
-    } finally {
-      setCreating(false)
-    }
+    await runBusyTask(setCreating, async () => {
+      try {
+        const defaultLabels = labelsInput
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean)
+        const result = await createClusterJoinToken({
+          label: label.trim() || 'Remote Worker',
+          defaultLabels,
+          singleUse
+        })
+        setCreated(result)
+        void refreshSharedClusterOverview()
+      } catch (err) {
+        setError(err instanceof Error ? err.message : '生成接入令牌失败')
+      }
+    })
   }, [label, labelsInput, singleUse])
 
   useEffect(() => {
@@ -87,10 +98,16 @@ export function ClusterJoinNodeDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <div className="flex items-center justify-between gap-2 pr-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
             <DialogTitle>接入集群节点（Worker 探针）</DialogTitle>
             {typeof onlineNodeCount === 'number' ? (
-              <Badge variant="secondary">当前在线 {onlineNodeCount} 台</Badge>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-2.5 py-0.5 text-2xs font-medium text-foreground tabular-nums">
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full border border-status-success bg-status-success"
+                />
+                <span>当前在线 {onlineNodeCount} 台</span>
+              </span>
             ) : null}
           </div>
           <DialogDescription>
@@ -128,29 +145,32 @@ export function ClusterJoinNodeDialog({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-              <input
-                type="checkbox"
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="mmp-join-single-use"
                 checked={singleUse}
-                onChange={(e) => setSingleUse(e.target.checked)}
-                className="size-3.5 rounded border-border accent-primary"
+                onCheckedChange={(checked) => setSingleUse(checked === true)}
               />
-              仅限单次接入（用完即失效）
-            </label>
-            <Button
+              <label
+                htmlFor="mmp-join-single-use"
+                className="cursor-pointer text-xs text-muted-foreground"
+              >
+                仅限单次接入（用完即失效）
+              </label>
+            </div>
+            <button
               type="button"
-              variant="outline"
-              size="sm"
               disabled={creating}
               onClick={() => void mintToken()}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
             >
-              <RefreshCw className={creating ? 'size-3.5 animate-spin' : 'size-3.5'} />
-              重新生成命令
-            </Button>
+              <RefreshCw className={cn('size-3.5', creating && 'animate-spin')} />
+              <span>重新生成命令</span>
+            </button>
           </div>
 
           {error ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive">
               {error}
             </div>
           ) : null}
@@ -169,30 +189,34 @@ export function ClusterJoinNodeDialog({
               </TabsList>
 
               <TabsContent value="host" className="mt-3">
-                <div className="space-y-2">
-                  <div className="relative rounded-lg border border-border bg-muted/50 p-3">
-                    <pre className="overflow-x-auto pr-20 font-mono text-xs leading-relaxed text-foreground whitespace-pre-wrap break-all">
+                <div className="space-y-2.5">
+                  <div className="mmp-bento-card relative rounded-2xl border border-border bg-card p-4">
+                    <pre className="overflow-x-auto pr-24 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-foreground">
                       {created.commands.curlCommand}
                     </pre>
-                    <div className="absolute top-2.5 right-2.5">
-                      <Button
+                    <div className="absolute top-3 right-3">
+                      <button
                         type="button"
-                        size="xs"
-                        variant="secondary"
                         onClick={() => void handleCopy('curl', created.commands.curlCommand)}
+                        className={cn(
+                          'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                          copiedKey === 'curl'
+                            ? 'border-status-success-border bg-status-success-background text-status-success'
+                            : 'border-border bg-secondary text-foreground hover:bg-accent'
+                        )}
                       >
                         {copiedKey === 'curl' ? (
                           <>
                             <Check className="size-3.5" />
-                            已复制
+                            <span>已复制</span>
                           </>
                         ) : (
                           <>
                             <Copy className="size-3.5" />
-                            复制
+                            <span>复制</span>
                           </>
                         )}
-                      </Button>
+                      </button>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground">
@@ -203,35 +227,39 @@ export function ClusterJoinNodeDialog({
               </TabsContent>
 
               <TabsContent value="docker" className="mt-3">
-                <div className="space-y-2">
-                  <div className="relative rounded-lg border border-border bg-muted/50 p-3">
-                    <pre className="overflow-x-auto pr-20 font-mono text-xs leading-relaxed text-foreground whitespace-pre-wrap break-all">
+                <div className="space-y-2.5">
+                  <div className="mmp-bento-card relative rounded-2xl border border-border bg-card p-4">
+                    <pre className="overflow-x-auto pr-24 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-foreground">
                       {created.commands.dockerCommand}
                     </pre>
-                    <div className="absolute top-2.5 right-2.5">
-                      <Button
+                    <div className="absolute top-3 right-3">
+                      <button
                         type="button"
-                        size="xs"
-                        variant="secondary"
                         onClick={() => void handleCopy('docker', created.commands.dockerCommand)}
+                        className={cn(
+                          'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                          copiedKey === 'docker'
+                            ? 'border-status-success-border bg-status-success-background text-status-success'
+                            : 'border-border bg-secondary text-foreground hover:bg-accent'
+                        )}
                       >
                         {copiedKey === 'docker' ? (
                           <>
                             <Check className="size-3.5" />
-                            已复制
+                            <span>已复制</span>
                           </>
                         ) : (
                           <>
                             <Copy className="size-3.5" />
-                            复制
+                            <span>复制</span>
                           </>
                         )}
-                      </Button>
+                      </button>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground">
                     适合纯 Linux 服务器或隔离算力节点。首次使用前可在仓库根目录执行{' '}
-                    <code className="rounded bg-muted px-1 py-0.5 text-[11px]">
+                    <code className="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-2xs text-foreground">
                       docker build -f deploy/server-first/Dockerfile.worker -t mmp-worker:latest .
                     </code>{' '}
                     构建镜像。

@@ -45,7 +45,7 @@ export function SettingsGroupDisclosure({
   const revealRef = useSettingsTargetReveal<HTMLDivElement>(() => setOpen(true))
 
   return (
-    <div ref={revealRef} data-settings-group-disclosure="" className="border-t border-border">
+    <div ref={revealRef} data-settings-group-disclosure="" className="border-t border-border/65">
       <button
         type="button"
         aria-expanded={expanded}
@@ -53,8 +53,8 @@ export function SettingsGroupDisclosure({
         // Unsaved edits must remain reachable.
         disabled={forceOpen}
         className={cn(
-          'flex min-h-11 w-full items-center gap-2 text-left text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:cursor-default',
-          summary ? 'py-[9px]' : 'font-semibold'
+          'flex min-h-11 w-full cursor-pointer items-center gap-2 text-left text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:cursor-default',
+          summary ? 'py-2.5' : 'font-semibold'
         )}
       >
         {summary ? (

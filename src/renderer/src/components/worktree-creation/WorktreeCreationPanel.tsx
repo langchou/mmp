@@ -76,7 +76,7 @@ export default function WorktreeCreationPanel({
             }}
           />
         ) : isError ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          <div className="mmp-bento-card flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-border bg-card px-4 py-3 text-xs">
             <span className="font-medium text-destructive">
               {t(
                 'auto.components.worktree.creation.WorktreeCreationPanel.ed2a664f8b',
@@ -93,7 +93,7 @@ export default function WorktreeCreationPanel({
             <button
               type="button"
               onClick={() => retryBackgroundWorktreeCreation(creationId)}
-              className="inline-flex items-center gap-1 text-foreground hover:underline"
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/70 px-2.5 py-0.5 text-foreground transition-colors hover:bg-accent"
             >
               <RotateCcw className="size-3" />
               {t('auto.components.worktree.creation.WorktreeCreationPanel.34dd5ee38b', 'Retry')}
@@ -101,7 +101,7 @@ export default function WorktreeCreationPanel({
             <button
               type="button"
               onClick={dismiss}
-              className="text-muted-foreground hover:text-foreground hover:underline"
+              className="rounded-full px-2.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {t('auto.components.worktree.creation.WorktreeCreationPanel.dabd226118', 'Dismiss')}
             </button>
@@ -117,6 +117,7 @@ export default function WorktreeCreationPanel({
             </div>
             {checkoutProgress ? (
               <Progress
+                variant="vitality"
                 value={checkoutProgress.percent}
                 aria-labelledby={progressLabelId}
                 className="h-1.5 max-w-xs"

@@ -1,5 +1,3 @@
-import { usageFailureMessage } from './usage-failure-message'
-import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
 import {
   Activity,
   Coins,
@@ -14,65 +12,68 @@ import type {
   ClaudeUsageScope
 } from '../../../../shared/agent-usage/analytics/claude-usage-types'
 import { useAppStore } from '../../store'
+import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
 import { ClaudeUsageDetails } from './ClaudeUsageDetails'
 import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
 import { ShareUsageButton } from './ShareUsageButton'
 import { StatCard } from './StatCard'
 import { UsageFilterRadioGroup, UsageTrackingPaneShell } from './UsageTrackingPaneShell'
+import { UsageDashboardFooter } from './UsageTokenActivityMatrix'
+import { usageFailureMessage } from './usage-failure-message'
 import { formatCost, formatTokens, formatUpdatedAt } from './usage-formatters'
+import { formatResetCountdown, getUsageDashboardCopy } from './usage-dashboard-copy'
 import { unpricedCostLabel } from './unpriced-cost-label'
-import { translate } from '@/i18n/i18n'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 
-const RANGE_OPTIONS: ClaudeUsageRange[] = ['7d', '30d', '90d', 'all']
-const SCOPE_OPTIONS: { value: ClaudeUsageScope; label: string }[] = [
-  {
-    value: 'orca',
-    get label() {
-      return translate('auto.components.stats.ClaudeUsagePane.4f8368c272', 'Orca worktrees only')
+const RANGE_OPTIONS: readonly ClaudeUsageRange[] = ['7d', '30d', '90d', 'all']
+
+function resolveScopeOptions(t: Translate): { value: ClaudeUsageScope; label: string }[] {
+  return [
+    {
+      value: 'orca',
+      label: t('auto.components.stats.ClaudeUsagePane.4f8368c272', 'Orca worktrees only')
+    },
+    {
+      value: 'all',
+      label: t('auto.components.stats.ClaudeUsagePane.5ce4842c2c', 'All local Claude usage')
     }
-  },
-  {
-    value: 'all',
-    get label() {
-      return translate('auto.components.stats.ClaudeUsagePane.5ce4842c2c', 'All local Claude usage')
-    }
-  }
-]
-const RANGE_LABELS: Record<ClaudeUsageRange, string> = {
-  get '7d'() {
-    return translate('auto.components.stats.ClaudeUsagePane.rangeLast7Days', 'Last 7 days')
-  },
-  get '30d'() {
-    return translate('auto.components.stats.ClaudeUsagePane.rangeLast30Days', 'Last 30 days')
-  },
-  get '90d'() {
-    return translate('auto.components.stats.ClaudeUsagePane.rangeLast90Days', 'Last 90 days')
-  },
-  get all() {
-    return translate('auto.components.stats.ClaudeUsagePane.rangeAllTime', 'All time')
+  ]
+}
+
+function resolveRangeLabel(range: ClaudeUsageRange, t: Translate): string {
+  switch (range) {
+    case '7d':
+      return t('auto.components.stats.ClaudeUsagePane.rangeLast7Days', 'Last 7 days')
+    case '30d':
+      return t('auto.components.stats.ClaudeUsagePane.rangeLast30Days', 'Last 30 days')
+    case '90d':
+      return t('auto.components.stats.ClaudeUsagePane.rangeLast90Days', 'Last 90 days')
+    case 'all':
+      return t('auto.components.stats.ClaudeUsagePane.rangeAllTime', 'All time')
   }
 }
 
 export function ClaudeUsagePane(): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const scanState = useAppStore((state) => state.claudeUsageScanState)
-  const failure = useAppStore((state) => state.claudeUsageFailure)
+  const copy = getUsageDashboardCopy(intlLocale)
+  const scanState = useAppStore((s) => s.claudeUsageScanState)
+  const failure = useAppStore((s) => s.claudeUsageFailure)
   const failureMessage = usageFailureMessage(failure, t)
-  const summary = useAppStore((state) => state.claudeUsageSummary)
-  const daily = useAppStore((state) => state.claudeUsageDaily)
-  const modelBreakdown = useAppStore((state) => state.claudeUsageModelBreakdown)
-  const projectBreakdown = useAppStore((state) => state.claudeUsageProjectBreakdown)
-  const recentSessions = useAppStore((state) => state.claudeUsageRecentSessions)
-  const scope = useAppStore((state) => state.claudeUsageScope)
-  const range = useAppStore((state) => state.claudeUsageRange)
-  const observeClaudeUsage = useAppStore((state) => state.observeClaudeUsage)
-  const setClaudeUsageEnabled = useAppStore((state) => state.setClaudeUsageEnabled)
-  const refreshClaudeUsage = useAppStore((state) => state.refreshClaudeUsage)
-  const setClaudeUsageScope = useAppStore((state) => state.setClaudeUsageScope)
-  const setClaudeUsageRange = useAppStore((state) => state.setClaudeUsageRange)
-  const recordFeatureInteraction = useAppStore((state) => state.recordFeatureInteraction)
+  const summary = useAppStore((s) => s.claudeUsageSummary)
+  const daily = useAppStore((s) => s.claudeUsageDaily)
+  const modelBreakdown = useAppStore((s) => s.claudeUsageModelBreakdown)
+  const projectBreakdown = useAppStore((s) => s.claudeUsageProjectBreakdown)
+  const recentSessions = useAppStore((s) => s.claudeUsageRecentSessions)
+  const scope = useAppStore((s) => s.claudeUsageScope)
+  const range = useAppStore((s) => s.claudeUsageRange)
+  const claudeRateLimit = useAppStore((s) => s.rateLimits.claude)
+  const observeClaudeUsage = useAppStore((s) => s.observeClaudeUsage)
+  const setClaudeUsageEnabled = useAppStore((s) => s.setClaudeUsageEnabled)
+  const refreshClaudeUsage = useAppStore((s) => s.refreshClaudeUsage)
+  const setClaudeUsageScope = useAppStore((s) => s.setClaudeUsageScope)
+  const setClaudeUsageRange = useAppStore((s) => s.setClaudeUsageRange)
+  const recordFeatureInteraction = useAppStore((s) => s.recordFeatureInteraction)
 
   useUsageObservation(observeClaudeUsage)
 
@@ -113,7 +114,19 @@ export function ClaudeUsagePane(): React.JSX.Element {
     return <ClaudeUsageLoadingState />
   }
 
+  const scopeOptions = resolveScopeOptions(t)
   const hasAnyData = summary?.hasAnyClaudeData ?? scanState.hasAnyClaudeData
+  const weeklyWindow = claudeRateLimit?.weekly ?? null
+  const remainingWeeklyPct = weeklyWindow
+    ? Math.max(0, Math.min(100, Math.round(100 - weeklyWindow.usedPercent)))
+    : null
+  const shortReset = weeklyWindow
+    ? formatResetCountdown(weeklyWindow.resetsAt, weeklyWindow.resetDescription, intlLocale, true)
+    : null
+  const statusCapsuleText =
+    remainingWeeklyPct !== null
+      ? `${copy.weeklyCapsulePrefix} ${remainingWeeklyPct}%${shortReset ? ` ${shortReset}` : ''}`
+      : null
 
   return (
     <UsageTrackingPaneShell
@@ -147,20 +160,21 @@ export function ClaudeUsagePane(): React.JSX.Element {
           key="scope"
           label={t('auto.components.stats.ClaudeUsagePane.f61cffb9c8', 'Scope')}
           value={scope}
-          options={SCOPE_OPTIONS}
+          options={scopeOptions}
           onValueChange={(value) => void setClaudeUsageScope(value)}
         />,
         <UsageFilterRadioGroup
           key="range"
           label={t('auto.components.stats.ClaudeUsagePane.505be9aac4', 'Range')}
           value={range}
-          options={RANGE_OPTIONS.map((value) => ({ value, label: RANGE_LABELS[value] }))}
+          options={RANGE_OPTIONS.map((value) => ({ value, label: resolveRangeLabel(value, t) }))}
           onValueChange={(value) => void setClaudeUsageRange(value)}
         />
       ]}
       selectionSummary={
         <>
-          {SCOPE_OPTIONS.find((option) => option.value === scope)?.label} • {RANGE_LABELS[range]}
+          {scopeOptions.find((option) => option.value === scope)?.label} •{' '}
+          {resolveRangeLabel(range, t)}
         </>
       }
       emptyMessage={t(
@@ -176,7 +190,16 @@ export function ClaudeUsagePane(): React.JSX.Element {
       }
     >
       <>
-        <div className="grid gap-3 @md:grid-cols-2 @4xl:grid-cols-4">
+        <ClaudeUsageDetails
+          daily={daily}
+          modelBreakdown={modelBreakdown}
+          projectBreakdown={projectBreakdown}
+          recentSessions={recentSessions}
+          summary={summary}
+          rateLimit={claudeRateLimit}
+        />
+
+        <div className="grid gap-3 border-t border-border/60 pt-5 @md:grid-cols-2 @4xl:grid-cols-4">
           <StatCard
             label={t('auto.components.stats.ClaudeUsagePane.ea71fae8fc', 'Input tokens')}
             value={formatTokens(summary?.inputTokens ?? 0, intlLocale)}
@@ -230,6 +253,7 @@ export function ClaudeUsagePane(): React.JSX.Element {
             icon={<Coins className="size-4" />}
           />
         </div>
+
         <p className="px-1 text-xs text-muted-foreground">
           {t(
             'auto.components.stats.ClaudeUsagePane.51ae85fa00',
@@ -237,12 +261,16 @@ export function ClaudeUsagePane(): React.JSX.Element {
           )}
         </p>
 
-        <ClaudeUsageDetails
-          daily={daily}
-          modelBreakdown={modelBreakdown}
-          projectBreakdown={projectBreakdown}
-          recentSessions={recentSessions}
-          summary={summary}
+        <UsageDashboardFooter
+          updatedAt={scanState.lastScanCompletedAt}
+          intlLocale={intlLocale}
+          isRefreshing={scanState.isScanning}
+          refreshAriaLabel={t(
+            'auto.components.stats.ClaudeUsagePane.c5b9b344d0',
+            'Refresh Claude usage'
+          )}
+          onRefresh={() => void refreshClaudeUsage()}
+          statusCapsuleText={statusCapsuleText}
         />
       </>
     </UsageTrackingPaneShell>

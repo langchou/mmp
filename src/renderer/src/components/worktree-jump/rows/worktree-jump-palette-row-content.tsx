@@ -23,14 +23,7 @@ export function PaletteRowShortcutBadge({
   if (index === undefined || modifierKeys.length === 0) {
     return null
   }
-  return (
-    <ShortcutKeyCombo
-      keys={[...modifierKeys, String(index + 1)]}
-      className="inline-flex gap-0.5"
-      keyCapClassName="min-w-4 border-border/60 bg-background/45 px-1 py-px text-[9px] text-muted-foreground/88 shadow-none"
-      separatorClassName="text-[9px] text-muted-foreground/60"
-    />
-  )
+  return <ShortcutKeyCombo keys={[...modifierKeys, String(index + 1)]} size="compact" />
 }
 
 export function HighlightedText({
@@ -84,7 +77,7 @@ function PaletteOpenTabSecondaryText({
   const content = split ? (
     <span
       data-slot="palette-open-tab-secondary"
-      className="flex min-w-0 items-baseline overflow-hidden font-mono text-[11px] text-muted-foreground/80"
+      className="flex min-w-0 items-baseline overflow-hidden font-mono text-2xs text-muted-foreground/80"
     >
       <span className="min-w-0 shrink-[999] truncate">{split.head}</span>
       <span className="min-w-0 shrink truncate">
@@ -94,7 +87,7 @@ function PaletteOpenTabSecondaryText({
   ) : (
     <span
       data-slot="palette-open-tab-secondary"
-      className="min-w-0 truncate font-mono text-[11px] text-muted-foreground/80"
+      className="min-w-0 truncate font-mono text-2xs text-muted-foreground/80"
     >
       <HighlightedText text={text} matchRanges={ranges} />
     </span>
@@ -142,7 +135,7 @@ export function PaletteOpenTabPrimaryLine({
       <span
         data-slot="palette-open-tab-title"
         className={cn(
-          'truncate text-[14px] font-semibold tracking-[-0.01em] text-foreground',
+          'truncate text-sm font-semibold tracking-[-0.01em] text-foreground',
           showSecondary ? 'max-w-[62%] shrink-0' : 'min-w-0'
         )}
       >
@@ -155,7 +148,7 @@ export function PaletteOpenTabPrimaryLine({
             'Last active {{value0}} ago',
             { value0: sessionAge }
           )}
-          className="shrink-0 text-[11px] font-medium tabular-nums text-muted-foreground/70"
+          className="shrink-0 text-2xs font-medium tabular-nums text-muted-foreground/70"
         >
           {sessionAge}
         </span>
@@ -164,7 +157,7 @@ export function PaletteOpenTabPrimaryLine({
       {secondary ? (
         <>
           <span className="shrink-0 text-muted-foreground/45">·</span>
-          <span className="min-w-0 truncate text-[12px] text-muted-foreground/92">{secondary}</span>
+          <span className="min-w-0 truncate text-xs text-muted-foreground/92">{secondary}</span>
         </>
       ) : showSecondary ? (
         <PaletteOpenTabSecondaryText
@@ -185,21 +178,23 @@ export function PaletteOpenTabPrimaryLine({
               <span
                 aria-hidden
                 tabIndex={-1}
-                className="shrink-0 self-center rounded-[6px] border border-border/60 bg-background/45 px-1.5 py-px text-[9px] font-medium leading-normal text-muted-foreground/88"
+                className="shrink-0 self-center rounded-full border border-border/70 bg-secondary/65 px-2 py-0.5 text-3xs font-medium leading-normal text-muted-foreground"
               >
                 +{additionalSecondaryMatches.length}
               </span>
             </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4} align="start" className="max-w-96 space-y-1">
-              {additionalSecondaryMatches.map((match) => (
-                <div className="break-all" key={match.text}>
-                  <HighlightedText
-                    text={match.text}
-                    matchRanges={match.ranges}
-                    highlightClassName="font-semibold text-inherit"
-                  />
-                </div>
-              ))}
+            <TooltipContent side="top" sideOffset={4} align="start" className="max-w-96">
+              <div className="space-y-1">
+                {additionalSecondaryMatches.map((match) => (
+                  <div className="break-all" key={match.text}>
+                    <HighlightedText
+                      text={match.text}
+                      matchRanges={match.ranges}
+                      highlightClassName="font-semibold text-inherit"
+                    />
+                  </div>
+                ))}
+              </div>
             </TooltipContent>
           </Tooltip>
         </>
@@ -239,7 +234,7 @@ export function PaletteLocationChip({
     <span
       data-slot="palette-location-chip"
       className={cn(
-        'inline-flex min-w-0 max-w-[260px] items-center gap-1.5 overflow-hidden rounded-md border border-border bg-muted px-2 py-1 text-[11px] font-semibold leading-none text-foreground',
+        'inline-flex min-w-0 max-w-[260px] items-center gap-1.5 overflow-hidden rounded-full border border-border/70 bg-secondary/70 px-2.5 py-1 text-2xs font-semibold leading-none text-foreground',
         className
       )}
     >
@@ -287,7 +282,7 @@ export function PaletteState({
   subtitle: string
 }): React.JSX.Element {
   return (
-    <div className="px-5 py-8 text-center">
+    <div className="px-5 py-4 text-center">
       <p className="text-sm font-medium text-foreground">{title}</p>
       <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>
     </div>
@@ -296,7 +291,7 @@ export function PaletteState({
 
 export function FooterKey({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    <span className="rounded-full border border-border/60 bg-muted/35 px-2 py-0.5 text-[10px] font-medium text-foreground/85">
+    <span className="rounded-full border border-border/70 bg-secondary/70 px-2 py-0.5 text-3xs font-medium text-foreground/85">
       {children}
     </span>
   )
@@ -320,7 +315,7 @@ export function PaletteHostBadgeChip({
       aria-label={t('auto.components.WorktreeJumpPalette.paletteHostBadge', 'Host: {{value0}}', {
         value0: badge.label
       })}
-      className="max-w-[140px] truncate rounded-[6px] border border-border/60 bg-background px-1.5 py-px text-[9px] font-medium leading-normal text-muted-foreground/88"
+      className="max-w-[140px] truncate rounded-full border border-border/70 bg-secondary/60 px-2 py-0.5 text-3xs font-medium leading-normal text-muted-foreground"
     >
       {badge.label}
     </span>

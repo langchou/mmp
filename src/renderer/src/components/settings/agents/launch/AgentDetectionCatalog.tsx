@@ -3,7 +3,6 @@ import { AlertTriangle, RefreshCw } from 'lucide-react'
 import type { AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '../../../ui/button'
 import type { AgentCatalogRowProps } from './AgentCatalogRow'
 import { agentCatalogRowInitiallyExpanded } from './agent-catalog-row-expansion'
 import { AgentCatalogRowHost } from './AgentCatalogRowHost'
@@ -72,19 +71,20 @@ export function AgentDetectionCatalog({
       }
     }
   })
+
   return (
     <>
-      {detectedAgents.length === 0 && !detectionPending && !detectionFailed && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-dashed border-border/50 px-3 py-3 text-sm text-muted-foreground">
+      {detectedAgents.length === 0 && !detectionPending && !detectionFailed ? (
+        <div className="mmp-bento-card flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
           <span>
             {t(
               'auto.components.settings.AgentsPane.noAgentsDetected',
               'No agents detected. If one is installed, the probe may have timed out.'
             )}
           </span>
-          <RefreshButton isRefreshing={isRefreshing} onRefresh={onRefresh} />
+          <RefreshCapsuleButton isRefreshing={isRefreshing} onRefresh={onRefresh} />
         </div>
-      )}
+      ) : null}
 
       <section
         data-agent-inventory-state={
@@ -92,7 +92,7 @@ export function AgentDetectionCatalog({
         }
         id={AGENTS_INSTALLED_SECTION_ID}
         tabIndex={-1}
-        className="space-y-8 scroll-mt-8 outline-none"
+        className="scroll-mt-8 space-y-8 outline-none"
       >
         {sections.map(({ agents, installed }) => (
           <SettingsGroup
@@ -126,12 +126,9 @@ export function AgentDetectionCatalog({
             }
             action={
               installed ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={onRefresh}
-                  disabled={isRefreshing}
+                <RefreshCapsuleButton
+                  isRefreshing={isRefreshing}
+                  onRefresh={onRefresh}
                   title={
                     activeServerEnvironmentId
                       ? t(
@@ -143,18 +140,11 @@ export function AgentDetectionCatalog({
                           'Re-read your shell PATH and re-detect installed agents'
                         )
                   }
-                  className="h-7 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  <RefreshCw className={cn('size-3', isRefreshing && 'animate-spin')} />
-                  {isRefreshing
-                    ? t('auto.components.settings.AgentsPane.c9b33eb5c0', 'Refreshing…')
-                    : t('auto.components.settings.AgentsPane.0d9e293a02', 'Refresh')}
-                </Button>
+                />
               ) : undefined
             }
           />
         ))}
-        {/* A stable portal target preserves drafts and pending writes when a row changes cards. */}
         {rows.map(({ agent, row }) => (
           <AgentCatalogRowHost
             key={agent.id}
@@ -172,14 +162,14 @@ export function AgentDetectionCatalog({
         ))}
       </section>
 
-      {detectionPending && !detectionFailed && (
-        <div className="flex items-center justify-center rounded-md border border-dashed border-border/50 py-6 text-sm text-muted-foreground">
+      {detectionPending && !detectionFailed ? (
+        <div className="mmp-bento-card flex items-center justify-center rounded-2xl border border-border bg-card py-6 text-sm text-muted-foreground">
           {t('auto.components.settings.AgentsPane.d83834f5e6', 'Detecting installed agents…')}
         </div>
-      )}
+      ) : null}
 
-      {detectionFailed && (
-        <div className="flex items-start justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+      {detectionFailed ? (
+        <div className="flex items-start justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-xs text-destructive">
           <span className="flex min-w-0 items-start gap-2">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
             {t(
@@ -187,43 +177,44 @@ export function AgentDetectionCatalog({
               'Couldn’t detect installed agents. Check the host connection and try again.'
             )}
           </span>
-          <Button
+          <button
             type="button"
-            variant="ghost"
-            size="xs"
             onClick={onRefresh}
-            className="h-6 shrink-0 gap-1.5 px-2 text-destructive hover:text-destructive"
+            className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-3 text-xs font-medium text-destructive transition-colors hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <RefreshCw className="size-3" />
-            {t('auto.components.settings.AgentsPane.retryDetection', 'Retry')}
-          </Button>
+            <span>{t('auto.components.settings.AgentsPane.retryDetection', 'Retry')}</span>
+          </button>
         </div>
-      )}
+      ) : null}
     </>
   )
 }
 
-function RefreshButton({
+function RefreshCapsuleButton({
   isRefreshing,
-  onRefresh
+  onRefresh,
+  title
 }: {
   isRefreshing: boolean
   onRefresh: () => void
+  title?: string
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <Button
+    <button
       type="button"
-      variant="ghost"
-      size="xs"
       onClick={onRefresh}
       disabled={isRefreshing}
-      className="h-7 shrink-0 gap-1.5 text-xs"
+      title={title}
+      className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/80 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
     >
-      <RefreshCw className={cn('size-3', isRefreshing && 'animate-spin')} />
-      {isRefreshing
-        ? t('auto.components.settings.AgentsPane.c9b33eb5c0', 'Refreshing…')
-        : t('auto.components.settings.AgentsPane.0d9e293a02', 'Refresh')}
-    </Button>
+      <RefreshCw className={cn('size-3 text-muted-foreground', isRefreshing && 'animate-spin')} />
+      <span>
+        {isRefreshing
+          ? t('auto.components.settings.AgentsPane.c9b33eb5c0', 'Refreshing…')
+          : t('auto.components.settings.AgentsPane.0d9e293a02', 'Refresh')}
+      </span>
+    </button>
   )
 }

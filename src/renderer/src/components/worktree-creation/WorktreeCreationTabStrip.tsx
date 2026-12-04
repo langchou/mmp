@@ -16,12 +16,12 @@ export default function WorktreeCreationTabStrip({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex h-[36px] shrink-0 items-stretch border-b border-border bg-card">
+    <div className="flex h-[32px] shrink-0 items-center border-b border-border/70 bg-background px-1.5">
       {reserveCollapsedSidebarHeaderSpace ? (
         // Reserve the real tab strip’s measured width; no app-region, so the floating header's drag area survives.
         <div className="shrink-0" style={{ width: 'var(--collapsed-sidebar-header-width)' }} />
       ) : null}
-      <div className="flex h-full max-w-[240px] items-center gap-1.5 border-r border-border px-2.5 text-xs">
+      <div className="flex h-7 max-w-[240px] items-center gap-1.5 rounded-full border border-border bg-accent px-2.5 text-xs text-foreground shadow-xs">
         {isError ? (
           <AlertTriangle className="size-3.5 shrink-0 text-destructive" />
         ) : (
@@ -37,7 +37,7 @@ export default function WorktreeCreationTabStrip({
             'Cancel worktree creation'
           )}
           onClick={onCancel}
-          className="flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
         >
           <X className="size-3" />
         </button>

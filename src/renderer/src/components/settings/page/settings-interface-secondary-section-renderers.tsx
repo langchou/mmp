@@ -9,7 +9,6 @@ import { SettingsSection } from '../section-layout/SettingsSection'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { getSettingsHostServerName, type SettingsRenderContext } from './settings-render-context'
-import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 
 export function renderAppearanceSettingsSection(
@@ -179,6 +178,7 @@ export function renderStatsSettingsSection(
   return (
     <SettingsSection
       id="stats"
+      hideHeader={model.settingsSearchQuery.trim() === ''}
       title={t('auto.components.settings.Settings.084f34826d', 'Stats & usage')}
       description={t(
         'auto.components.settings.Settings.8acf3f22e0',
@@ -189,9 +189,7 @@ export function renderStatsSettingsSection(
       {!view.isSectionMounted('stats') ? null : !model.settingsHostScope.available ? (
         <SettingsHostScopeUnavailableNotice />
       ) : (
-        <SettingsGroup bodyClassName="py-4">
-          <StatsPane host={{ target: hostTarget, name: hostName }} />
-        </SettingsGroup>
+        <StatsPane host={{ target: hostTarget, name: hostName }} />
       )}
     </SettingsSection>
   )

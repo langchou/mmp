@@ -1,8 +1,5 @@
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import {
-  nativeChatShowsCiResultLines,
-  nativeChatShowsTurnDiffSummary
-} from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { nativeChatShowsCiResultLines } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useAppStore } from '../../../store/index'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
@@ -27,28 +24,14 @@ export function ChatTurnActivitySetting({
   const t = useTranslate()
   const query = useAppStore((state) => state.settingsSearchQuery)
   const entries = getChatTurnActivityEntriesByKey()
-  if (!forceVisible && !matchesSettingsSearch(query, Object.values(entries))) {
+  const visibleEntries = [entries.openedPullRequests, entries.ciResultLines]
+  if (!forceVisible && !matchesSettingsSearch(query, visibleEntries)) {
     return null
   }
-  const turnDiffsShown = nativeChatShowsTurnDiffSummary(settings)
   const openedPullRequestsShown = settings.nativeChatOpenedPullRequests !== false
   const ciResultLinesShown = nativeChatShowsCiResultLines(settings)
   return (
     <SettingsGroup id="chat-turn-activity" title={getChatTurnActivityTitle(t)}>
-      <SearchableSetting
-        {...entries.turnDiffs}
-        id={entries.turnDiffs.targetSectionId}
-        forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <SettingsSwitchRow
-          label={entries.turnDiffs.title}
-          description={entries.turnDiffs.description}
-          checked={turnDiffsShown}
-          ariaLabel={entries.turnDiffs.title}
-          onChange={() => updateSettings({ nativeChatTurnDiffSummary: !turnDiffsShown })}
-        />
-      </SearchableSetting>
       <SearchableSetting
         {...entries.openedPullRequests}
         id={entries.openedPullRequests.targetSectionId}

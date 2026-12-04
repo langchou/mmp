@@ -66,24 +66,26 @@ export function NativeChatBackgroundTaskRun({
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
   const Icon = KIND_ICONS[row.kind]
   const commandOutput = row.commandOutput
-  const discloses = commandOutput !== null && showsCommand
+  const hasExpandableDetail = showsCommand && Boolean(commandOutput || row.sentence || row.output)
   const open = !showsCommand || disclosure.open
   const header = (
     <>
       <Icon aria-hidden="true" className="size-3.5 shrink-0 text-chat-foreground-faint" />
       <AgentStateDot state={row.dotState} size="sm" title={null} />
-      <span className="min-w-0 truncate text-chat-foreground" title={row.label}>
+      <span className="min-w-0 truncate text-xs text-chat-foreground" title={row.label}>
         {row.label}
       </span>
-      <span className="ml-auto shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint">
+      <span className="shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint">
         {row.status}
       </span>
     </>
   )
   return (
-    <div className="min-w-0 py-0.5 font-sans text-sm leading-relaxed text-chat-foreground-faint">
-      {!discloses ? (
-        <div className="flex min-h-6 min-w-0 items-center gap-1.5">{header}</div>
+    <div className="min-w-0 py-0.5 font-sans text-xs leading-relaxed text-chat-foreground-faint">
+      {!hasExpandableDetail ? (
+        <div className="inline-flex min-h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full border border-border/70 bg-secondary/70 px-3 py-1">
+          {header}
+        </div>
       ) : (
         <button
           type="button"
@@ -95,9 +97,8 @@ export function NativeChatBackgroundTaskRun({
             }
             disclosure.setOpen(!open)
           }}
-          className="flex min-h-6 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="inline-flex min-h-7 max-w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-border/70 bg-secondary/70 px-3 py-1 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {header}
           <ChevronRight
             aria-hidden="true"
             className={cn(
@@ -105,40 +106,40 @@ export function NativeChatBackgroundTaskRun({
               open && 'rotate-90'
             )}
           />
+          {header}
         </button>
-      )}
-      {row.sentence === null ? null : (
-        <p
-          className={cn(
-            'mt-0.5 pl-7 text-xs [overflow-wrap:anywhere]',
-            failed && 'text-destructive'
-          )}
-        >
-          {row.sentence}
-        </p>
       )}
       {failed && !open && row.commandOutputLastLine ? (
         // A collapsed failure keeps one line of why; the dot alone would hide the error.
-        <p className="mt-0.5 truncate pl-7 font-mono text-xs text-destructive">
+        <p className="mt-1 truncate pl-4 font-mono text-xs text-destructive">
           {row.commandOutputLastLine}
         </p>
       ) : null}
-      {commandOutput === null ? null : (
-        <div className="pl-7">
+      {commandOutput !== null || row.sentence !== null || row.output !== null ? (
+        <div className="pl-4">
           <NativeChatExpandable open={open}>
-            <CommandOutputPanel
-              command={showsCommand ? row.label : null}
-              output={commandOutput}
-              failed={failed}
-            />
+            <div className="mt-1 space-y-1">
+              {row.sentence === null ? null : (
+                <p className={cn('text-xs [overflow-wrap:anywhere]', failed && 'text-destructive')}>
+                  {row.sentence}
+                </p>
+              )}
+              {commandOutput === null ? null : (
+                <CommandOutputPanel
+                  command={showsCommand ? row.label : null}
+                  output={commandOutput}
+                  failed={failed}
+                />
+              )}
+              {row.output === null ? null : (
+                <p className="truncate font-mono text-xs text-chat-foreground-faint">
+                  {row.output}
+                </p>
+              )}
+            </div>
           </NativeChatExpandable>
         </div>
-      )}
-      {row.output === null ? null : (
-        <p className="mt-0.5 truncate pl-7 font-mono text-xs text-chat-foreground-faint">
-          {row.output}
-        </p>
-      )}
+      ) : null}
     </div>
   )
 }

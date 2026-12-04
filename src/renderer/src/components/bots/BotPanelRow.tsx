@@ -187,7 +187,7 @@ export function BotPanelRow({
     <div
       data-bot-panel-row={rowKey}
       className={cn(
-        'group/item relative flex min-w-0 items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent has-[:focus-visible]:bg-accent has-[[data-state=open]]:bg-accent',
+        'group/item relative flex min-w-0 items-center gap-2 rounded-xl px-2.5 py-1.5 transition-colors hover:bg-accent/70 has-[:focus-visible]:bg-accent/70 has-[[data-state=open]]:bg-accent/70',
         hasContextMenu &&
           'has-[[data-bot-row-open]:focus-visible]:ring-1 has-[[data-bot-row-open]:focus-visible]:ring-ring has-[[data-bot-row-open]:focus-visible]:ring-inset'
       )}

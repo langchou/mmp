@@ -263,12 +263,12 @@ function RightSidebarInner(): React.JSX.Element {
       <TooltipTrigger asChild>
         <button
           type="button"
-          className="sidebar-toggle mr-1"
+          className="sidebar-toggle mr-0.5 inline-flex size-7 items-center justify-center rounded-full border border-border/70 bg-secondary/65 !p-0 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           onClick={toggleRightSidebar}
           {...keepPaneFocusPressProps}
           aria-label={t('auto.components.right.sidebar.index.e8e2e4ce74', 'Toggle right sidebar')}
         >
-          <SidebarToggleIcon side="right" size={16} />
+          <SidebarToggleIcon side="right" size={14} />
         </button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
@@ -318,11 +318,11 @@ function RightSidebarInner(): React.JSX.Element {
         )}
       >
         <div
-          className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
+          className={cn(
+            'flex min-w-0 flex-1 flex-col overflow-hidden bg-sidebar',
+            rightSidebarOpen && 'border-l border-sidebar-border/70'
+          )}
           {...seamBand}
-          style={{
-            borderLeft: rightSidebarOpen ? '1px solid var(--sidebar-border)' : 'none'
-          }}
         >
           {activityBarPosition === 'top' ? (
             <RightSidebarTopActivityBar
@@ -341,8 +341,8 @@ function RightSidebarInner(): React.JSX.Element {
             />
           ) : (
             /* The 40px activity bar absorbs part of the 138px window-control overlay; inset the header by the remaining 98px. */
-            <div className="flex h-(--app-header-height) min-h-(--app-header-height) items-center justify-between border-b border-border px-3 right-sidebar-header-side-inset right-sidebar-header-drag">
-              <span className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-wider text-foreground">
+            <div className="right-sidebar-header-side-inset right-sidebar-header-drag flex h-11 min-h-11 items-center justify-between px-3">
+              <span className="min-w-0 truncate rounded-full border border-border/70 bg-secondary/65 px-3 py-1 text-xs font-medium text-foreground">
                 {orderedItems.find((item) => item.id === effectiveTab)?.title ?? ''}
               </span>
               <TooltipProvider>

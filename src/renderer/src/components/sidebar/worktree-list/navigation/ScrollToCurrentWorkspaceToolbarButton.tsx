@@ -37,8 +37,8 @@ export function ScrollToCurrentWorkspaceToolbarButton(): React.JSX.Element {
       <TooltipTrigger asChild>
         {/* aria-disabled, not disabled: it keeps focus and hover, so its tooltip can say why. */}
         <Button
-          variant="ghost"
-          size="icon-xs"
+          variant="ghost-muted"
+          size="icon-xs-round"
           type="button"
           aria-label={unavailable ? `${label}. ${reasonText}` : label}
           aria-disabled={unavailable || undefined}
@@ -49,7 +49,6 @@ export function ScrollToCurrentWorkspaceToolbarButton(): React.JSX.Element {
             }
             requestScrollToCurrentWorkspaceReveal()
           }}
-          className="text-muted-foreground"
           // Off reads as off: no pointer, a dimmed mark; Button's own classes stay its variant's.
           style={unavailable ? { cursor: 'default' } : undefined}
         >

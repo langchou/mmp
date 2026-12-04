@@ -62,9 +62,9 @@ export function NativeChatComposerBranchPicker({
       trigger={
         <Button
           type="button"
-          variant="ghost"
-          size="xs"
-          className="h-5.5 min-w-0 max-w-full shrink justify-start"
+          variant="secondary-pill"
+          size="pill"
+          className="h-6 min-w-0 max-w-full shrink justify-start"
           title={branch}
           aria-label={t('sourceControl.branchPicker.switch', 'Switch branch: {{branch}}', {
             branch

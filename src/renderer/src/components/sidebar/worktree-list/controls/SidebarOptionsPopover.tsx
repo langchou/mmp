@@ -66,10 +66,10 @@ export function SidebarOptionsPopover({
             <DropdownMenuTrigger asChild>
               <PopoverAnchor asChild>
                 <Button
-                  variant="ghost"
-                  size="icon-xs"
+                  variant="ghost-muted"
+                  size="icon-xs-round"
                   type="button"
-                  className="relative text-muted-foreground"
+                  className="relative"
                   aria-label={ariaLabel}
                   data-workspace-board-preserve-open={preserveOpen}
                 >
@@ -88,10 +88,10 @@ export function SidebarOptionsPopover({
             side="right"
             align="start"
             sideOffset={8}
-            className="w-72 pb-2"
+            className="w-72"
             data-workspace-board-preserve-open={preserveOpen}
           >
-            {children}
+            <div className="pb-1">{children}</div>
           </DropdownMenuContent>
         ) : null}
       </DropdownMenu>

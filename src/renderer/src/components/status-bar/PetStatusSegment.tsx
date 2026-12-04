@@ -16,6 +16,7 @@ import {
 import { useAppStore } from '../../store/index'
 import { BUNDLED_PET, BUNDLED_PETS, findBundledPet, isBundledPetId } from '../pet/pet-models'
 import { PET_SIZE_MAX, PET_SIZE_MIN } from '../../../../shared/pets/pet-types'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { isPetImportFailure } from '../../../../shared/pets/pet-import-failure-copy'
@@ -130,11 +131,14 @@ function PetStatusSegmentInner(): React.JSX.Element {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="group inline-flex items-center cursor-pointer pl-1 py-0.5"
+          className="group inline-flex h-6.5 cursor-pointer items-center rounded-full border border-border/80 bg-card/90 px-2.5 py-0.5 transition-colors hover:bg-accent"
           aria-label={t('auto.components.status.bar.PetStatusSegment.aec479308a', 'Pet menu')}
         >
           <span
-            className={`rounded px-1 py-0.5 text-[11px] font-medium text-muted-foreground group-hover:bg-accent/70 group-hover:text-foreground ${petVisible ? '' : 'opacity-50'}`}
+            className={cn(
+              'text-2xs font-medium text-muted-foreground group-hover:text-foreground',
+              !petVisible && 'opacity-50'
+            )}
           >
             {label}
           </span>

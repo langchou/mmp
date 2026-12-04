@@ -15,7 +15,6 @@ import {
 } from './NativeChatToolAnnotations'
 import { NativeChatToolIcon } from './NativeChatToolIcon'
 import { NativeChatToolFileTarget } from './NativeChatToolFileTarget'
-import { NativeChatDiffView } from '../diffs/NativeChatDiffView'
 import { NativeChatHighlightedCode } from '../../markdown/code/NativeChatHighlightedCode'
 import { nativeChatToolRowVerb } from './native-chat-tool-line-label'
 import { NATIVE_CHAT_TOOL_ACTIVITY_COPY } from '../../../../../../shared/native-chat/tools/native-chat-tool-activity'
@@ -32,33 +31,25 @@ import { NativeChatToolOutput } from './NativeChatToolOutput'
 const TARGET_CLASS =
   'min-w-0 truncate text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong'
 
-/** Mount detail separately so collapsed rows do no diff work. */
+/** Mount detail separately so collapsed rows do no detail work; raw code diffs are intentionally hidden. */
 function ToolLineDetail({
-  block,
   body,
   fullCommand,
   commandLanguage,
   results
 }: {
-  block: NativeChatBlock
   body: NativeChatToolResultBlock | undefined
   fullCommand: string | null
   commandLanguage: string | null
   results: NativeChatWebSearchResult[]
 }): React.JSX.Element {
-  const diff = isToolCallBlock(block)
-    ? diffFromToolCall(block.name, block.input)
-    : isToolResultBlock(block)
-      ? diffFromText(block.output)
-      : null
   return (
     <div className="ml-6 space-y-1.5 py-1">
       {results.length > 0 ? <NativeChatSearchResults results={results} /> : null}
-      {diff ? <NativeChatDiffView lines={diff} /> : null}
-      {!diff && fullCommand ? (
+      {fullCommand ? (
         <pre
           data-native-chat-code-content
-          className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-chat-code-border bg-chat-code-surface p-2 font-mono text-chat-code text-chat-foreground scrollbar-sleek"
+          className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-chat-code-border bg-chat-code-surface p-2.5 font-mono text-chat-code text-chat-foreground scrollbar-sleek"
         >
           {commandLanguage ? (
             <NativeChatHighlightedCode code={fullCommand} language={commandLanguage} />
@@ -101,13 +92,16 @@ export function NativeChatToolLine({
   const name = isCall
     ? block.name
     : t('components.native-chat.tool.result', NATIVE_CHAT_TOOL_ACTIVITY_COPY.result)
-  const { label: sharedLabel, body, resultPreview, failed, results, hasDetail } = view
+  const { label: sharedLabel, body, resultPreview, failed, results } = view
   const label = sharedLabel && {
     ...sharedLabel,
     verb: sharedLabel.verb === null ? null : nativeChatToolRowVerb(sharedLabel.verb, t)
   }
+  const isDiffCall = isCall && diffFromToolCall(block.name, block.input) !== null
+  const visibleBody = !isDiffCall && body && diffFromText(body.output) === null ? body : undefined
   // A call opens to its output; its arguments are the row's own words, bar a shortened command.
-  const fullCommand = label?.commandDetail ?? null
+  const fullCommand = isDiffCall ? null : (label?.commandDetail ?? null)
+  const hasDetail = Boolean(visibleBody || fullCommand || results.length > 0)
   const commandAlone = label?.command === true && label.verb !== null && label.target.length > 0
 
   return (
@@ -173,8 +167,7 @@ export function NativeChatToolLine({
       {hasDetail ? (
         <NativeChatExpandable open={expanded}>
           <ToolLineDetail
-            block={block}
-            body={body}
+            body={visibleBody}
             fullCommand={fullCommand}
             commandLanguage={label?.commandLanguage ?? null}
             results={results}

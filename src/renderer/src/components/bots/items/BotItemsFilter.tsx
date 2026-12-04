@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { ListFilter, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -78,9 +77,8 @@ export function BotItemsFilterButton({
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
+            <button
+              type="button"
               aria-label={
                 group?.named
                   ? t('bots.groups.items.filterNamed', 'Filter items, filtered by {{filter}}', {
@@ -88,16 +86,16 @@ export function BotItemsFilterButton({
                     })
                   : label
               }
-              className="relative"
+              className="relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              <ListFilter />
+              <ListFilter className="size-3.5" />
               {on ? (
                 <span
                   aria-hidden
-                  className="absolute right-1 top-1 size-1.5 rounded-full bg-foreground"
+                  className="absolute top-1 right-1 size-1.5 rounded-full bg-status-success"
                 />
               ) : null}
-            </Button>
+            </button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={4}>
@@ -162,18 +160,17 @@ export function BotItemsFilterChips({
   }
   const name = t('bots.items.status.needsYou', 'Needs you')
   return (
-    <div className="flex flex-wrap gap-1 px-2">
-      <span className="inline-flex h-6 min-w-0 items-center gap-1 rounded-md border border-input pl-2 pr-0.5 text-xs">
-        <span className="min-w-0 truncate">{name}</span>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          className="size-5"
+    <div className="flex flex-wrap gap-1.5 px-1">
+      <span className="inline-flex h-6 min-w-0 items-center gap-1 rounded-full border border-border bg-accent pr-1 pl-2.5 text-xs text-foreground shadow-xs">
+        <span className="min-w-0 truncate font-medium">{name}</span>
+        <button
+          type="button"
           aria-label={t('bots.items.filter.remove', 'Remove filter {{name}}', { name })}
           onClick={() => onFilter({ ...filter, needsYou: false })}
+          className="inline-flex size-4 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         >
           <X className="size-3" />
-        </Button>
+        </button>
       </span>
     </div>
   )

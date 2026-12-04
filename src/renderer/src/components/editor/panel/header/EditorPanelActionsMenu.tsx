@@ -64,7 +64,7 @@ export function EditorPanelActionsMenu({
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon-xs-round"
               aria-label={menuLabel}
               data-editor-actions-trigger
             >

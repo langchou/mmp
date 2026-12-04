@@ -139,8 +139,8 @@ export default function TerminalSearch({
   return (
     <div
       data-terminal-search-root
-      className="absolute top-2 right-2 z-50 flex items-center gap-1 rounded-lg border border-border bg-popover/95 px-2 py-1 text-popover-foreground shadow-floating backdrop-blur-sm"
-      style={{ width: 340, maxWidth: 'calc(100% - 16px)' }}
+      className="mmp-status-capsule absolute top-2 right-2 z-50 flex items-center gap-1 rounded-full border border-border bg-popover/95 px-3.5 py-1 text-popover-foreground shadow-floating"
+      style={{ width: 356, maxWidth: 'calc(100% - 16px)' }}
       onKeyDown={handleKeyDown}
     >
       <ImeInput
@@ -155,7 +155,7 @@ export default function TerminalSearch({
       <Button
         type="button"
         variant={caseSensitive ? 'secondary' : 'ghost'}
-        size="icon-xs"
+        size="icon-xs-round"
         aria-pressed={caseSensitive}
         onClick={() => setCaseSensitive((v) => !v)}
         className="shrink-0"
@@ -167,7 +167,7 @@ export default function TerminalSearch({
       <Button
         type="button"
         variant={regex ? 'secondary' : 'ghost'}
-        size="icon-xs"
+        size="icon-xs-round"
         aria-pressed={regex}
         onClick={() => setRegex((v) => !v)}
         className="shrink-0"
@@ -185,7 +185,7 @@ export default function TerminalSearch({
       <Button
         type="button"
         variant="ghost"
-        size="icon-xs"
+        size="icon-xs-round"
         onClick={findPrevious}
         className="shrink-0"
         title={t('auto.components.TerminalSearch.0f3066256e', 'Previous match')}
@@ -196,7 +196,7 @@ export default function TerminalSearch({
       <Button
         type="button"
         variant="ghost"
-        size="icon-xs"
+        size="icon-xs-round"
         onClick={findNext}
         className="shrink-0"
         title={t('auto.components.TerminalSearch.7cb40c04eb', 'Next match')}
@@ -209,7 +209,7 @@ export default function TerminalSearch({
       <Button
         type="button"
         variant="ghost"
-        size="icon-xs"
+        size="icon-xs-round"
         onClick={onClose}
         className="shrink-0"
         title={t('auto.components.TerminalSearch.db234b7519', 'Close')}

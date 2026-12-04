@@ -14,7 +14,6 @@ import { WorktreeOpenInMenuItems } from '@/components/sidebar/workspace-actions/
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
-import { cn } from '@/lib/class-names'
 
 type FileExplorerToolbarProps = {
   repoName: string
@@ -68,7 +67,7 @@ export function FileExplorerToolbar({
   const t = useTranslate()
   const toggleDotfilesShortcut = useOptionalShortcutLabel('fileExplorer.toggleDotfiles')
   return (
-    <div className="flex h-8 min-h-8 items-center gap-2 border-b border-border px-2">
+    <div className="flex h-8 min-h-8 items-center gap-1.5 px-3 pt-1">
       <span
         className="min-w-0 flex-1 truncate text-xs font-medium text-foreground"
         title={repoName}
@@ -79,17 +78,14 @@ export function FileExplorerToolbar({
         <TooltipTrigger asChild>
           <Button
             type="button"
-            variant="ghost"
-            size="icon-xs"
-            className={cn(
-              'text-muted-foreground hover:text-foreground',
-              !canCollapseAll && 'cursor-not-allowed opacity-50'
-            )}
+            variant="ghost-muted"
+            size="icon-xs-round"
             aria-label={t(
               'auto.components.right.sidebar.FileExplorerToolbar.6026b16950',
               'Collapse All'
             )}
             aria-disabled={!canCollapseAll}
+            style={!canCollapseAll ? { cursor: 'not-allowed' } : undefined}
             // Native disabled buttons suppress Radix tooltip triggers in Chromium.
             onClick={(event) => {
               if (!canCollapseAll) {
@@ -110,18 +106,15 @@ export function FileExplorerToolbar({
         <TooltipTrigger asChild>
           <Button
             type="button"
-            variant="ghost"
-            size="icon-xs"
-            className={cn(
-              'text-muted-foreground hover:text-foreground',
-              !canRefresh && 'cursor-not-allowed opacity-50'
-            )}
+            variant="ghost-muted"
+            size="icon-xs-round"
             aria-label={t(
               'auto.components.right.sidebar.FileExplorerToolbar.d95e30fe28',
               'Refresh Explorer'
             )}
             aria-disabled={!canRefresh || refresh.isRefreshing}
             disabled={refresh.isRefreshing}
+            style={!canRefresh ? { cursor: 'not-allowed' } : undefined}
             onClick={(event) => {
               if (!canRefresh) {
                 event.preventDefault()
@@ -147,9 +140,8 @@ export function FileExplorerToolbar({
             <DropdownMenuTrigger asChild>
               <Button
                 type="button"
-                variant="ghost"
-                size="icon-xs"
-                className="text-muted-foreground hover:text-foreground"
+                variant="ghost-muted"
+                size="icon-xs-round"
                 aria-label={t(
                   'auto.components.right.sidebar.FileExplorerToolbar.31b4c3195d',
                   'More Explorer Actions'

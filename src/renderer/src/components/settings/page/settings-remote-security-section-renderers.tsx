@@ -8,6 +8,10 @@ import { SettingsSection } from '../section-layout/SettingsSection'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsRenderContext } from './settings-render-context'
+import {
+  resolveRemoteRuntimeServersDescription,
+  resolveRemoteRuntimeServersTitle
+} from '../navigation/settings-mmp-copy'
 
 export function renderServersSettingsSection(
   context: SettingsRenderContext,
@@ -15,19 +19,19 @@ export function renderServersSettingsSection(
 ): React.JSX.Element {
   const { model, navigation, view } = context
   const mounted = view.isSectionMounted('servers')
+  const legacyTitle = t('auto.components.settings.Settings.022effa46f', 'Remote Orca servers')
+  const legacyDescription = model.isWebClient
+    ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
+    : t(
+        'auto.components.settings.Settings.remoteServersDescription',
+        'Work on another machine from here.'
+      )
   return (
     <RuntimeServersPageProvider>
       <SettingsSection
         id="servers"
-        title={t('auto.components.settings.Settings.022effa46f', 'Remote Orca servers')}
-        description={
-          model.isWebClient
-            ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
-            : t(
-                'auto.components.settings.Settings.remoteServersDescription',
-                'Work on another machine from here.'
-              )
-        }
+        title={resolveRemoteRuntimeServersTitle(legacyTitle)}
+        description={resolveRemoteRuntimeServersDescription(model.isWebClient, legacyDescription)}
         searchEntries={navigation.getSectionSearchEntries('servers')}
         fullWidthDescriptionOnNarrow
       >

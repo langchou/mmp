@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Bell } from 'lucide-react'
-import { cn } from '@/lib/class-names'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 
@@ -123,13 +122,9 @@ const SidebarHeader = React.memo(function SidebarHeader({
                     <PopoverAnchor asChild>
                       <Button
                         type="button"
-                        variant="ghost-muted"
-                        size="icon-xs"
-                        className={cn(
-                          'relative',
-                          agentsViewActive &&
-                            'bg-foreground/10 text-foreground hover:bg-foreground/15 dark:hover:bg-foreground/15'
-                        )}
+                        variant={agentsViewActive ? 'secondary' : 'ghost-muted'}
+                        size="icon-xs-round"
+                        className="relative"
                         aria-label={activityLabel}
                         aria-pressed={agentsViewActive}
                         aria-describedby={activityBadgeId}

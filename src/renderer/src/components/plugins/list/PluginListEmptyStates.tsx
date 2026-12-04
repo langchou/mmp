@@ -1,7 +1,9 @@
 import { Blocks, ChevronLeft, Loader2, PackageCheck, SearchX } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '../../ui/button'
 import { PluginCatalogEmptyState } from './PluginCatalogEmptyState'
+
+const CAPSULE_ACTION_CLASS =
+  'inline-flex h-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/70 px-4 text-xs font-medium text-foreground transition-colors hover:bg-accent'
 
 /** Nothing matches the search and/or filters; one button clears whatever is narrowing. */
 export function PluginNoMatches({
@@ -30,7 +32,7 @@ export function PluginNoMatches({
             )
       }
       action={
-        <Button variant="outline" size="sm" onClick={onClear}>
+        <button type="button" className={CAPSULE_ACTION_CLASS} onClick={onClear}>
           {query && filtered
             ? t(
                 'auto.components.settings.PluginListEmptyStates.clearBoth',
@@ -39,7 +41,7 @@ export function PluginNoMatches({
             : query
               ? t('auto.components.settings.PluginMarketplaceBrowser.clearSearch', 'Clear search')
               : t('auto.components.settings.PluginFilterPopover.clear', 'Clear filters')}
-        </Button>
+        </button>
       }
     />
   )
@@ -56,10 +58,14 @@ export function PluginPageMissing({
   const t = useTranslate()
   return (
     <div>
-      <Button variant="ghost" size="xs" className="-ml-2" onClick={onBack}>
-        <ChevronLeft />
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-secondary/80 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+      >
+        <ChevronLeft className="size-3.5 text-muted-foreground" />
         {t('auto.components.settings.PluginDetailPage.back', 'Plugins')}
-      </Button>
+      </button>
       {loading ? (
         <Loader2 className="mx-auto mt-10 size-4 animate-spin text-muted-foreground" />
       ) : (
@@ -82,9 +88,9 @@ export function PluginNoneInstalled({ onBrowse }: { onBrowse: () => void }): Rea
       icon={Blocks}
       title={t('auto.components.settings.PluginManager.noneInstalledTitle', 'No plugins installed')}
       action={
-        <Button variant="outline" size="sm" onClick={onBrowse}>
+        <button type="button" className={CAPSULE_ACTION_CLASS} onClick={onBrowse}>
           {t('auto.components.settings.PluginManager.browseAll', 'Browse all plugins')}
-        </Button>
+        </button>
       }
     />
   )
@@ -105,9 +111,9 @@ export function PluginAllInstalled({
         'Every catalog plugin is installed'
       )}
       action={
-        <Button variant="outline" size="sm" onClick={onShowInstalled}>
+        <button type="button" className={CAPSULE_ACTION_CLASS} onClick={onShowInstalled}>
           {t('auto.components.settings.PluginManager.showInstalled', 'Show installed plugins')}
-        </Button>
+        </button>
       }
     />
   )

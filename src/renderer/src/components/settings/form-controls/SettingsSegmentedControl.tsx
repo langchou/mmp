@@ -87,15 +87,13 @@ export function SettingsSegmentedControl<T extends string | number>({
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
       className={cn(
-        'inline-flex items-center rounded-md border border-border bg-background/50 p-0.5',
-        size === 'icon' && 'gap-0.5',
+        'inline-flex items-center gap-0.5 rounded-full border border-border bg-secondary/65 p-1',
         equalWidth && 'w-full',
-        wrap && 'flex-wrap'
+        wrap && 'flex-wrap rounded-2xl'
       )}
     >
       {options.map((opt, index) => {
         const active = opt.value === value
-        // Keep unavailable options with explanatory tooltips reachable by Tab while enabled radios rove on arrows.
         const tabIndex = index === tabStopIndex || (opt.disabled && opt.tooltip != null) ? 0 : -1
         const button = (
           <button
@@ -108,7 +106,6 @@ export function SettingsSegmentedControl<T extends string | number>({
             aria-checked={active}
             aria-label={opt.ariaLabel}
             tabIndex={tabIndex}
-            // Keep unavailable options focusable for explanatory tooltips; the click guard enforces aria-disabled.
             aria-disabled={opt.disabled}
             onClick={() => {
               if (!opt.disabled) {
@@ -131,18 +128,18 @@ export function SettingsSegmentedControl<T extends string | number>({
               }
             }}
             className={cn(
-              'rounded-sm text-center outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
+              'rounded-full text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
               size === 'icon'
-                ? 'grid h-[26px] w-7 place-items-center'
+                ? 'grid h-7 w-8 place-items-center'
                 : size === 'sm'
-                  ? 'px-2.5 py-0.5 text-xs'
-                  : 'px-3 py-1 text-sm',
+                  ? 'px-3 py-1 text-xs'
+                  : 'px-3.5 py-1 text-xs font-medium',
               equalWidth && 'flex-1',
               active
-                ? 'bg-accent font-medium text-accent-foreground'
+                ? 'cursor-pointer bg-accent font-medium text-foreground shadow-2xs ring-1 ring-border/80'
                 : opt.disabled
                   ? 'cursor-not-allowed text-muted-foreground/50'
-                  : 'text-muted-foreground hover:text-foreground'
+                  : 'cursor-pointer text-muted-foreground hover:bg-secondary/80 hover:text-foreground'
             )}
           >
             {opt.label}

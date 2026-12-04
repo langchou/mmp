@@ -193,8 +193,8 @@ function NativeChatPermissionModePickerInner({
           <DropdownMenuTrigger asChild disabled={disabled}>
             <Button
               type="button"
-              variant={appearance === 'form' ? 'outline' : 'ghost'}
-              size={iconOnly ? 'icon-sm' : 'xs'}
+              variant={appearance === 'form' ? 'outline' : 'secondary-pill'}
+              size={iconOnly ? 'icon-round' : appearance === 'form' ? 'sm' : 'pill'}
               aria-label={
                 // An unrecognized value falls back to the title, which must not be said twice.
                 described === title

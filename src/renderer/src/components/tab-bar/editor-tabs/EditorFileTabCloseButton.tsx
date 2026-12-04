@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 
 export function EditorFileTabCloseButton({
@@ -13,13 +14,14 @@ export function EditorFileTabCloseButton({
   const t = useTranslate()
   return (
     <button
-      className={`flex items-center justify-center w-4 h-4 rounded-sm ${
+      className={cn(
+        'flex size-4 items-center justify-center rounded-full transition-colors',
         fileIsDirty
-          ? 'hidden group-hover:flex group-focus-within:flex text-muted-foreground hover:text-foreground hover:bg-muted'
+          ? 'hidden text-muted-foreground group-focus-within:flex group-hover:flex hover:bg-secondary hover:text-foreground'
           : showsSelectionChrome
-            ? 'text-muted-foreground hover:text-foreground hover:bg-muted'
-            : 'text-transparent group-hover:text-muted-foreground hover:!text-foreground hover:!bg-muted'
-      }`}
+            ? 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+            : 'text-transparent group-hover:text-muted-foreground hover:!bg-secondary hover:!text-foreground'
+      )}
       type="button"
       // Share the real close affordance with simulator tabs so E2E exercises their actual button.
       data-tab-close-button="true"
@@ -30,7 +32,7 @@ export function EditorFileTabCloseButton({
         onClose()
       }}
     >
-      <X className="w-3 h-3" />
+      <X className="size-3" />
     </button>
   )
 }
@@ -48,13 +50,14 @@ export function EditorFileTabStatusSlot({
   onClose: () => void
 }): React.JSX.Element {
   return (
-    <div className="relative flex items-center justify-center w-4 h-4 shrink-0">
+    <div className="relative flex size-4 shrink-0 items-center justify-center">
       {isDirty && (
         // Gives way to the close button on hover/focus; pinned tabs have none, so their dot stays.
         <span
-          className={`absolute size-1.5 rounded-full bg-foreground/60${
-            isPinned ? '' : ' group-hover:hidden group-focus-within:hidden'
-          }`}
+          className={cn(
+            'absolute size-1.5 rounded-full bg-foreground/70',
+            !isPinned && 'group-focus-within:hidden group-hover:hidden'
+          )}
         />
       )}
       {!isPinned && (

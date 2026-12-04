@@ -17,23 +17,21 @@ const consumerPreventedWheelEvents = new WeakSet<WheelEvent>()
 
 type PopoverTone = 'default' | 'inverted' | 'menu' | 'panel'
 
-const FLOATING_SHADOW =
-  'shadow-[0_16px_36px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.14)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.04)]'
-
 const popoverToneVariants = cva('', {
   variants: {
     tone: {
-      default: cn(
-        'overflow-hidden rounded-md border border-floating-border bg-floating-surface text-popover-foreground backdrop-blur-2xl',
-        FLOATING_SHADOW
-      ),
+      default:
+        'mmp-bento-card overflow-hidden rounded-2xl border border-floating-border bg-floating-surface text-popover-foreground shadow-floating backdrop-blur-2xl',
       // The callout arrow sits outside the box.
       inverted:
-        'overflow-visible rounded-lg bg-foreground p-2.5 text-xs text-background shadow-floating',
-      menu: cn('overflow-hidden backdrop-blur-2xl', MENU_SURFACE_CLASS),
+        'overflow-visible rounded-xl bg-foreground p-2.5 text-xs text-background shadow-floating',
+      menu: cn(
+        MENU_SURFACE_CLASS,
+        'overflow-hidden rounded-2xl border-floating-border bg-floating-surface p-1.5 shadow-floating backdrop-blur-2xl'
+      ),
       // Opaque floating panel with solid lift and no inner padding, for rich content with sticky headers and scroll fades.
       panel:
-        'overflow-hidden rounded-[10px] border border-[rgba(0,0,0,0.22)] bg-[#ffffff] p-0 text-popover-foreground shadow-[0_22px_52px_rgba(0,0,0,0.16),0_5px_14px_rgba(0,0,0,0.08)] dark:border-[rgba(255,255,255,0.22)] dark:bg-[rgb(31,31,35)] dark:shadow-[0_22px_52px_rgba(0,0,0,0.62),0_5px_14px_rgba(0,0,0,0.38)]'
+        'mmp-bento-card overflow-hidden rounded-2xl border border-floating-border bg-card p-0 text-popover-foreground shadow-floating'
     }
   }
 })

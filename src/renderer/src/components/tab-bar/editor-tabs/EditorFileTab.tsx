@@ -1,15 +1,14 @@
 import { editorTabWorkspace } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { useSortable } from '@dnd-kit/sortable'
 import { Eye, ShieldAlert } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { TabHoverCard } from '../strip/TabHoverCard'
 import { basename } from '@/lib/path'
+import { cn } from '@/lib/class-names'
 import { getEditorDisplayLabel } from '@/components/editor/panel/header/editor-labels'
-import { renameFileOnDisk } from '@/lib/editor/file-operations/rename-file'
-import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import { FileTypeIcon } from '@/components/icons/FileTypeIcon'
 import { useWorktreeById } from '@/store/workspaces/selection/use-selected-worktree'
@@ -18,7 +17,6 @@ import { resolveReviewRepository } from '@/lib/source-control/review/review-owne
 import { useAppStore } from '@/store/index'
 import { STATUS_COLORS } from '../../../lib/source-control/paths/git-path-decoration'
 import { STATUS_LABELS } from '../../../../../shared/git/status/git-status-labels'
-import { getUntitledFileRoot } from '@/components/editor/panel/untitled-rename/untitled-file-rename-path'
 import { preventMiddleButtonDefault } from '../strip/middle-button-default-guard'
 import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
 import {
@@ -36,10 +34,10 @@ import { useTabStripSlotProps } from '../strip/use-tab-strip-slot-props'
 import { EditorFileTabStatusSlot } from './EditorFileTabCloseButton'
 import { useTabStripPointerActivation } from '../strip/tab-strip-pointer-activation'
 import { useTabContextMenuOpening } from '../strip/tab-context-menu-opening'
-import { editorTabDocumentFolderAccess } from '@/lib/files/access/local-file-access'
 import { useTabCustomEditor } from '@/store/plugins/file-editors/plugin-custom-editors'
 import { PluginContributionIcon } from '../../plugins/PluginContributionIcon'
 import type { EditorFileTabProps } from './editor-file-tab-props'
+import { useEditorFileTabRename } from './use-editor-file-tab-rename'
 
 export default function EditorFileTab({
   file,
@@ -112,80 +110,15 @@ export default function EditorFileTab({
   )
   const [menuOpen, setMenuOpen] = useState(false)
   const hasOpenedMenu = useLatchedOpen(menuOpen)
-  const [isRenaming, setIsRenaming] = useState(false)
-  const renameInputRef = useRef<HTMLInputElement>(null)
-  const renameFocusFrameRef = useRef<number | null>(null)
   const skipMenuFocusRestoreRef = useRef(false)
-  // Escape unmounts the input and triggers focusout; suppress that trailing blur so cancel cannot commit.
-  const renameCancelledRef = useRef(false)
-  // Rename only concrete editable files; virtual/diff/conflict views and agent-owned read-only artifacts cannot safely move.
-  const canRename = file.mode === 'edit' && !file.diffSource && !file.conflict && !file.readOnly
-
-  const openRenameInput = (): void => {
-    if (!canRename) {
-      return
-    }
-    renameCancelledRef.current = false
-    setIsRenaming(true)
-  }
-
-  const commitRename = (): void => {
-    if (renameCancelledRef.current) {
-      setIsRenaming(false)
-      return
-    }
-    const input = renameInputRef.current
-    if (!input) {
-      setIsRenaming(false)
-      return
-    }
-    const newName = input.value.trim()
-    // Consume Enter’s trailing blur so one action cannot rename twice against the old path.
-    renameCancelledRef.current = true
-    setIsRenaming(false)
-    const oldName = basename(file.filePath)
-    if (!newName || newName === oldName) {
-      return
-    }
-    const worktreePath = getUntitledFileRoot(file, worktree?.path ?? null)
-    void renameFileOnDisk({
-      oldPath: file.filePath,
-      newName,
-      worktreeId: file.worktreeId,
-      worktreePath,
-      // Why: a file opened outside every project may be renamed to any path, wherever it lives.
-      documentScoped: editorTabDocumentFolderAccess(useAppStore.getState(), file) !== undefined
-    })
-  }
-
-  const setRenameInputElement = useCallback(
-    (input: HTMLInputElement | null) => {
-      if (renameFocusFrameRef.current !== null) {
-        cancelAnimationFrame(renameFocusFrameRef.current)
-        renameFocusFrameRef.current = null
-      }
-      renameInputRef.current = input
-      if (!input) {
-        return
-      }
-      // Wait for the input’s tab layout before focusing and selecting its text.
-      renameFocusFrameRef.current = requestAnimationFrame(() => {
-        renameFocusFrameRef.current = null
-        if (renameInputRef.current !== input) {
-          return
-        }
-        input.focus()
-        const name = basename(file.filePath)
-        const dotIndex = name.lastIndexOf('.')
-        if (dotIndex > 0) {
-          input.setSelectionRange(0, dotIndex)
-        } else {
-          input.select()
-        }
-      })
-    },
-    [file.filePath]
-  )
+  const {
+    canRename,
+    isRenaming,
+    openRenameInput,
+    commitRename,
+    setRenameInputElement,
+    handleRenameKeyDown
+  } = useEditorFileTabRename(file, worktree?.path ?? null)
 
   const tabStatusColor = tabStatus ? STATUS_COLORS[tabStatus] : undefined
   const tabStatusStyle = tabStatusColor
@@ -230,7 +163,12 @@ export default function EditorFileTab({
       data-pinned={isPinned ? 'true' : 'false'}
       {...attributes}
       {...dragListeners}
-      className={`w-full group relative flex items-center h-full px-1.5 text-xs cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none ${getTabStripBorderClasses(hasTabsToRight, { includeTopBorder: includeTopTabBorder })} ${getDropIndicatorClasses(dropIndicator ?? null)} ${getTabRootStateClasses(isActive)}`}
+      className={cn(
+        'group relative flex h-7 w-full cursor-pointer items-center gap-1 px-2.5 text-xs font-medium select-none outline-none focus:outline-none focus-visible:outline-none',
+        getTabStripBorderClasses(hasTabsToRight, { includeTopBorder: includeTopTabBorder }),
+        getDropIndicatorClasses(dropIndicator ?? null),
+        getTabRootStateClasses(isActive)
+      )}
       style={tabStatusVariables}
       onPointerDown={(e) => {
         onPointerDown(
@@ -253,26 +191,28 @@ export default function EditorFileTab({
         if (e.button === 1) {
           e.preventDefault()
           e.stopPropagation()
-          if (isPinned) {
-            return
+          if (!isPinned) {
+            onClose()
           }
-          onClose()
         }
       }}
     >
       {isActive && <span className={ACTIVE_TAB_INDICATOR_CLASSES} aria-hidden />}
       {isConflictReview ? (
         <ShieldAlert
-          className={`w-3 h-3 mr-1 shrink-0 ${isActive ? 'text-orange-400' : 'text-orange-400/70'}`}
+          className={cn('size-3 shrink-0 text-status-warning-text', !isActive && 'opacity-75')}
         />
       ) : isMarkdownPreviewTab ? (
         <Eye
-          className={`w-3.5 h-3.5 mr-1.5 shrink-0 ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}
+          className={cn(
+            'size-3.5 shrink-0',
+            isActive ? 'text-foreground' : 'text-muted-foreground'
+          )}
         />
       ) : (
-        tabIcon(`w-3 h-3 mr-1 shrink-0 ${isActive ? 'text-foreground' : 'text-muted-foreground'}`)
+        tabIcon(cn('size-3 shrink-0', isActive ? 'text-foreground' : 'text-muted-foreground'))
       )}
-      <span className="mr-1 flex min-w-0 flex-1 items-baseline gap-1">
+      <span className="flex min-w-0 flex-1 items-baseline gap-1">
         {isRenaming ? (
           <Input
             ref={setRenameInputElement}
@@ -290,27 +230,16 @@ export default function EditorFileTab({
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
             onDoubleClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => {
-              // IME candidate confirmation must not commit the rename.
-              if (isImeCompositionKeyDown(e)) {
-                return
-              }
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                e.stopPropagation()
-                commitRename()
-              } else if (e.key === 'Escape') {
-                e.preventDefault()
-                e.stopPropagation()
-                renameCancelledRef.current = true
-                setIsRenaming(false)
-              }
-            }}
+            onKeyDown={handleRenameKeyDown}
             onBlur={commitRename}
           />
         ) : (
           <span
-            className={`${TAB_LABEL_WIDTH_CLASSES}${isPreviewTab ? ' italic' : ''}${isMissingFileMutation ? ' line-through' : ''}`}
+            className={cn(
+              TAB_LABEL_WIDTH_CLASSES,
+              isPreviewTab && 'italic',
+              isMissingFileMutation && 'line-through'
+            )}
             style={tabStatusStyle}
             onDoubleClick={(e) => {
               if (isPreviewTab && onMakePermanent) {
@@ -332,18 +261,17 @@ export default function EditorFileTab({
         )}
         {isMissingFileMutation && !isRenaming && (
           <span
-            className={`shrink-0 text-[10px] leading-none font-semibold tracking-wide text-muted-foreground${
-              isActive
-                ? ''
-                : ' [.light_[data-unfocused-split-group]_&]:text-tab-inactive-foreground'
-            }`}
+            className={cn(
+              'shrink-0 text-3xs leading-none font-semibold tracking-wide text-muted-foreground',
+              !isActive && '[.light_[data-unfocused-split-group]_&]:text-tab-inactive-foreground'
+            )}
           >
             {file.externalMutation}
           </span>
         )}
         {tabStatus && !isRenaming && !isMissingFileMutation && (
           <span
-            className="shrink-0 text-[10px] leading-none font-semibold tracking-wide"
+            className="shrink-0 text-3xs leading-none font-semibold tracking-wide"
             style={tabStatusStyle}
           >
             {STATUS_LABELS[tabStatus]}

@@ -9,7 +9,6 @@ import type {
   KeybindingInput
 } from '../../../../../shared/keybindings/types'
 import { cn } from '../../../lib/class-names'
-import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { ShortcutKeyCombo } from '../../ui/ShortcutKeyCombo'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
@@ -126,18 +125,20 @@ export function ShortcutCommandBlock({
       forceVisible
       className="group/shortcut flex max-w-none flex-col"
     >
-      <div className="-mx-2 flex min-h-9 items-center gap-3 rounded-md px-2 py-1 transition-colors hover:bg-accent/40 focus-within:bg-accent/40">
+      <div className="-mx-2.5 flex min-h-10 items-center gap-3 rounded-xl px-2.5 py-1.5 transition-colors hover:bg-secondary/55 focus-within:bg-secondary/55">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-          <TruncatedSidebarLabel
-            text={item.title}
-            className={cn('text-sm', isDisabled ? 'text-muted-foreground' : 'text-foreground')}
-            tooltipSide="top"
-            tooltipSideOffset={4}
-          />
+          <span
+            className={cn(
+              'min-w-0 text-sm',
+              isDisabled ? 'text-muted-foreground' : 'text-foreground'
+            )}
+          >
+            <TruncatedSidebarLabel text={item.title} tooltipSide="top" tooltipSideOffset={4} />
+          </span>
           {modified ? (
-            <Badge variant="outline" className="shrink-0 text-[11px]">
+            <span className="shrink-0 rounded-full border border-status-success-border bg-status-success-background px-2 py-0.5 text-2xs font-medium text-foreground">
               {t('auto.components.settings.ShortcutCommandBlock.287e07ddde', 'Modified')}
-            </Badge>
+            </span>
           ) : null}
           {clearOnly ? (
             <span className="text-2xs text-muted-foreground">
@@ -145,20 +146,17 @@ export function ShortcutCommandBlock({
             </span>
           ) : null}
           {isDisabled ? (
-            <Badge variant="outline" className="shrink-0 text-[11px] text-muted-foreground">
+            <span className="shrink-0 rounded-full border border-border/70 bg-secondary/65 px-2 py-0.5 text-2xs font-medium text-muted-foreground">
               {t('auto.components.settings.ShortcutCommandBlock.3c83cd7d1c', 'Disabled')}
-            </Badge>
+            </span>
           ) : null}
           {terminalStatus && hasBinding ? (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Badge
-                  variant="outline"
-                  className="shrink-0 gap-1 border-border/70 text-[11px] text-muted-foreground"
-                >
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/70 bg-secondary/65 px-2 py-0.5 text-2xs font-medium text-muted-foreground">
                   <Terminal className="size-3" />
                   {terminalStatus.label}
-                </Badge>
+                </span>
               </TooltipTrigger>
               <TooltipContent side="top" sideOffset={4}>
                 {terminalStatus.description}
@@ -181,9 +179,8 @@ export function ShortcutCommandBlock({
                 <TooltipTrigger asChild>
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="ghost-muted"
                     size="icon-xs"
-                    className="text-muted-foreground hover:text-foreground"
                     aria-label={t(
                       'auto.components.settings.ShortcutCommandBlock.a0e2ef0e61',
                       'Add another shortcut for {{value0}}',
@@ -207,9 +204,8 @@ export function ShortcutCommandBlock({
                 <TooltipTrigger asChild>
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="ghost-muted"
                     size="icon-xs"
-                    className="text-muted-foreground hover:text-foreground"
                     aria-label={t(
                       'auto.components.settings.ShortcutCommandBlock.07939d084e',
                       'Reset {{value0}} to default',
@@ -233,9 +229,8 @@ export function ShortcutCommandBlock({
                 <TooltipTrigger asChild>
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="ghost-muted-destructive"
                     size="icon-xs"
-                    className="text-muted-foreground hover:text-destructive"
                     aria-label={t(
                       'auto.components.settings.ShortcutCommandBlock.a799f90f82',
                       'Disable {{value0}}',
@@ -269,9 +264,8 @@ export function ShortcutCommandBlock({
             canEnable ? (
               <Button
                 type="button"
-                variant="ghost"
+                variant="ghost-muted"
                 size="xs"
-                className="text-muted-foreground hover:text-foreground"
                 aria-label={t(
                   'auto.components.settings.ShortcutCommandBlock.482a60225d',
                   'Enable {{value0}}',
@@ -286,9 +280,8 @@ export function ShortcutCommandBlock({
                 <TooltipTrigger asChild>
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="ghost-muted"
                     size="icon-xs"
-                    className="text-muted-foreground hover:text-foreground"
                     aria-label={t(
                       'auto.components.settings.ShortcutCommandBlock.01481b964c',
                       'Add shortcut for {{value0}}',

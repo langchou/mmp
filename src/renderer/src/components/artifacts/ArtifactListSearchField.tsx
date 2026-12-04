@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Search, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -58,11 +57,9 @@ export function ArtifactListSearchField({
         }}
       />
       {hasText ? (
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="icon-xs"
-          className="absolute right-0.5 top-1/2 -translate-y-1/2"
+          className="absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           aria-label={t('auto.components.artifacts.ArtifactListSearchField.clear', 'Clear search')}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
@@ -71,7 +68,7 @@ export function ArtifactListSearchField({
           }}
         >
           <X className="size-3.5" />
-        </Button>
+        </button>
       ) : null}
     </div>
   )

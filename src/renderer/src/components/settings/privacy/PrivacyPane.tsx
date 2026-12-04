@@ -95,21 +95,23 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
       <div
         id={PRIVACY_SETTING_ANCHORS.usageData}
         data-settings-row=""
-        className="flex items-center justify-between gap-4 py-2"
+        className="flex items-center justify-between gap-4 py-3.5"
       >
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary/75 text-muted-foreground">
             <ShieldCheck className="size-4" />
+          </span>
+          <div className="min-w-0 space-y-1">
             <Label>
               {t('auto.components.settings.PrivacyPane.fe904ac984', 'Share anonymous usage data')}
             </Label>
+            <p className="text-xs leading-5 text-muted-foreground">
+              {t(
+                'auto.components.settings.PrivacyPane.8bfdd23a88',
+                'Help us figure out what to build next. MMP sends anonymous counts of which features you use and where things break.'
+              )}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {t(
-              'auto.components.settings.PrivacyPane.8bfdd23a88',
-              'Help us figure out what to build next. MMP sends anonymous counts of which features you use and where things break.'
-            )}
-          </p>
         </div>
         <Switch
           checked={toggleChecked}

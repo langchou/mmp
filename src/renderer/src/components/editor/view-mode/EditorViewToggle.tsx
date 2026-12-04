@@ -129,9 +129,7 @@ export default function EditorViewToggle({
     <TooltipProvider>
       <ToggleGroup
         type="single"
-        size="sm"
-        className="h-[23px] [&_[data-slot=toggle-group-item]]:h-[23px] [&_[data-slot=toggle-group-item]]:min-w-[24px] [&_[data-slot=toggle-group-item]]:px-2"
-        variant="outline"
+        variant="segmented-pill"
         value={value}
         onValueChange={(v) => {
           if (v) {
@@ -146,11 +144,7 @@ export default function EditorViewToggle({
           return (
             <Tooltip key={viewMode}>
               <TooltipTrigger asChild>
-                <ToggleGroupItem
-                  value={viewMode}
-                  aria-label={metadata.label}
-                  className="h-[23px] min-w-[24px] px-2 aria-[checked=true]:border-foreground/20 aria-[checked=true]:bg-foreground/10 aria-[checked=true]:text-foreground aria-[checked=true]:shadow-xs aria-[checked=true]:hover:bg-foreground/15 aria-[checked=true]:hover:text-foreground data-[state=on]:border-foreground/20 data-[state=on]:bg-foreground/10 data-[state=on]:text-foreground data-[state=on]:shadow-xs data-[state=on]:hover:bg-foreground/15 data-[state=on]:hover:text-foreground"
-                >
+                <ToggleGroupItem value={viewMode} aria-label={metadata.label}>
                   <Icon className="size-3.5" />
                 </ToggleGroupItem>
               </TooltipTrigger>

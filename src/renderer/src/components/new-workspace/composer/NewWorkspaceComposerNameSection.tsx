@@ -154,7 +154,7 @@ export function NewWorkspaceComposerNameSection({
         onPlainEnter={onNamePlainEnter}
       />
       {forkPushWarning ? (
-        <p className="flex items-start gap-1.5 text-[11px] text-yellow-600 dark:text-yellow-500">
+        <p className="flex items-start gap-1.5 text-2xs text-status-warning-text">
           <AlertTriangle className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
           <span>{forkPushWarning}</span>
         </p>

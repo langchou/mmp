@@ -1,5 +1,4 @@
 import { X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { DashboardFilters, DashboardReviewFilter } from './agent-board-filtering'
 
@@ -14,15 +13,15 @@ function ActiveChip({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <span className="inline-flex h-[22px] items-center gap-1 rounded-full border border-border bg-muted/55 pr-1 pl-2 text-[11px]">
-      {label}
+    <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-border bg-accent pr-1.5 pl-3 text-xs text-foreground shadow-xs">
+      <span className="font-medium">{label}</span>
       <button
         type="button"
         onClick={onRemove}
         aria-label={t('dashboardPopout.filters.remove', 'Remove {{label}} filter', {
           label
         })}
-        className="rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="inline-flex size-4 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <X className="size-3" />
       </button>
@@ -51,8 +50,8 @@ export function AgentDashboardFilterChips({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border px-3 py-2">
-      <span className="mr-0.5 text-[10px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+    <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border/60 px-5 py-2">
+      <span className="mr-0.5 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
         {t('dashboardPopout.filters.active', 'Filters')}
       </span>
       {filters.projects.map((id) => (
@@ -76,14 +75,13 @@ export function AgentDashboardFilterChips({
           onRemove={() => onReviewToggle(id)}
         />
       ))}
-      <Button
-        variant="link"
-        size="xs"
+      <button
+        type="button"
         onClick={onClear}
-        className="h-[22px] px-1 text-[11px] text-muted-foreground"
+        className="inline-flex h-6 cursor-pointer items-center rounded-full border border-border bg-secondary/60 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
       >
         {t('dashboardPopout.filters.clear', 'Clear')}
-      </Button>
+      </button>
     </div>
   )
 }

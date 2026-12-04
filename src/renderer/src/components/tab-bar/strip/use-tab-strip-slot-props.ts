@@ -21,12 +21,13 @@ export function useTabStripSlotProps(
   const docks = isActive && !isTabDragActive
   return {
     className: cn(
+      'flex items-center py-0.5',
       sizing === 'terminal'
         ? TERMINAL_TAB_CONTAINER_WIDTH_CLASSES
         : CONTENT_TAB_CONTAINER_WIDTH_CLASSES,
       // Reserve a stable editing width without measuring or storing layout in React.
       'has-[[data-tab-rename-input]]:w-[300px] has-[[data-tab-rename-input]]:flex-none',
-      docks && 'sticky inset-x-0 z-10'
+      docks && 'sticky inset-x-0 z-10 rounded-full bg-background/95'
     ),
     'data-tab-strip-slot': tabId,
     'data-active-tab-dock': docks ? '' : undefined

@@ -94,7 +94,7 @@ export function PortsStatusSegment(): React.JSX.Element {
             <button
               type="button"
               {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 hover:bg-accent/70"
+              className="inline-flex h-6.5 cursor-pointer items-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-2.5 py-0.5 transition-colors hover:bg-accent hover:text-foreground"
               aria-label={t(
                 'auto.components.status.bar.PortsStatusSegment.portsAria',
                 'Ports, {{count}} workspace ports',
@@ -106,7 +106,7 @@ export function PortsStatusSegment(): React.JSX.Element {
               ) : (
                 <Plug className="size-3 text-muted-foreground" />
               )}
-              <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
+              <span className="text-2xs font-medium text-foreground tabular-nums">
                 {workspacePortCount}
               </span>
             </button>
@@ -135,8 +135,9 @@ export function PortsStatusSegment(): React.JSX.Element {
         side="top"
         align="end"
         sideOffset={8}
+        tone="panel"
         {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
-        className="w-[24rem] max-w-[calc(100vw-2rem)] p-0"
+        className="w-[24rem] max-w-[calc(100vw-2rem)]"
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
         <SelectedTextCopyMenu>

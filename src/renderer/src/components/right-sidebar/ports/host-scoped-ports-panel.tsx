@@ -118,23 +118,22 @@ export function HostScopedPortsPanel({
   const hostLabel = parsedHost?.kind === 'ssh' ? parsedHost.targetId : host.executionHostId
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto scrollbar-sleek">
-      <div className="flex items-center justify-between px-3 py-2 border-b border-border">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className="scrollbar-sleek flex h-full flex-col overflow-y-auto">
+      <div className="flex items-center justify-between px-3 pt-2 pb-1">
+        <span className="text-xs font-medium text-muted-foreground">
           {t('auto.components.right.sidebar.PortsPanel.6bc058dbe1', 'Ports')}
         </span>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
               type="button"
-              variant="ghost"
-              size="icon-xs"
-              className="text-muted-foreground hover:text-foreground"
+              variant="ghost-muted"
+              size="icon-xs-round"
               onClick={() => void refresh()}
               disabled={refreshing}
               aria-label={t('auto.components.right.sidebar.PortsPanel.7822e3edc6', 'Refresh Ports')}
             >
-              <RefreshCw size={14} className={cn(refreshing && 'animate-spin')} />
+              <RefreshCw size={13} className={cn(refreshing && 'animate-spin')} />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top" sideOffset={4}>
@@ -144,7 +143,7 @@ export function HostScopedPortsPanel({
       </div>
 
       {scan?.unavailableReason ? (
-        <div className="px-3 py-2 text-xs text-muted-foreground border-b border-border">
+        <div className="mx-2.5 my-2 rounded-xl border border-border/70 bg-card/65 px-3 py-2 text-xs text-muted-foreground">
           {t(
             'auto.components.right.sidebar.PortsPanel.f59c783b7a',
             'Port scan unavailable on {{value0}}: {{value1}}',
@@ -152,11 +151,15 @@ export function HostScopedPortsPanel({
           )}
         </div>
       ) : scan && ports.length === 0 ? (
-        <div className="flex flex-col items-center justify-center flex-1 px-4 text-center text-muted-foreground">
-          <Server size={32} className="mb-3 opacity-50" />
-          <p className="text-sm">
-            {t('auto.components.right.sidebar.PortsPanel.38b16cfbef', 'No ports detected')}
-          </p>
+        <div className="flex flex-1 items-center justify-center p-4">
+          <div className="mmp-bento-card flex w-full max-w-68 flex-col items-center px-5 py-7 text-center text-muted-foreground">
+            <span className="mb-2.5 flex size-9 items-center justify-center rounded-full border border-border bg-secondary/70">
+              <Server size={16} />
+            </span>
+            <p className="text-xs">
+              {t('auto.components.right.sidebar.PortsPanel.38b16cfbef', 'No ports detected')}
+            </p>
+          </div>
         </div>
       ) : (
         <LocalPortSection

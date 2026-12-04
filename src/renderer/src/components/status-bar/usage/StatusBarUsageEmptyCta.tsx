@@ -66,14 +66,18 @@ export function StatusBarUsageEmptyCta({
           disabled={getUsageOwnerHostScope(remoteOwner) === null}
           onClick={handleOpenSettings}
           aria-label={label}
-          className="inline-flex h-5 cursor-pointer items-center gap-1.5 rounded px-1.5 text-xs font-normal text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
+          className="mmp-status-capsule inline-flex h-6.5 cursor-pointer items-center gap-1.5 px-3 text-2xs font-medium text-muted-foreground transition-colors hover:bg-accent/75 hover:text-foreground"
         >
-          <BarChart3 className="size-3.5" />
+          <span
+            aria-hidden="true"
+            className="size-2 shrink-0 rounded-full border-[1.5px] border-status-success bg-status-success/15"
+          />
+          <BarChart3 className="size-3" />
           {/* Why "--" when remote: an empty host is a placeholder like the chips' "--"; the card says why. */}
           <span>{remoteOwner ? '--' : label}</span>
         </button>
       </HoverCardTrigger>
-      <HoverCardContent side="top" align="start" sideOffset={8} className="w-[260px] p-2.5">
+      <HoverCardContent side="top" align="start" sideOffset={8} className="w-[260px]">
         {remoteOwner ? (
           // Why this short: the bar already says the workspace is remote; the card names the host and the fix.
           <div className="text-xs leading-[1.45]">
@@ -134,10 +138,10 @@ export function StatusBarUsageEmptyCta({
             <Button
               type="button"
               variant="default"
-              size="sm"
+              size="pill"
               disabled={getUsageOwnerHostScope(remoteOwner) === null}
               onClick={handleOpenSettings}
-              className="mt-0.5 h-7 w-full text-xs"
+              className="mt-0.5 w-full"
             >
               {t(
                 'auto.components.status.bar.StatusBarUsageEmptyCta.828c764a79',

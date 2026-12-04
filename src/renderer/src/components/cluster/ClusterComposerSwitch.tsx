@@ -20,17 +20,27 @@ type ClusterComposerDialogShellProps = {
   }) => React.ReactNode
 }
 
+function createCancellationToken(): { cancel: () => void; isCancelled: () => boolean } {
+  let cancelled = false
+  return {
+    cancel: () => {
+      cancelled = true
+    },
+    isCancelled: () => cancelled
+  }
+}
+
 export function ClusterComposerDialogShell({
   onClose,
   renderClassic
 }: ClusterComposerDialogShellProps): React.JSX.Element {
   const dialogRef = useRef<HTMLDivElement>(null)
-  const submitCancelledRef = useRef(false)
+  const [cancellation] = useState(createCancellationToken)
   const handleDismiss = useCallback(() => {
-    submitCancelledRef.current = true
+    cancellation.cancel()
     onClose()
-  }, [onClose])
-  const isSubmissionCancelled = useCallback(() => submitCancelledRef.current, [])
+  }, [cancellation, onClose])
+  const isSubmissionCancelled = cancellation.isCancelled
 
   const isClusterWebMode = isServerFirstWebClient()
   const hasRepos = useAppStore((s) => s.repos.length > 0)
@@ -46,7 +56,7 @@ export function ClusterComposerDialogShell({
     <Dialog open onOpenChange={(open) => !open && handleDismiss()}>
       <DialogContent
         ref={dialogRef}
-        className="flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden sm:max-w-lg"
+        className="flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden sm:max-w-xl"
         onEscapeKeyDown={(event) => {
           if (dialogRef.current?.querySelector('[data-sparse-preset-editor]')) {
             event.preventDefault()
@@ -61,7 +71,7 @@ export function ClusterComposerDialogShell({
         {isClusterWebMode && mode === 'cluster' ? (
           <>
             <DialogHeader>
-              <div className="flex items-center justify-between gap-2 pr-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
                 <DialogTitle>创建集群工作区</DialogTitle>
                 {toggle}
               </div>
@@ -69,10 +79,12 @@ export function ClusterComposerDialogShell({
                 通过 Master 自动调度到最优节点并创建独立 Git Worktree。
               </DialogDescription>
             </DialogHeader>
-            <ClusterWorkspaceSchedulerPanel
-              onClose={onClose}
-              onSwitchClassic={() => setMode('classic')}
-            />
+            <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto pr-1">
+              <ClusterWorkspaceSchedulerPanel
+                onClose={onClose}
+                onSwitchClassic={() => setMode('classic')}
+              />
+            </div>
           </>
         ) : (
           renderClassic({ headerAction: toggle, isSubmissionCancelled })

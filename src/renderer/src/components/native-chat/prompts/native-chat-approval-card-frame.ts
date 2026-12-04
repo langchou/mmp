@@ -9,7 +9,7 @@ export const APPROVAL_CARD_DARK_SURFACE =
 /** The worker dock around its joined cards, which sits outside their SecuritySurface: the same
  *  surface from the host tokens by name, its edge drawn inside so the rows keep their place. */
 export const APPROVAL_DOCK_DARK_FRAME =
-  'dark:rounded-lg dark:bg-[color-mix(in_srgb,var(--orca-security-foreground)_4.5%,var(--orca-security-card))] dark:outline dark:-outline-offset-1 dark:outline-[color-mix(in_srgb,var(--orca-security-foreground)_10%,transparent)]'
+  'dark:rounded-2xl dark:bg-[color-mix(in_srgb,var(--orca-security-foreground)_4.5%,var(--orca-security-card))] dark:outline dark:-outline-offset-1 dark:outline-[color-mix(in_srgb,var(--orca-security-foreground)_10%,transparent)]'
 
 /** The approval card's wrapper classes for where it sits: the chat's own slot, a stacked card,
  *  joined inside the worker dock, which draws the frame and scrolls, or a subagent sheet's prompt
@@ -26,7 +26,10 @@ export function approvalCardFrameClasses({
   inSheet?: boolean
 }): { outer: string; gutter: string; column: string; card: string } {
   const fill = !stacked && 'h-full min-h-0 max-h-full'
-  const surface = cn('rounded-lg border border-border bg-card', APPROVAL_CARD_DARK_SURFACE)
+  const surface = cn(
+    'mmp-bento-card rounded-2xl border border-border bg-card',
+    APPROVAL_CARD_DARK_SURFACE
+  )
   return {
     outer: joined ? '' : stacked ? 'bg-chat-pane' : 'min-h-0 shrink overflow-hidden bg-chat-pane',
     gutter: cn(

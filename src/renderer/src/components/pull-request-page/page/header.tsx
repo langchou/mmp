@@ -11,7 +11,6 @@ import {
   MoreHorizontal,
   Plus
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   DropdownMenu,
@@ -31,7 +30,7 @@ import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import type { PullRequestStateActions } from '../actions/pull-request-state-actions'
 
 const branchChip =
-  'min-w-0 truncate rounded-md border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-[12px] text-foreground'
+  'min-w-0 truncate rounded-full border border-border bg-secondary/60 px-2.5 py-0.5 font-mono text-xs text-foreground'
 
 export function PullRequestPageHeader({
   workItem,
@@ -83,19 +82,18 @@ export function PullRequestPageHeader({
 
   return (
     <div className="flex-none border-b border-border/60">
-      <div className="flex h-11 min-w-0 items-center gap-2 px-6 text-[13px] text-muted-foreground">
+      <div className="flex h-12 min-w-0 items-center gap-2 px-6 text-[13px] text-muted-foreground">
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon-toolbar"
-              className="-ml-1.5"
               onClick={onClose}
               aria-label={backLabel}
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-border bg-secondary/80 px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              <ChevronLeft className="size-4" />
-            </Button>
+              <ChevronLeft className="size-3.5 text-muted-foreground" />
+              <span className="@max-lg:hidden">{backLabel}</span>
+            </button>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>
             {backLabel}
@@ -113,53 +111,50 @@ export function PullRequestPageHeader({
         ) : null}
         <span className="shrink-0 font-mono">#{workItem.number}</span>
         <span className="min-w-0 flex-1" />
-        {/* Why: Orca cannot submit a review yet, so this opens the PR's review on GitHub. */}
         {canReview ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="toolbar"
                 onClick={(event) => openAppHttpLink(reviewUrl, { event, destination: 'system' })}
                 aria-label={reviewOnGitHubLabel}
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
               >
                 <MessageSquareText className="size-3.5" />
                 <span className="@max-lg:hidden">
                   {t('auto.components.PullRequestPage.review', 'Review')}
                 </span>
-              </Button>
+              </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
               {reviewOnGitHubLabel}
             </TooltipContent>
           </Tooltip>
         ) : null}
-        {/* Why: the status strip holds the page's one primary action, so these header actions stay outline. */}
-        <Button
+        <button
           type="button"
-          variant="outline"
-          size="toolbar"
-          className="@max-lg:hidden"
           onClick={onOpenOrUsePR}
           aria-label={workspaceActionLabel}
+          className={cn(
+            'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors @max-lg:hidden',
+            hasAttachedWorkspace
+              ? 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90'
+              : 'border border-border bg-secondary/70 text-foreground hover:bg-accent'
+          )}
         >
           <ArrowRight className="size-3.5" />
           {workspaceLabel}
-        </Button>
-        {/* Why: at narrow widths the label drops; a workspace icon so it cannot read as "next pull request". */}
+        </button>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon-toolbar"
-              className="hidden @max-lg:inline-flex"
               onClick={onOpenOrUsePR}
               aria-label={workspaceActionLabel}
+              className="hidden size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground @max-lg:inline-flex"
             >
-              <FolderKanban className="size-4" />
-            </Button>
+              <FolderKanban className="size-3.5" />
+            </button>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>
             {workspaceLabel}
@@ -167,15 +162,13 @@ export function PullRequestPageHeader({
         </Tooltip>
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon-toolbar"
-              className="-mr-1.5"
               aria-label={t('auto.components.PullRequestPage.moreActions', 'More actions')}
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
-              <MoreHorizontal className="size-4" />
-            </Button>
+              <MoreHorizontal className="size-3.5" />
+            </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-48">
             {hasAttachedWorkspace ? (

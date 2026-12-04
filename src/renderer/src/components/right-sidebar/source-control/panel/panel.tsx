@@ -12,21 +12,25 @@ export const SourceControlPanel = memo(function SourceControlPanel() {
 
   if (!activeWorktree || !activeRepo || !worktreePath) {
     return (
-      <div className="flex items-center justify-center h-full text-xs text-muted-foreground px-4 text-center">
-        {t(
-          'auto.components.right.sidebar.SourceControl.c07b236287',
-          'Select a workspace to view changes'
-        )}
+      <div className="flex h-full items-center justify-center p-4">
+        <div className="mmp-bento-card w-full max-w-68 px-5 py-7 text-center text-xs text-muted-foreground">
+          {t(
+            'auto.components.right.sidebar.SourceControl.c07b236287',
+            'Select a workspace to view changes'
+          )}
+        </div>
       </div>
     )
   }
   if (isFolder) {
     return (
-      <div className="flex items-center justify-center h-full text-xs text-muted-foreground px-4 text-center">
-        {t(
-          'auto.components.right.sidebar.SourceControl.e131cd7128',
-          'Source Control is only available for Git repositories'
-        )}
+      <div className="flex h-full items-center justify-center p-4">
+        <div className="mmp-bento-card w-full max-w-68 px-5 py-7 text-center text-xs text-muted-foreground">
+          {t(
+            'auto.components.right.sidebar.SourceControl.e131cd7128',
+            'Source Control is only available for Git repositories'
+          )}
+        </div>
       </div>
     )
   }

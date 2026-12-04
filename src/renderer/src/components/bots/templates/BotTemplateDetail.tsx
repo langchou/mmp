@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { BadgeCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { BotTemplate } from '../../../../../shared/bots/bot-templates'
@@ -59,17 +58,21 @@ export function BotTemplateDetail({
           </div>
         </div>
         <p className="text-sm text-foreground">{botTemplateWord(template, 'line', t)}</p>
-        <Button type="button" onClick={onUse}>
+        <button
+          type="button"
+          onClick={onUse}
+          className="inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
           {t('bots.templates.useTemplate', 'Use template…')}
-        </Button>
+        </button>
       </div>
       <div
         role="region"
         aria-label={t('bots.templates.aboutTemplate', 'About {{name}}', { name })}
         onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
-        className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6 scrollbar-sleek"
+        className="scrollbar-sleek flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6"
       >
-        <div className="rounded-lg border border-border bg-muted/40 p-3">
+        <div className="mmp-bento-card rounded-2xl border border-border bg-card p-3.5">
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <BotTemplateMascot template={template} className="size-4 rounded" />
             <span className="font-medium text-foreground">{name}</span>
@@ -86,7 +89,7 @@ export function BotTemplateDetail({
           <p className="text-sm text-foreground">{botTemplateWord(template, 'firstChat', t)}</p>
         </section>
         {template.needsSetup ? (
-          <section className="rounded-md border border-border bg-muted/40 p-3">
+          <section className="mmp-bento-card rounded-2xl border border-border bg-card p-3.5">
             <h3 className={SECTION_TITLE}>{t('bots.templates.needsSetup', 'Needs setup')}</h3>
             <p className="text-sm text-foreground">{botTemplateWord(template, 'needsSetup', t)}</p>
           </section>

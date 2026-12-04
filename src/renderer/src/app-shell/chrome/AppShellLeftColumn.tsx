@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import type React from 'react'
+import { cn } from '@/lib/class-names'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 
 type LeftColumnLayout = Pick<
@@ -44,19 +45,13 @@ export function AppShellLeftColumn({
       <div
         key="titlebar-left"
         // The floating header covers the center border; restore the seam and size to its own controls.
-        className={
-          railOn
-            ? // Why: first in the DOM so Tab follows the screen (titlebar, rail, list); spans rail and list from this
-              // column's live width, so drag resizes still track.
-              `titlebar-left absolute top-0 left-0 z-10${
-                isFloating ? ' titlebar-left-floating w-max border-r border-border' : ' right-0'
-              }`
-            : `titlebar-left${
-                isFloating
-                  ? ' titlebar-left-floating absolute top-0 left-0 z-10 w-max border-r border-border'
-                  : ''
-              }`
-        }
+        className={cn(
+          'titlebar-left',
+          railOn && 'absolute top-0 left-0 z-10',
+          isFloating
+            ? 'titlebar-left-floating absolute top-0 left-0 z-10 w-max rounded-br-2xl border-r border-b border-border/70 pr-1 !shadow-none'
+            : cn(railOn && 'right-0', 'border-r border-worktree-sidebar-border/70 !shadow-none')
+        )}
         style={
           railOn
             ? layout.sidebarOpen

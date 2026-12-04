@@ -1,5 +1,4 @@
 import { Loader2, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 
 /** The toolbar's left side while rows are checked: count, the bulk action, and the way back out. */
@@ -25,13 +24,9 @@ export function ArtifactListSelectionBar({
           defaultValue_one: '{{count}} selected'
         })}
       </span>
-      {/* Why aria-disabled, not disabled: the pressed Delete keeps focus while its batch runs. */}
-      <Button
+      <button
         type="button"
-        variant="outline"
-        size="toolbar"
-        // No hover while disabled, the same as the shared Button's `disabled` look; keyboard focus stays.
-        className="aria-disabled:pointer-events-none"
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-destructive/15 hover:text-destructive aria-disabled:pointer-events-none aria-disabled:opacity-50"
         aria-disabled={deleteDisabled || undefined}
         aria-busy={deleteDisabled || undefined}
         onClick={() => {
@@ -40,17 +35,20 @@ export function ArtifactListSelectionBar({
           }
         }}
       >
-        {/* A spinner, not only the dimming, so a running delete never reads as Delete being unavailable. */}
         {deleteDisabled ? (
           <Loader2 className="size-3.5 animate-spin" />
         ) : (
           <Trash2 className="size-3.5" />
         )}
         {t('auto.components.artifacts.ArtifactListSelectionBar.delete', 'Delete')}
-      </Button>
-      <Button type="button" variant="ghost-muted" size="toolbar" onClick={onClear}>
+      </button>
+      <button
+        type="button"
+        onClick={onClear}
+        className="inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-secondary/60 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+      >
         {t('auto.components.artifacts.ArtifactListSelectionBar.clear', 'Clear')}
-      </Button>
+      </button>
     </div>
   )
 }

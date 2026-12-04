@@ -37,11 +37,15 @@ function TerminalTabAgentIdentityIcon({
 }: TerminalTabAgentIdentityIconProps): React.JSX.Element {
   return (
     <span
-      className={cn('inline-flex', !isActive && 'opacity-70', className)}
+      className={cn(
+        'inline-flex size-4.5 items-center justify-center rounded-full',
+        isActive ? 'bg-background/80' : 'bg-secondary/75 opacity-80',
+        className
+      )}
       data-agent-icon={agent}
       aria-hidden
     >
-      <AgentIcon agent={agent} size={12} />
+      <AgentIcon agent={agent} size={11} />
     </span>
   )
 }
@@ -71,9 +75,9 @@ export function TerminalTabLeadingIcon({
           'auto.components.tab.bar.TerminalTabLeadingIcon.7ab2964bea',
           'Unread agent completion'
         )}
-        className="mr-1 inline-flex shrink-0 items-center gap-1"
+        className="inline-flex shrink-0 items-center gap-1"
       >
-        <FilledBellIcon className="size-3 text-amber-500 drop-shadow-sm" />
+        <FilledBellIcon className="size-3 text-unread drop-shadow-sm" />
         {identityIcon}
       </span>
     )
@@ -86,7 +90,7 @@ export function TerminalTabLeadingIcon({
       <span
         data-testid="tab-agent-activity-indicator"
         data-agent-activity-status={activityStatus}
-        className="mr-1 inline-flex shrink-0 items-center gap-1"
+        className="inline-flex shrink-0 items-center gap-1"
       >
         {/* Why: the state glyph is self-describing and the tab title already has a tooltip; hover here stays quiet. */}
         <AgentStateDot state={dotState} size="md" title={null} progress={progress} />
@@ -97,22 +101,23 @@ export function TerminalTabLeadingIcon({
   }
 
   if (identity) {
-    return <span className="mr-1 inline-flex shrink-0">{identityIcon}</span>
+    return <span className="inline-flex shrink-0">{identityIcon}</span>
   }
 
   if (agent) {
-    return (
-      <TerminalTabAgentIdentityIcon agent={agent} isActive={isActive} className="mr-1 shrink-0" />
-    )
+    return <TerminalTabAgentIdentityIcon agent={agent} isActive={isActive} className="shrink-0" />
   }
 
   return (
     <span
-      className={`mr-1 inline-flex shrink-0 ${isActive ? '' : 'opacity-70'}`}
+      className={cn(
+        'inline-flex size-4.5 shrink-0 items-center justify-center rounded-full',
+        isActive ? 'bg-background/80' : 'bg-secondary/75 opacity-80'
+      )}
       data-shell-icon={shell ?? 'generic'}
       aria-hidden
     >
-      <ShellIcon shell={shell} size={12} />
+      <ShellIcon shell={shell} size={11} />
     </span>
   )
 }

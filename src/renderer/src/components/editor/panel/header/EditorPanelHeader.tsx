@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { ArrowDown, ArrowUp, Columns2, Eye, FileText, ListTree, Rows2 } from 'lucide-react'
+import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import { useVisibleWorktreeDiffComments } from '../../../diff-comments/use-visible-worktree-diff-comments'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
@@ -191,7 +192,7 @@ export function EditorPanelHeader({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 onClick={onOpenPreview}
                 aria-label={t('auto.components.editor.EditorViewToggle.0d193dc03c', 'Preview')}
               >
@@ -210,7 +211,7 @@ export function EditorPanelHeader({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors flex-shrink-0 disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                 onClick={() => onOpenDiffTargetFile(isMarkdown ? 'rich' : undefined)}
                 aria-label={t('auto.components.editor.EditorPanelHeader.a10d9b8337', 'Open file')}
                 disabled={!openFileState.canOpen}
@@ -240,7 +241,7 @@ export function EditorPanelHeader({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 onClick={onToggleSideBySide}
               >
                 {sideBySide ? <Rows2 size={14} /> : <Columns2 size={14} />}
@@ -259,7 +260,7 @@ export function EditorPanelHeader({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors flex-shrink-0 disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                 onClick={goToPreviousDiff}
                 aria-label={t(
                   'auto.components.editor.EditorPanelHeader.2076ecfc9c',
@@ -285,7 +286,7 @@ export function EditorPanelHeader({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors flex-shrink-0 disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                 onClick={goToNextDiff}
                 aria-label={t('auto.components.editor.EditorPanelHeader.631dab0df3', 'Next change')}
                 disabled={changeCount === 0}
@@ -321,11 +322,12 @@ export function EditorPanelHeader({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className={`p-1 rounded hover:bg-accent hover:text-foreground transition-colors flex-shrink-0 disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground ${
+                className={cn(
+                  'inline-flex size-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted-foreground',
                   showMarkdownTableOfContents && !isMarkdownTableOfContentsDisabled
                     ? 'bg-accent text-foreground'
                     : 'text-muted-foreground'
-                }`}
+                )}
                 onClick={onToggleMarkdownTableOfContents}
                 disabled={isMarkdownTableOfContentsDisabled}
                 aria-label={t(

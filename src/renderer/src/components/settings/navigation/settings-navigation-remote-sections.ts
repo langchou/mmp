@@ -28,6 +28,10 @@ import {
   Wrench
 } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
+import {
+  resolveRemoteRuntimeServersDescription,
+  resolveRemoteRuntimeServersTitle
+} from './settings-mmp-copy'
 
 export function buildRemoteSettingsSections(
   {
@@ -42,6 +46,16 @@ export function buildRemoteSettingsSections(
   t: Translate = translate
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
+  const legacyServersTitle = t(
+    'auto.hooks.useSettingsNavigationMetadata.de0c2907a1',
+    'Remote Orca Servers'
+  )
+  const legacyServersDescription = isWebClient
+    ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
+    : t(
+        'auto.components.settings.Settings.remoteServersDescription',
+        'Work on another machine from here.'
+      )
   return [
     ...(showDesktopOnlySettings
       ? [
@@ -60,13 +74,8 @@ export function buildRemoteSettingsSections(
       : []),
     {
       id: 'servers',
-      title: t('auto.hooks.useSettingsNavigationMetadata.de0c2907a1', 'Remote Orca Servers'),
-      description: isWebClient
-        ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
-        : t(
-            'auto.components.settings.Settings.remoteServersDescription',
-            'Work on another machine from here.'
-          ),
+      title: resolveRemoteRuntimeServersTitle(legacyServersTitle),
+      description: resolveRemoteRuntimeServersDescription(isWebClient, legacyServersDescription),
       icon: Server,
       searchEntries: [runtimeEnvironmentsSearchEntry],
       group: 'remote'

@@ -25,7 +25,7 @@ export function SidebarClusterNavButton(): React.JSX.Element | null {
       onClick={openClusterPage}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+        'flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
         active
           ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
           : 'text-worktree-sidebar-foreground/70 hover:bg-worktree-sidebar-foreground/8'
@@ -37,8 +37,17 @@ export function SidebarClusterNavButton(): React.JSX.Element | null {
       />
       <span className="flex-1 truncate">集群节点</span>
       {nodes.length > 0 ? (
-        <span className="rounded bg-worktree-sidebar-foreground/10 px-1.5 py-0.5 font-mono text-[10px] leading-none text-worktree-sidebar-foreground/75">
-          {onlineCount}/{nodes.length}
+        <span className="inline-flex items-center gap-1 rounded-full bg-worktree-sidebar-foreground/10 px-2 py-0.5 font-mono text-3xs leading-none text-worktree-sidebar-foreground/80 tabular-nums">
+          <span
+            aria-hidden="true"
+            className={cn(
+              'size-1.5 rounded-full',
+              onlineCount > 0 ? 'bg-status-success' : 'bg-muted-foreground/60'
+            )}
+          />
+          <span>
+            {onlineCount}/{nodes.length}
+          </span>
         </span>
       ) : null}
     </button>

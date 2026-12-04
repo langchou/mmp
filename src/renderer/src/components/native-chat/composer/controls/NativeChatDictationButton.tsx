@@ -29,8 +29,8 @@ export function NativeChatDictationButton({
       <TooltipTrigger asChild>
         <Button
           type="button"
-          variant={isDictating ? 'secondary' : 'ghost'}
-          size="icon-sm"
+          variant={isDictating ? 'default' : 'secondary'}
+          size="icon-round"
           aria-label={label}
           disabled={disabled}
           onClick={isHoldMode ? undefined : onToggle}
@@ -56,9 +56,9 @@ export function NativeChatDictationButton({
               onHoldEnd()
             }
           }}
-          className="pointer-coarse:size-11"
+          className="size-7 pointer-coarse:size-11"
         >
-          {isDictating ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}
+          {isDictating ? <Square className="size-3 fill-current" /> : <Mic className="size-3.5" />}
         </Button>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={4}>

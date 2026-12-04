@@ -118,15 +118,15 @@ function sameCard(a: DashboardCard, b: DashboardCard): boolean {
 const REVIEW_PRESENTATION = {
   open: {
     icon: GitPullRequest,
-    className: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+    className: 'border-status-success-border bg-status-success-background text-status-success'
   },
   draft: {
     icon: GitPullRequestDraft,
-    className: 'border-border bg-muted/60 text-muted-foreground'
+    className: 'border-border bg-secondary/70 text-muted-foreground'
   },
   merged: {
     icon: GitMerge,
-    className: 'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300'
+    className: 'border-border bg-accent text-foreground'
   },
   closed: {
     icon: GitPullRequestClosed,
@@ -224,12 +224,12 @@ export const AgentKanbanCard = memo(
         // Stable view-transition names animate bucket moves; escape paneKey characters forbidden in custom-ident.
         style={{ viewTransitionName: `agentcard-${card.paneKey.replace(/[^a-zA-Z0-9]/g, '-')}` }}
         className={cn(
-          'group flex w-full flex-col gap-1.5 rounded-lg border p-2.5 text-left transition-colors',
+          'mmp-bento-card group flex w-full flex-col gap-2 rounded-2xl border p-3 text-left transition-colors',
           needsYou
             ? 'border-agent-question/40 bg-agent-question/[0.06] hover:border-agent-question/60 hover:bg-agent-question/10'
             : isDone
-              ? 'border-emerald-500/40 bg-emerald-500/[0.06] hover:border-emerald-500/60 hover:bg-emerald-500/10'
-              : 'border-border/60 bg-card hover:border-border hover:bg-accent/40'
+              ? 'border-status-success-border bg-status-success-background hover:border-status-success'
+              : 'border-border bg-secondary/40 hover:bg-accent/50'
         )}
       >
         <button

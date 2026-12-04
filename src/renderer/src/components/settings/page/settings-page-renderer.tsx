@@ -72,7 +72,7 @@ export function renderSettingsLoading(
   return (
     <div
       ref={interactions.setSettingsRootNode}
-      className="settings-view-shell flex min-h-0 flex-1 overflow-hidden bg-background"
+      className="settings-view-shell mmp-glass-shell flex min-h-0 flex-1 overflow-hidden bg-background"
     >
       <div className="flex flex-1 items-center justify-center text-muted-foreground">
         {t('auto.components.settings.Settings.c7ad095d96', 'Loading settings...')}
@@ -86,6 +86,18 @@ export function renderSettingsPage(
   t: Translate = translate
 ): React.JSX.Element {
   const { model, interactions, navigation, actions, view } = context
+  const hostPicker =
+    !model.isWebClient &&
+    !isBotsSettingsSection(model.activeSectionId) &&
+    shouldShowSettingsHostScopePicker(model.settingsHostScope, model.runtimeEnvironments) ? (
+      <SettingsHostScopePicker
+        scope={model.settingsHostScope}
+        environments={model.runtimeEnvironments}
+        onChoose={model.setSettingsHostChoice}
+      />
+    ) : null
+  const showHeader = !view.isFocusedStatsPane || hostPicker !== null
+
   return (
     <div
       ref={interactions.setSettingsRootNode}
@@ -105,45 +117,35 @@ export function renderSettingsPage(
         onOpenSearchResult={(result) => void actions.openSettingsSearchResult(result)}
       />
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <SettingsHeader
-          title={
-            // A bot's page is under Bots; its view draws its own crumb below.
-            (botIdFromSettingsSectionId(model.activeSectionId) !== null
-              ? t('settings.bots.title', 'Bots')
-              : navigation.navSections.find((section) => section.id === model.activeSectionId)
-                  ?.title) ?? t('settings.breadcrumb.settings', 'Settings')
-          }
-          subPageTitle={
-            model.settingsSearchQuery.trim()
-              ? undefined
-              : model.activeSectionId === 'general' && model.generalSubPage
-                ? getGeneralSubPageTitle(model.generalSubPage, t)
-                : model.activeSectionId === 'mcp-servers' && model.mcpServerSubPage
-                  ? model.mcpServerSubPage.title
-                  : undefined
-          }
-          onParent={() =>
-            model.activeSectionId === 'mcp-servers'
-              ? model.setMcpServerSubPage(null)
-              : void actions.scrollToSection('general')
-          }
-          onClose={interactions.closeSettingsPageWithPromptGuard}
-          hostPicker={
-            !model.isWebClient &&
-            !isBotsSettingsSection(model.activeSectionId) &&
-            shouldShowSettingsHostScopePicker(
-              model.settingsHostScope,
-              model.runtimeEnvironments
-            ) ? (
-              <SettingsHostScopePicker
-                scope={model.settingsHostScope}
-                environments={model.runtimeEnvironments}
-                onChoose={model.setSettingsHostChoice}
-              />
-            ) : null
-          }
-        />
+      <div className="mmp-glass-shell flex min-h-0 min-w-0 flex-1 flex-col bg-background">
+        {showHeader ? (
+          <SettingsHeader
+            compact={view.isFocusedStatsPane}
+            title={
+              // A bot's page is under Bots; its view draws its own crumb below.
+              (botIdFromSettingsSectionId(model.activeSectionId) !== null
+                ? t('settings.bots.title', 'Bots')
+                : navigation.navSections.find((section) => section.id === model.activeSectionId)
+                    ?.title) ?? t('settings.breadcrumb.settings', 'Settings')
+            }
+            subPageTitle={
+              model.settingsSearchQuery.trim()
+                ? undefined
+                : model.activeSectionId === 'general' && model.generalSubPage
+                  ? getGeneralSubPageTitle(model.generalSubPage, t)
+                  : model.activeSectionId === 'mcp-servers' && model.mcpServerSubPage
+                    ? model.mcpServerSubPage.title
+                    : undefined
+            }
+            onParent={() =>
+              model.activeSectionId === 'mcp-servers'
+                ? model.setMcpServerSubPage(null)
+                : void actions.scrollToSection('general')
+            }
+            onClose={interactions.closeSettingsPageWithPromptGuard}
+            hostPicker={hostPicker}
+          />
+        ) : null}
         <div
           ref={interactions.setContentScrollNode}
           className={cn(
@@ -156,13 +158,18 @@ export function renderSettingsPage(
         >
           <div
             className={cn(
-              'mx-auto flex w-full flex-col gap-6 px-8 pt-6',
+              'mx-auto flex w-full flex-col gap-6 px-8',
+              showHeader ? 'pt-5' : 'pt-6',
               view.isFocusedShortcutsPane ? 'h-full pb-6' : 'pb-24',
-              view.isFocusedSetupGuidePane || view.isWidePluginsPane ? 'max-w-6xl' : 'max-w-[784px]'
+              view.isFocusedSetupGuidePane || view.isWidePluginsPane
+                ? 'max-w-6xl'
+                : view.isFocusedStatsPane
+                  ? 'max-w-[880px]'
+                  : 'max-w-[784px]'
             )}
           >
             {navigation.visibleNavSections.length === 0 ? (
-              <div className="flex min-h-[24rem] items-center justify-center rounded-2xl border border-dashed border-border/60 bg-card/30 text-sm text-muted-foreground">
+              <div className="mmp-bento-card flex min-h-[20rem] items-center justify-center rounded-2xl border border-border bg-card text-sm text-muted-foreground">
                 {t(
                   'auto.components.settings.Settings.noSettingsFoundForQuery',
                   'No settings found for "{{value0}}"',

@@ -46,7 +46,7 @@ export function TerminalPaneResumeInChatButton({
           <Button
             type="button"
             variant="pane-title"
-            size="icon-xs"
+            size="icon-xs-round"
             // A disabled button's tooltip is unreachable by screen readers, so the label carries the reason.
             aria-label={updateRequired ? `${label}. ${tooltip}` : label}
             disabled={!source || pending || updateRequired}

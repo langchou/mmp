@@ -1,7 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, MoreHorizontal } from 'lucide-react'
+import { cn } from '@/lib/class-names'
+import { MmpBrandMark } from '@/components/icons/MmpBrandMark'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
-import logo from '../../../../../resources/logo.svg'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
@@ -32,8 +33,6 @@ type TitlebarControlRole = 'menu' | 'toggle' | 'back' | 'forward'
 type TitlebarControls = Record<TitlebarControlRole, HTMLButtonElement | null>
 const TITLEBAR_CONTROL_ROLES: readonly TitlebarControlRole[] = ['menu', 'toggle', 'back', 'forward']
 
-// Every mounted instance's buttons. The column header and the page titlebar row can briefly both hold one during a view
-// switch, and the old one can unmount after the new one mounted, so focus is restored against whichever is live.
 const liveTitlebarControls = new Set<TitlebarControls>()
 
 function isFocusableControl(control: HTMLButtonElement | null): control is HTMLButtonElement {
@@ -42,7 +41,6 @@ function isFocusableControl(control: HTMLButtonElement | null): control is HTMLB
 
 function restoreTitlebarFocus(role: TitlebarControlRole): void {
   const active = document.activeElement
-  // Anything focused since the control left (the user, a page, a dialog) wins.
   if (active !== null && active !== document.body) {
     return
   }
@@ -57,14 +55,8 @@ function restoreTitlebarFocus(role: TitlebarControlRole): void {
   }
 }
 
-/**
- * With the rail on, these controls move between the column header and the page titlebar row as views switch, which
- * remounts them. Keep a keyboard user's focus on the same control (or the toggle, when that control is missing or
- * disabled in the new view, e.g. Forward at the end of history) instead of dropping it to the body.
- */
 function useTitlebarControlFocusHandoff(controlsRef: React.RefObject<TitlebarControls>): void {
   useLayoutEffect(() => {
-    // One object per instance; the buttons' refs fill it in before this runs and are cleared only after cleanup.
     const controls = controlsRef.current
     liveTitlebarControls.add(controls)
     return () => {
@@ -72,13 +64,11 @@ function useTitlebarControlFocusHandoff(controlsRef: React.RefObject<TitlebarCon
       if (!selectAppRailVisible(useAppStore.getState())) {
         return
       }
-      // Why: a removed subtree's layout cleanups run before its nodes leave the DOM, so focus is still readable.
       const active = document.activeElement
       const role = TITLEBAR_CONTROL_ROLES.find(
         (candidate) => controls[candidate] !== null && controls[candidate] === active
       )
       if (role) {
-        // After this commit (and any follow-up commit that mounts the moved controls) has painted.
         requestAnimationFrame(() => restoreTitlebarFocus(role))
       }
     }
@@ -86,8 +76,14 @@ function useTitlebarControlFocusHandoff(controlsRef: React.RefObject<TitlebarCon
 }
 
 /** Reuse left chrome across full-width and sidebar-width headers so controls/popovers stay consistent. */
+const MMP_BRAND_NAME = 'MMP'
+
 export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
   const t = useTranslate()
+  const appBrandLabel =
+    typeof window !== 'undefined' && '__ORCA_WEB_CLIENT__' in window
+      ? MMP_BRAND_NAME
+      : t('auto.App.5096cbbc86', 'Orca')
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const canGoBackWorktree = useAppStore(canGoBackWorktreeHistory)
@@ -97,7 +93,6 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
   const historyForwardShortcutLabel = useShortcutLabel('worktree.history.forward')
   const [appNameMenuOpen, setAppNameMenuOpen] = useState(false)
   const hasOpenedAppNameMenu = useLatchedOpen(appNameMenuOpen)
-  // Owned reference for focus fallbacks (the app rail), instead of a shared CSS-class query.
   const registeredToggleRef = useRef<HTMLButtonElement | null>(null)
   const controlsRef = useRef<TitlebarControls>({
     menu: null,
@@ -135,24 +130,24 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
   } = layout
 
   return (
-    // Measure the whole row for tab-strip spacing. w-max prevents the collapsed w-0 wrapper shrinking Windows text to one glyph.
     <div
       ref={titlebarLeftControlsRef}
-      className={`flex h-full shrink-0 items-center${
-        leftTitlebarChromeLayout.isFloating ? ' w-max' : ' w-full'
-      }`}
+      className={cn(
+        'flex h-full shrink-0 items-center',
+        leftTitlebarChromeLayout.isFloating ? 'w-max' : 'w-full'
+      )}
     >
-      <div className="flex h-full items-center">
+      <div className="flex h-full items-center gap-1.5">
         {hasMacTrafficLights && !isFullScreen ? (
           <div className="titlebar-traffic-light-pad" />
         ) : hasCustomTitleBar ? (
-          /* Replace native Windows/Linux chrome with logo and application-menu access. */
           <>
-            <img src={logo} alt="" aria-hidden className="titlebar-logo" />
+            <MmpBrandMark className="titlebar-logo size-4 text-foreground" />
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
-                  className="titlebar-icon-button"
+                  type="button"
+                  className="titlebar-icon-button inline-flex size-6 items-center justify-center rounded-full border border-border/70 bg-secondary/70 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   ref={menuButtonRef}
                   aria-label={t('auto.App.8b0b8eb54f', 'Application menu')}
                   onClick={() => window.api.ui.popupMenu()}
@@ -169,11 +164,22 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         ) : (
           <div className="pl-2" />
         )}
-        {showSidebar && !hasCustomTitleBar && showTitlebarAppName && (
+        {showSidebar && !hasCustomTitleBar && showTitlebarAppName ? (
           <ContextMenu onOpenChange={setAppNameMenuOpen}>
             <ContextMenuTrigger asChild>
-              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Orca')}>
-                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'Orca')}</span>
+              <div
+                className="titlebar-app-name inline-flex items-center gap-1.5 rounded-full px-1.5"
+                aria-label={appBrandLabel}
+              >
+                <span
+                  aria-hidden="true"
+                  className="mmp-silver-emblem inline-flex size-5 shrink-0 items-center justify-center rounded-md text-3xs font-bold tracking-tight"
+                >
+                  M
+                </span>
+                <span className="titlebar-app-name-main text-xs font-semibold tracking-tight text-foreground">
+                  {appBrandLabel}
+                </span>
               </div>
             </ContextMenuTrigger>
             {hasOpenedAppNameMenu ? (
@@ -188,13 +194,14 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
               </ContextMenuContent>
             ) : null}
           </ContextMenu>
-        )}
-        {showSidebar && (
+        ) : null}
+        {showSidebar ? (
           <Tooltip>
             <TooltipTrigger asChild>
               <button
+                type="button"
                 ref={sidebarToggleRef}
-                className="sidebar-toggle"
+                className="sidebar-toggle inline-flex size-6 items-center justify-center rounded-full border border-border/70 bg-secondary/65 !p-0 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 onClick={() => {
                   if (!showWorkspaceListThen(useAppStore)) {
                     toggleSidebar()
@@ -203,7 +210,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
                 {...keepPaneFocusPressProps}
                 aria-label={t('auto.App.e4b9e7dff7', 'Toggle sidebar')}
               >
-                <SidebarToggleIcon side="left" size={16} />
+                <SidebarToggleIcon side="left" size={14} />
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
@@ -212,16 +219,15 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
               })}
             </TooltipContent>
           </Tooltip>
-        )}
+        ) : null}
       </div>
-      {/* Show shared workspace/page history wherever its shortcut is available. */}
-      {shouldShowWorktreeHistoryControls(activeView) && (
-        // Collapsed headers shrink-wrap, so ml-auto alone cannot leave a history-button gutter.
-        <div className="ml-auto mr-3 flex items-center pl-2">
+      {shouldShowWorktreeHistoryControls(activeView) ? (
+        <div className="ml-auto mr-2.5 flex items-center gap-0.5 rounded-full border border-border/60 bg-secondary/55 p-0.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
-                className="sidebar-toggle sidebar-toggle-compact"
+                type="button"
+                className="sidebar-toggle sidebar-toggle-compact inline-flex size-5 items-center justify-center rounded-full !p-0"
                 onClick={() => useAppStore.getState().goBackWorktree()}
                 disabled={!canGoBackWorktree}
                 ref={backButtonRef}
@@ -239,7 +245,8 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
           <Tooltip>
             <TooltipTrigger asChild>
               <button
-                className="sidebar-toggle sidebar-toggle-compact"
+                type="button"
+                className="sidebar-toggle sidebar-toggle-compact inline-flex size-5 items-center justify-center rounded-full !p-0"
                 onClick={() => useAppStore.getState().goForwardWorktree()}
                 disabled={!canGoForwardWorktree}
                 ref={forwardButtonRef}
@@ -255,7 +262,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
             </TooltipContent>
           </Tooltip>
         </div>
-      )}
+      ) : null}
     </div>
   )
 }

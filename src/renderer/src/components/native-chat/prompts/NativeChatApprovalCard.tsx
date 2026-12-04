@@ -222,7 +222,7 @@ export function NativeChatApprovalCard({
                     onClick={onCancel}
                     aria-label={t('components.native-chat.approval.cancel', 'Cancel')}
                     className={cn(
-                      'flex size-6 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'flex size-6 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       quiet
                         ? 'text-chat-foreground-faint hover:bg-chat-foreground/5 hover:text-chat-foreground'
                         : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
@@ -235,7 +235,7 @@ export function NativeChatApprovalCard({
                     type="button"
                     onClick={onCollapse}
                     disabled={isSubmitting}
-                    className="min-h-11 shrink-0 rounded-md px-2 text-xs text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="min-h-11 shrink-0 rounded-full px-3 text-xs text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     {t('components.native-chat.workerDock.notNow', 'Not now')}
                   </button>
@@ -369,7 +369,7 @@ export function NativeChatApprovalCard({
                   const opensUrl = url !== null && opt.send === URL_APPROVAL_OPEN_OPTION_ID
                   return (
                     <NativeChatApprovalOption
-                      key={`${opt.label}-${i}`}
+                      key={`${opt.label}:${opt.send}`}
                       label={optionLabel(opt)}
                       primary={i === 0 && !approval.neutralOptions}
                       describedBy={hasContext ? contentId : undefined}
@@ -393,8 +393,8 @@ export function NativeChatApprovalCard({
                     type="button"
                     onClick={onOpenTerminal}
                     className={cn(
-                      'rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      quiet ? 'h-6 px-2.5 text-xs font-medium' : 'px-4 py-1.5 text-sm font-semibold'
+                      'rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      quiet ? 'h-6.5 px-3 text-xs font-medium' : 'px-4 py-1.5 text-sm font-semibold'
                     )}
                   >
                     {t('components.native-chat.question.openTerminal', 'Answer in terminal')}
@@ -405,7 +405,7 @@ export function NativeChatApprovalCard({
                     type="button"
                     aria-expanded={quietDetailOpen}
                     onClick={() => setQuietDetailOpen(!quietDetailOpen)}
-                    className="inline-flex h-6 items-center gap-0.5 rounded-md px-1.5 text-xs font-medium text-chat-foreground-faint transition-colors hover:bg-chat-foreground/5 hover:text-chat-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-6.5 items-center gap-0.5 rounded-full px-2.5 text-xs font-medium text-chat-foreground-faint transition-colors hover:bg-chat-foreground/5 hover:text-chat-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {t('components.native-chat.notices.details', 'Details')}
                     <ChevronDown

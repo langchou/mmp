@@ -146,7 +146,6 @@ export function SkillsFilterToolbar({
                   placeholder={searchLabel}
                   aria-label={searchLabel}
                   density="compact"
-                  surface="background"
                   inset="leadingIcon"
                   adornment={filters.query === '' ? 'shortcut' : 'none'}
                 />

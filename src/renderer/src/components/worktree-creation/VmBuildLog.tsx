@@ -28,7 +28,7 @@ export function VmBuildLog({
     <pre
       ref={ref}
       onScroll={handleScroll}
-      className="scrollbar-sleek h-72 overflow-auto whitespace-pre-wrap rounded-md bg-muted/40 p-3 font-mono text-[11px] leading-4 text-muted-foreground"
+      className="scrollbar-sleek h-72 overflow-auto whitespace-pre-wrap rounded-2xl border border-border bg-card p-3.5 font-mono text-2xs leading-4 text-muted-foreground"
     >
       {log || <span className="text-muted-foreground/60">{emptyLabel}</span>}
     </pre>

@@ -54,36 +54,31 @@ export function AppRailAccountMenuContent({
       sideOffset={8}
       className="w-52"
       onCloseAutoFocus={(event) => {
-        // Why: Settings and Keyboard Shortcuts open the settings page, which focuses its search (or the deep-linked
-        // pane). Radix refocuses the trigger in a timeout after closing, which could land after the page's own
-        // focus; yielding lets the page keep it.
         if (
           useAppStore.getState().activeView === 'settings' &&
           viewAtOpenRef.current !== 'settings'
         ) {
           event.preventDefault()
         }
-        // If nothing took focus a frame later, hand it back to the button: a deep link (Keyboard Shortcuts) turns
-        // off the page's search autofocus and its pane takes none, and a click on blank space leaves the body.
         refocusTriggerIfFocusLost(triggerRef.current)
       }}
     >
       {account ? (
-        <div className="flex min-w-0 items-center gap-2 px-1.5 py-1.5">
+        <div className="flex min-w-0 items-center gap-2.5 px-2 py-1.5">
           <span
             aria-hidden
             className={cn(
-              'flex shrink-0 items-center justify-center rounded-full bg-foreground/15 font-semibold text-foreground size-5 text-[10px]'
+              'flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-3xs font-semibold text-foreground'
             )}
           >
             {account.initial}
           </span>
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-medium" title={account.name}>
+            <div className="truncate text-xs font-medium text-foreground" title={account.name}>
               {account.name}
             </div>
             {account.email && account.email !== account.name ? (
-              <div className="truncate text-[11px] text-muted-foreground" title={account.email}>
+              <div className="truncate text-2xs text-muted-foreground" title={account.email}>
                 {account.email}
               </div>
             ) : null}

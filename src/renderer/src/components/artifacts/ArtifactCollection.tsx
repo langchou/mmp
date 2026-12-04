@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import type { ArtifactListItem } from '../../../../shared/artifacts/artifacts'
-import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { ArtifactsHeroSummary } from './ArtifactsHeroSummary'
 import { clampArtifactListSearchQuery, filterArtifactsBySearchQuery } from './artifact-list-search'
 import {
   artifactTypeOptions,
@@ -132,6 +132,7 @@ export function ArtifactCollection({
 
   return (
     <>
+      <ArtifactsHeroSummary artifacts={artifacts} />
       <RailPageToolbar
         start={
           <div className="flex min-w-0 items-center gap-3">
@@ -231,18 +232,16 @@ export function ArtifactCollection({
               deleteArtifact={(item) => deleteAndRestoreFocus([item])}
             />
           ) : (
-            <div className="flex flex-col items-center gap-1 px-3 py-6 text-sm text-muted-foreground">
-              <p>
+            <div className="mmp-bento-card mx-(--rail-page-gutter) my-6 flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+              <p className="font-medium text-foreground">
                 {t(
                   'auto.components.artifacts.ArtifactCollection.noMatchingArtifacts',
                   'No matching artifacts'
                 )}
               </p>
               {narrowed ? (
-                <Button
+                <button
                   type="button"
-                  variant="link-muted"
-                  size="inlineText"
                   onClick={(event) => {
                     const focused = event.currentTarget === document.activeElement
                     setFilter(EMPTY_ARTIFACT_LIST_FILTER)
@@ -251,28 +250,27 @@ export function ArtifactCollection({
                       restoreFocus()
                     }
                   }}
+                  className="mt-1 inline-flex h-7 cursor-pointer items-center rounded-full border border-border bg-secondary/70 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   {t(
                     'auto.components.artifacts.ArtifactListFilterMenu.clearFilters',
                     'Clear filters'
                   )}
-                </Button>
+                </button>
               ) : null}
             </div>
           )}
           {hasMore ? (
-            <div className="border-t border-border/50 rail-page-row-gutter py-2">
-              <Button
+            <div className="rail-page-row-gutter border-t border-border/50 py-3">
+              <button
                 type="button"
-                variant="ghost"
-                size="sm"
-                className="w-full"
                 disabled={loadingMore}
                 onClick={loadMore}
+                className="inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-secondary/60 px-4 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
               >
-                {loadingMore ? <Loader2 className="animate-spin" /> : null}
+                {loadingMore ? <Loader2 className="size-3.5 animate-spin" /> : null}
                 {t('auto.components.artifacts.ArtifactCollection.loadMore', 'Load more')}
-              </Button>
+              </button>
             </div>
           ) : null}
         </RailPageScroll>

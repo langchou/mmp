@@ -1,5 +1,6 @@
 import type { TaskPageComposerActionsModel } from './use-task-page-composer-actions'
 import { TaskPageSourceBar } from './SourceBar'
+import { TaskHeroSummary } from './TaskHeroSummary'
 import { AlertCircle } from 'lucide-react'
 import { RailPageHeader } from '@/components/rail-page/RailPageHeader'
 import { RailPageToolbar } from '@/components/rail-page/RailPageToolbar'
@@ -54,6 +55,7 @@ export function TaskPageListBands({
           ) : null
         }
       />
+      <TaskHeroSummary model={model} />
       {views || controls ? (
         <RailPageToolbar
           start={views}

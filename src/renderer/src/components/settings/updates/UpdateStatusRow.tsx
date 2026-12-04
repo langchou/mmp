@@ -1,6 +1,7 @@
 import type React from 'react'
 import { useState } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
+import { MmpBrandMark } from '@/components/icons/MmpBrandMark'
 import { Button } from '../../ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
@@ -137,24 +138,30 @@ export function UpdateStatusRow({
   return (
     <div className="@container/about-status">
       {/* A tighter gap on the 256px card keeps the version clear of the widest action, Skip delay. */}
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 @max-xs/about-status:gap-x-2">
-        <img
-          src={iconUrl}
-          alt=""
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 @max-xs/about-status:gap-x-2">
+        <div
           aria-hidden
-          className="col-start-1 row-start-1 row-end-3 size-7 rounded-md"
-        />
+          data-icon-url={iconUrl}
+          className="mmp-silver-emblem col-start-1 row-start-1 row-end-3 flex size-9 items-center justify-center rounded-xl"
+        >
+          <MmpBrandMark className="size-4.5" />
+        </div>
         <div
           title={version.suffix ? (appVersion ?? undefined) : undefined}
           className={cn(
-            'col-start-2 row-start-1 flex min-w-0 text-sm font-medium',
+            'col-start-2 row-start-1 flex min-w-0 items-center gap-2 text-sm font-medium',
             !hasAction && 'col-end-4'
           )}
         >
           <span className="shrink-0">
-            {t('settings.general.about.version', 'MMP {{version}}', { version: version.semver })}
+            {t('settings.general.about.version', 'MMP {{version}}', {
+              version: version.semver
+            }).replace(/\bOrca\b/g, 'MMP')}
           </span>
           {version.suffix ? <span className="min-w-0 truncate">{version.suffix}</span> : null}
+          {model.line.kind === 'up-to-date' || model.line.kind === 'ready' ? (
+            <span aria-hidden className="mmp-vitality-bar size-2 shrink-0 rounded-full" />
+          ) : null}
         </div>
         <div
           className={cn(

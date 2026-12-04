@@ -101,30 +101,34 @@ export function ChecksPanelEmptyContent({
   } = model
   if (!activeWorktree) {
     return (
-      <div className="px-4 py-6">
-        <div className="text-sm font-medium text-foreground">
-          {t('auto.components.right.sidebar.ChecksPanel.a4ef4e0832', 'No workspace selected')}
-        </div>
-        <div className="mt-1 text-xs text-muted-foreground">
-          {t(
-            'auto.components.right.sidebar.ChecksPanel.b5dd73a105',
-            'Select a workspace to view checks'
-          )}
+      <div className="p-3">
+        <div className="mmp-bento-card px-4 py-5">
+          <div className="text-sm font-medium text-foreground">
+            {t('auto.components.right.sidebar.ChecksPanel.a4ef4e0832', 'No workspace selected')}
+          </div>
+          <div className="mt-1 text-xs text-muted-foreground">
+            {t(
+              'auto.components.right.sidebar.ChecksPanel.b5dd73a105',
+              'Select a workspace to view checks'
+            )}
+          </div>
         </div>
       </div>
     )
   }
   if (isFolder) {
     return (
-      <div className="px-4 py-6">
-        <div className="text-sm font-medium text-foreground">
-          {t('auto.components.right.sidebar.ChecksPanel.976cefd02f', 'Checks unavailable')}
-        </div>
-        <div className="mt-1 text-xs text-muted-foreground">
-          {t(
-            'auto.components.right.sidebar.ChecksPanel.dda5924a40',
-            'Checks require a Git branch and hosted review context'
-          )}
+      <div className="p-3">
+        <div className="mmp-bento-card px-4 py-5">
+          <div className="text-sm font-medium text-foreground">
+            {t('auto.components.right.sidebar.ChecksPanel.976cefd02f', 'Checks unavailable')}
+          </div>
+          <div className="mt-1 text-xs text-muted-foreground">
+            {t(
+              'auto.components.right.sidebar.ChecksPanel.dda5924a40',
+              'Checks require a Git branch and hosted review context'
+            )}
+          </div>
         </div>
       </div>
     )
@@ -134,22 +138,24 @@ export function ChecksPanelEmptyContent({
     prNumber !== null && isGitHubPRSuppressed({ linkedPR, suppressedGitHubPR }, prNumber)
   if (!activeReview && linkedReviewNumber === null && currentGitHubPRIsSuppressed) {
     return (
-      <div className="px-4 py-6">
-        <div className="text-sm font-medium text-foreground">
-          {t('checksPanel.unlinked.title', 'Pull request unlinked')}
+      <div className="p-3">
+        <div className="mmp-bento-card px-4 py-5">
+          <div className="text-sm font-medium text-foreground">
+            {t('checksPanel.unlinked.title', 'Pull request unlinked')}
+          </div>
+          <div className="mt-1 text-xs text-muted-foreground">
+            {t(
+              'checksPanel.unlinked.description',
+              'PR #{{number}} is hidden for this workspace. Link it again to restore checks and review details.',
+              { number: suppressedGitHubPR }
+            )}
+          </div>
+          <Button size="pill" className="mt-3" onClick={handleLinkSuppressedPullRequest}>
+            {t('checksPanel.unlinked.relink', 'Link PR #{{number}}', {
+              number: suppressedGitHubPR
+            })}
+          </Button>
         </div>
-        <div className="mt-1 text-xs text-muted-foreground">
-          {t(
-            'checksPanel.unlinked.description',
-            'PR #{{number}} is hidden for this workspace. Link it again to restore checks and review details.',
-            { number: suppressedGitHubPR }
-          )}
-        </div>
-        <Button size="xs" className="mt-3" onClick={handleLinkSuppressedPullRequest}>
-          {t('checksPanel.unlinked.relink', 'Link PR #{{number}}', {
-            number: suppressedGitHubPR
-          })}
-        </Button>
       </div>
     )
   }

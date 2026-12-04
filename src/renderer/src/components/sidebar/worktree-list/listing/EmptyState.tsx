@@ -22,8 +22,8 @@ export function SidebarWorktreeListEmptyState({
       data-contextual-tour-target="workspace-list"
       className="relative min-h-0 flex-1"
     >
-      <div className="worktree-sidebar-scrollbar flex h-full flex-col overflow-y-auto overflow-x-hidden pl-1 pt-px">
-        <div className="flex flex-col items-center gap-2 px-4 py-6 text-center text-[11px] text-muted-foreground">
+      <div className="worktree-sidebar-scrollbar flex h-full flex-col overflow-y-auto overflow-x-hidden px-2.5 pt-1">
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-border/60 bg-card/45 px-4 py-6 text-center text-2xs text-muted-foreground">
           {discoveryCompleted && (
             <span>
               {t('auto.components.sidebar.WorktreeList.b7acbf038b', 'No workspaces found')}
@@ -38,12 +38,7 @@ export function SidebarWorktreeListEmptyState({
             </span>
           )}
           {hasFilters && (
-            <Button
-              variant="secondary"
-              size="xs"
-              onClick={onClearFilters}
-              className="gap-1.5 border border-border/80 text-[11px]"
-            >
+            <Button variant="secondary" size="pill" onClick={onClearFilters}>
               <CircleX className="size-3.5" />
               {t('auto.components.sidebar.WorktreeList.370c6a55dd', 'Clear Filters')}
             </Button>

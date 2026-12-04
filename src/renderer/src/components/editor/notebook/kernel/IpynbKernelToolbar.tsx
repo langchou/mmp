@@ -183,7 +183,7 @@ export function IpynbKernelToolbar({
       ) : null}
       <DropdownMenu open={pickerOpen} onOpenChange={setPickerOpen}>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="xs" disabled={settling}>
+          <Button type="button" variant="secondary-pill" size="pill" disabled={settling}>
             {settling ? (
               <Loader2 className="size-3 animate-spin" />
             ) : kernel.status === 'ready' ? (

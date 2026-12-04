@@ -110,9 +110,9 @@ export function TabBarQuickCommandsMenu({
     'More quick commands'
   )
   const splitButtonClass =
-    'my-auto flex h-7 shrink-0 items-stretch overflow-hidden rounded-md border border-border/60 text-muted-foreground'
+    'my-auto flex h-6.5 shrink-0 items-stretch overflow-hidden rounded-full border border-border/70 bg-secondary/60 text-muted-foreground'
   const innerButtonBase =
-    'flex items-center bg-transparent leading-none text-muted-foreground hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+    'flex items-center bg-transparent leading-none text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
   return (
     <div className={splitButtonClass}>
       <Tooltip>
@@ -121,7 +121,7 @@ export function TabBarQuickCommandsMenu({
             type="button"
             onClick={() => mostRecent && runAndClose(mostRecent)}
             disabled={!mostRecent}
-            className={cn(innerButtonBase, 'gap-1.5 rounded-l-md rounded-r-none px-1.5')}
+            className={cn(innerButtonBase, 'gap-1.5 rounded-l-full rounded-r-none pr-2 pl-2.5')}
             aria-label={
               mostRecent
                 ? t(
@@ -137,7 +137,7 @@ export function TabBarQuickCommandsMenu({
           >
             <Play className="size-3 shrink-0" fill="currentColor" strokeWidth={0} />
             {/* Why: keyed to the strip's width, not focus, so narrow split groups stay icon-only without reflowing. */}
-            <span className="max-w-[160px] truncate text-[12px] font-medium @max-[480px]/tab-strip:hidden">
+            <span className="max-w-[160px] truncate text-xs font-medium @max-[480px]/tab-strip:hidden">
               {mostRecent?.command.label ??
                 t('auto.components.tab.bar.TabBarQuickCommandsButton.7b1c9d6ae1', 'Run')}
             </span>
@@ -175,7 +175,7 @@ export function TabBarQuickCommandsMenu({
                 data-quick-commands-trigger=""
                 className={cn(
                   innerButtonBase,
-                  'justify-center rounded-l-none rounded-r-md border-l border-border/60 px-1'
+                  'justify-center rounded-l-none rounded-r-full border-l border-border/70 pr-2 pl-1.5'
                 )}
                 aria-label={moreCommandsLabel}
                 onPointerEnter={allowMoreCommandsTooltip}
@@ -188,14 +188,12 @@ export function TabBarQuickCommandsMenu({
           <TooltipContent side="bottom" sideOffset={6}>
             <span className="inline-flex items-center gap-1.5">
               <span>{moreCommandsLabel}</span>
-              {openMenuShortcutCombos.map((shortcut, index) => (
+              {openMenuShortcutCombos.map((shortcut) => (
                 <ShortcutKeyCombo
-                  key={`${shortcut.keys.join('-')}-${index}`}
+                  key={`${shortcut.keys.join('-')}-${String(shortcut.doubleTap)}`}
                   keys={shortcut.keys}
                   doubleTap={shortcut.doubleTap}
-                  className="gap-0.5"
-                  keyCapClassName="min-w-0 border-background/30 bg-background/10 px-1 py-0 text-[10px] text-background shadow-none"
-                  separatorClassName="mx-0 text-[10px] text-background/70"
+                  size="compact"
                 />
               ))}
             </span>

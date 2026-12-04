@@ -41,11 +41,11 @@ export function SourceControlNotesShelf({
   const t = useTranslate()
   const { owner } = useDiffCommentView(activeWorktreeId, 'selection')
   return (
-    <div className="border-b border-border">
-      <div className="flex items-center gap-1 pl-3 pr-2 py-1.5">
+    <div className="mmp-bento-card mx-2.5 my-1.5 overflow-hidden">
+      <div className="flex items-center gap-1 py-1.5 pr-2 pl-3">
         <button
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs text-muted-foreground hover:text-foreground transition-colors"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           onClick={() => setDiffCommentsExpanded((prev) => !prev)}
           aria-expanded={diffCommentsExpanded}
           title={
@@ -57,7 +57,7 @@ export function SourceControlNotesShelf({
           <MessageSquare className="size-3.5 shrink-0" />
           <span>{t('auto.components.right.sidebar.SourceControl.cc474e0b8c', 'Notes')}</span>
           {diffCommentCount > 0 && (
-            <span className="text-[11px] leading-none text-muted-foreground tabular-nums">
+            <span className="rounded-full bg-secondary px-1.5 py-0.5 text-3xs leading-none text-foreground tabular-nums">
               {diffCommentCount}
             </span>
           )}
@@ -68,14 +68,14 @@ export function SourceControlNotesShelf({
             )}
           />
         </button>
-        <div className="ml-1 flex shrink-0 items-center gap-1.5">
+        <div className="ml-1 flex shrink-0 items-center gap-1">
           {diffCommentCount > 0 && (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     onClick={() => void handleCopyDiffComments()}
                     aria-label={t(
                       'auto.components.right.sidebar.SourceControl.3baf6c77b4',
@@ -102,7 +102,7 @@ export function SourceControlNotesShelf({
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      className="inline-flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                      className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                       aria-label={t(
                         'auto.components.right.sidebar.SourceControl.2fe2a67580',
                         'More note actions'
@@ -119,7 +119,7 @@ export function SourceControlNotesShelf({
             </TooltipProvider>
             <DropdownMenuContent align="end" className="min-w-[180px]">
               <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
+                variant="destructive"
                 disabled={diffCommentCount === 0}
                 onSelect={() => {
                   if (!owner || !activeWorktreeId || diffCommentCount === 0) {

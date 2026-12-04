@@ -1,7 +1,11 @@
 import React from 'react'
 import { ExternalLink, KanbanSquare, Map as MapIcon, Table as TableIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
+import {
+  RAIL_CAPSULE_PILL_ACTIVE_CLASS,
+  RAIL_CAPSULE_PILL_BASE_CLASS,
+  RAIL_CAPSULE_PILL_IDLE_CLASS
+} from '@/components/rail-page/RailPageFilterPill'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { GhAuthErrorHelp } from '../auth-errors/GhAuthErrorHelp'
@@ -23,7 +27,7 @@ export function ProjectViewTabStrip({
   onPick: (viewId: string) => void
 }): React.JSX.Element {
   return (
-    <div className="project-view-tab-strip flex min-h-[41px] min-w-0 flex-none items-end gap-1 overflow-x-auto overflow-y-hidden border-b border-border/50 bg-muted/20 px-3 pt-3">
+    <div className="project-view-tab-strip flex min-h-12 min-w-0 flex-none items-center gap-1.5 overflow-x-auto overflow-y-hidden border-b border-border/60 px-4 py-2">
       {views.map((view) => (
         <ProjectViewTab
           key={view.id}
@@ -76,12 +80,9 @@ function ProjectViewTab({
             )
       }
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-md border-x border-t px-3 py-1.5 text-xs',
-        active
-          ? '-mb-px border-border/60 bg-background text-foreground'
-          : 'border-transparent text-muted-foreground hover:bg-background/40 hover:text-foreground',
-        !supported &&
-          'pointer-events-none cursor-not-allowed opacity-50 hover:bg-transparent hover:text-muted-foreground'
+        RAIL_CAPSULE_PILL_BASE_CLASS,
+        active ? RAIL_CAPSULE_PILL_ACTIVE_CLASS : RAIL_CAPSULE_PILL_IDLE_CLASS,
+        !supported && 'pointer-events-none cursor-not-allowed opacity-50'
       )}
     >
       <Icon className="size-3.5 shrink-0 text-muted-foreground" />
@@ -107,7 +108,7 @@ function ProjectViewTab({
           {tab}
         </span>
       </HoverCardTrigger>
-      <HoverCardContent side="bottom" align="start" sideOffset={8} className="w-72 p-3">
+      <HoverCardContent side="bottom" align="start" sideOffset={8} className="w-72">
         <div className="space-y-2">
           <p className="text-xs leading-5 text-muted-foreground">
             {message}{' '}
@@ -170,10 +171,14 @@ function formatUnknownLayout(layout: string): string {
 function OpenInGitHubButton({ onClick }: { onClick: () => void }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <Button size="sm" variant="outline" onClick={onClick}>
-      <ExternalLink className="mr-1 size-3.5" />
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+    >
+      <ExternalLink className="size-3.5" />
       {t('auto.components.github.project.ProjectViewWrapper.23b87ba9f7', 'Open in GitHub')}
-    </Button>
+    </button>
   )
 }
 

@@ -3,7 +3,6 @@ import LinearIssueWorkspace from '@/components/task-page/linear/issue-workspace/
 import { LoaderCircle } from 'lucide-react'
 import { LinearIcon } from '@/components/task-page/task-page-localized-options'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '@/components/ui/button'
 import { TaskPageLinearProjectOverview } from './projects/ProjectOverview'
 import { TaskPageLinearProjectList } from './projects/ProjectList'
 import { TaskPageLinearCustomViewList } from './views/CustomViewList'
@@ -48,25 +47,28 @@ export function TaskPageLinearContent({
       <LoaderCircle className="size-5 animate-spin text-muted-foreground" />
     </div>
   ) : !linearConnected ? (
-    <div className="mt-4 flex flex-col items-center justify-center rounded-md border border-border/50 bg-muted/50 px-6 py-14 text-center shadow-sm">
-      <LinearIcon className="mb-4 size-8 text-muted-foreground/60" />
-      <p className="text-base font-medium text-foreground">
+    <div className="mmp-bento-card mx-(--rail-page-gutter) mt-6 flex flex-col items-center justify-center rounded-2xl border border-border bg-card px-6 py-14 text-center">
+      <div className="mmp-silver-emblem mb-4 flex size-12 items-center justify-center rounded-xl">
+        <LinearIcon className="size-5" />
+      </div>
+      <p className="text-base font-semibold tracking-tight text-foreground">
         {t('auto.components.TaskPage.6d56559467', 'Connect your Linear account')}
       </p>
-      <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+      <p className="mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
         {t(
           'auto.components.TaskPage.228b25028f',
           'Browse and start work on your assigned Linear issues directly from here.'
         )}
       </p>
-      <Button
-        className="mt-5"
+      <button
+        type="button"
         onClick={() => {
           setLinearConnectOpen(true)
         }}
+        className="mt-5 inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
       >
         {t('auto.components.TaskPage.851017590d', 'Add Linear access')}
-      </Button>
+      </button>
     </div>
   ) : selectedLinearProject && linearProjectTab === 'overview' ? (
     <TaskPageLinearProjectOverview model={model} />

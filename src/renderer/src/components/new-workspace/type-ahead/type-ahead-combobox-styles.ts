@@ -2,7 +2,7 @@
 
 /** Input-shaped shell without being an `<Input>` — the field wraps a bare input. */
 export const COMBOBOX_FIELD_SHELL =
-  'flex h-9 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-transparent px-2.5 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 dark:bg-input/30'
+  'flex h-9 w-full min-w-0 items-center gap-2 rounded-xl border border-border bg-secondary/50 px-3 shadow-xs transition-[color,background-color,border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40 dark:bg-secondary/65'
 
 /** Opaque unfaded popovers prevent the composer form showing through mid-animation as a double flash. */
 export const COMBOBOX_POPOVER_SURFACE =
@@ -10,4 +10,4 @@ export const COMBOBOX_POPOVER_SURFACE =
 
 /** Matches the agent model picker's 36px row height (10 + 16 + 10). */
 export const COMBOBOX_MENU_ROW =
-  'flex cursor-default items-center gap-2 rounded-md px-2.5 py-2.5 text-[13px] leading-4 font-normal select-none'
+  'flex cursor-default items-center gap-2 rounded-xl px-2.5 py-2.5 text-xs leading-4 font-normal select-none'

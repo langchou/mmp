@@ -32,7 +32,7 @@ export function PaletteCreateWorktreeRow({
   taskUrlPreview,
   onSelect
 }: {
-  className: string
+  className?: string
   createWorktreeName: string
   linearIdentifier: string | null
   linearIssue: Pick<LinearIssue, 'identifier' | 'title'> | null
@@ -95,25 +95,26 @@ export function PaletteCreateWorktreeRow({
             : 'resolved'
           : undefined
       }
+      shape="palette-row"
       className={className}
     >
       {showLinearPreview ? (
         <>
-          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted/25 text-muted-foreground/70">
+          <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-secondary/70 text-foreground">
             <LinearIcon className="size-3" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-baseline gap-2">
-              <span className="shrink-0 font-mono text-[12px] font-semibold text-muted-foreground">
+              <span className="shrink-0 font-mono text-xs font-semibold text-muted-foreground">
                 {linearIssue?.identifier ?? linearIdentifier}
               </span>
               {linearIssue ? (
-                <span className="truncate text-[14px] font-semibold tracking-[-0.01em] text-foreground">
+                <span className="truncate text-sm font-semibold tracking-[-0.01em] text-foreground">
                   {linearIssue.title}
                 </span>
               ) : null}
             </div>
-            <div className="mt-0.5 truncate text-[12px] text-muted-foreground">
+            <div className="mt-0.5 truncate text-xs text-muted-foreground">
               {linearIssue || !showLinearLoadingFeedback
                 ? t(
                     'worktreeJumpPalette.linearIssue.createHint',
@@ -125,19 +126,19 @@ export function PaletteCreateWorktreeRow({
         </>
       ) : taskUrlPreview ? (
         <>
-          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted/25 text-muted-foreground/70">
+          <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-secondary/70 text-foreground">
             <TaskUrlProviderIcon provider={taskUrlPreview.provider} />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-baseline gap-2">
-              <span className="shrink-0 font-mono text-[12px] font-semibold text-muted-foreground">
+              <span className="shrink-0 font-mono text-xs font-semibold text-muted-foreground">
                 {taskUrlPreview.identifier}
               </span>
-              <span className="truncate text-[14px] font-semibold tracking-[-0.01em] text-foreground">
+              <span className="truncate text-sm font-semibold tracking-[-0.01em] text-foreground">
                 {taskUrlPreview.subtitle}
               </span>
             </div>
-            <div className="mt-0.5 truncate text-[12px] text-muted-foreground">
+            <div className="mt-0.5 truncate text-xs text-muted-foreground">
               {taskUrlPreview.loading && showTaskUrlLoadingFeedback
                 ? t('worktreeJumpPalette.taskUrl.loadingHint', 'Loading {{value0}}…', {
                     value0: taskUrlPreview.kindLabel
@@ -150,11 +151,11 @@ export function PaletteCreateWorktreeRow({
         </>
       ) : (
         <>
-          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-dashed border-border/60 bg-muted/25 text-muted-foreground/70">
+          <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-secondary/70 text-foreground">
             <Plus size={13} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[14px] font-semibold tracking-[-0.01em] text-foreground">
+            <div className="text-sm font-semibold tracking-[-0.01em] text-foreground">
               {t('auto.components.WorktreeJumpPalette.95be6587d3', 'Create worktree "{{value0}}"', {
                 value0: createWorktreeName
               })}

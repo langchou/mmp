@@ -101,11 +101,11 @@ export function StatusBarUsageArea({
       ref={usageAreaRef}
       data-usage-area=""
       className={cn(
-        'relative flex flex-1 items-center overflow-clip [overflow-clip-margin:3px] text-[11px]',
+        'relative flex flex-1 items-center overflow-clip text-2xs [overflow-clip-margin:4px]',
         hasVisibleUsageMeters ? 'min-w-16' : 'min-w-0'
       )}
     >
-      <div data-usage-row="" className="flex shrink-0 items-center gap-3">
+      <div data-usage-row="" className="flex shrink-0 items-center gap-1.5">
         {isEmptyUsageState ? (
           showEmptyUsageCta ? (
             <StatusBarUsageEmptyCta remoteOwner={remoteOwner} />
@@ -122,8 +122,8 @@ export function StatusBarUsageArea({
                   type="button"
                   data-usage-trigger=""
                   className={cn(
-                    'inline-flex items-center rounded px-1 py-0.5',
-                    compactBar ? 'gap-3.5' : 'gap-3'
+                    'mmp-status-capsule inline-flex h-6.5 cursor-pointer items-center px-3 py-0.5 transition-colors hover:bg-accent/75',
+                    compactBar ? 'gap-2.5' : 'gap-2.5'
                   )}
                   aria-label={t('auto.components.status.bar.UsageRosterPanel.title', 'Usage')}
                   aria-describedby={alertDescription ? alertDescriptionId : undefined}
@@ -245,10 +245,11 @@ export function StatusBarUsageArea({
           <Tooltip>
             <TooltipTrigger asChild>
               <button
+                type="button"
                 data-usage-refresh=""
                 onClick={handleRefresh}
                 disabled={isRefreshing}
-                className="p-0.5 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40"
+                className="inline-flex size-6.5 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
                 aria-label={t(
                   'auto.components.status.bar.StatusBar.3325d996cb',
                   'Refresh rate limits'

@@ -1,5 +1,6 @@
 import { seedPendingRuntimeRepoRemovals } from '@/store/repos/pending-runtime-repo-removals'
 import { replayPendingRuntimeRepoRemovalsForReadyServers } from '@/store/repos/pending-runtime-repo-removal-replay'
+import { UI_STORAGE_KEY } from '@/web/preload-api/web-storage'
 import {
   DEFAULT_HIDE_SLEEPING_WORKSPACES,
   DEFAULT_SHOW_SLEEPING_WORKSPACES
@@ -7,6 +8,28 @@ import {
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../shared/status-bar/status-bar-defaults'
 import { DEFAULT_WORKTREE_CARD_PROPERTIES } from '../../../../shared/worktree/row-display/card-properties'
 import type { PersistedUIState } from '../../../../shared/orca-profiles/persisted-ui-state-types'
+import { isWebClientLocation } from '../platform/web-client-location'
+
+function hasExplicitWebRightSidebarPreference(): boolean {
+  if (typeof window === 'undefined') {
+    return false
+  }
+  try {
+    const raw = window.localStorage.getItem(UI_STORAGE_KEY)
+    if (!raw) {
+      return false
+    }
+    const parsed: unknown = JSON.parse(raw)
+    return (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'rightSidebarOpen' in parsed &&
+      typeof parsed.rightSidebarOpen === 'boolean'
+    )
+  } catch {
+    return false
+  }
+}
 
 export function hydratePersistedUIAfterStartupRead({
   persistedUI,
@@ -21,10 +44,23 @@ export function hydratePersistedUIAfterStartupRead({
     return false
   }
 
+  // Keep the main workspace/chat stage clean on initial Web load unless the user explicitly opened the inspector.
+  const effectiveUI =
+    isWebClientLocation() && !hasExplicitWebRightSidebarPreference()
+      ? {
+          ...persistedUI,
+          rightSidebarOpen: false,
+          rightSidebarTab:
+            persistedUI.rightSidebarTab === 'source-control'
+              ? ('explorer' as const)
+              : persistedUI.rightSidebarTab
+        }
+      : persistedUI
+
   // Before any catalog merge, so a server that still lists a removed project cannot re-add it.
-  seedPendingRuntimeRepoRemovals(persistedUI.pendingRuntimeRepoRemovals)
+  seedPendingRuntimeRepoRemovals(effectiveUI.pendingRuntimeRepoRemovals)
   replayPendingRuntimeRepoRemovalsForReadyServers()
-  hydratePersistedUI(persistedUI, 'startup')
+  hydratePersistedUI(effectiveUI, 'startup')
   return true
 }
 
@@ -39,7 +75,7 @@ export function getStartupErrorFallbackUI(uiHydrated: boolean): PersistedUIState
     lastActiveWorktreeId: null,
     activeView: 'terminal',
     sidebarWidth: 280,
-    rightSidebarOpen: true,
+    rightSidebarOpen: !isWebClientLocation(),
     rightSidebarTab: 'explorer',
     rightSidebarExplorerView: 'files',
     rightSidebarWidth: 350,

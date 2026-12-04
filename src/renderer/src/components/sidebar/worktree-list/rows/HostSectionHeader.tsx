@@ -113,13 +113,13 @@ export function HostSectionHeader({
         data-host-header-drag-id={row.hostId}
         aria-expanded={!row.collapsed}
         className={cn(
-          'group/host-header flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border px-2 text-left transition-all',
+          'group/host-header flex h-8 w-full cursor-pointer items-center gap-2 rounded-xl border px-2.5 text-left transition-all',
           onDragPointerDown && 'cursor-grab active:cursor-grabbing',
           isBlocked
             ? 'border-destructive/40 bg-destructive/10'
             : isDisconnected || isSuspended
-              ? 'border-worktree-sidebar-border/70 bg-worktree-sidebar-accent/35 text-muted-foreground'
-              : 'border-worktree-sidebar-border bg-worktree-sidebar-accent/70',
+              ? 'border-worktree-sidebar-border/70 bg-card/45 text-muted-foreground'
+              : 'border-border/80 bg-card/85 shadow-xs',
           dragging && 'pointer-events-none opacity-0'
         )}
         onPointerDown={onDragPointerDown}

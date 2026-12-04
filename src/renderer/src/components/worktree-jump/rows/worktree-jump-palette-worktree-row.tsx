@@ -101,16 +101,16 @@ export function WorktreeJumpPaletteWorktreeRow({
                       ? t('auto.components.WorktreeJumpPalette.63c2be1914', 'SSH disconnected')
                       : t('auto.components.WorktreeJumpPalette.34c8fbb46e', 'SSH remote')
                   }
-                  className="shrink-0 inline-flex items-center"
+                  className="inline-flex shrink-0 items-center"
                 >
                   {isSshDisconnected ? (
-                    <ServerOff className="size-3.5 text-red-400" aria-hidden="true" />
+                    <ServerOff className="size-3.5 text-destructive" aria-hidden="true" />
                   ) : (
                     <Server className="size-3.5 text-muted-foreground" aria-hidden="true" />
                   )}
                 </span>
               )}
-              <span className="truncate text-[14px] font-semibold text-foreground">
+              <span className="truncate text-sm font-semibold text-foreground">
                 <HighlightedText text={worktreeLabel} matchRanges={entry.match.displayNameRanges} />
               </span>
               {sessionAge ? (
@@ -120,33 +120,33 @@ export function WorktreeJumpPaletteWorktreeRow({
                     'Last active {{value0}} ago',
                     { value0: sessionAge }
                   )}
-                  className="shrink-0 text-[11px] font-medium tabular-nums text-muted-foreground/70"
+                  className="shrink-0 text-2xs font-medium tabular-nums text-muted-foreground/70"
                 >
                   {sessionAge}
                 </span>
               ) : null}
               {isCurrentWorktree && (
-                <span className="shrink-0 self-center rounded-[6px] border border-border/60 bg-background/45 px-1.5 py-px text-[9px] font-medium leading-normal text-muted-foreground/88">
+                <span className="shrink-0 self-center rounded-full border border-border/70 bg-secondary/65 px-2 py-0.5 text-3xs font-medium leading-normal text-muted-foreground">
                   {t('auto.components.WorktreeJumpPalette.556e7232ca', 'Current')}
                 </span>
               )}
               {worktree.isMainWorktree && (
-                <span className="shrink-0 self-center rounded border border-muted-foreground/30 bg-muted-foreground/5 px-1.5 py-px text-[9px] font-medium leading-normal text-muted-foreground">
+                <span className="shrink-0 self-center rounded-full border border-border/70 bg-secondary/50 px-2 py-0.5 text-3xs font-medium leading-normal text-muted-foreground">
                   {t('auto.components.WorktreeJumpPalette.739bda980c', 'primary')}
                 </span>
               )}
               {branch.trim().length > 0 ? (
                 <>
                   <span className="shrink-0 text-muted-foreground/45">·</span>
-                  <span className="truncate text-[12px] font-medium text-muted-foreground/92">
+                  <span className="truncate text-xs font-medium text-muted-foreground/92">
                     <HighlightedText text={branch} matchRanges={entry.match.branchRanges} />
                   </span>
                 </>
               ) : null}
             </div>
             {entry.match.supportingText && (
-              <div className="mt-1.5 flex min-w-0 items-center gap-2 text-[12px] leading-5 text-muted-foreground/88">
-                <span className="inline-flex h-[18px] shrink-0 items-center rounded border border-border bg-foreground/[0.04] px-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <div className="mt-1.5 flex min-w-0 items-center gap-2 text-xs leading-5 text-muted-foreground/88">
+                <span className="inline-flex h-[18px] shrink-0 items-center rounded-full border border-border/70 bg-secondary/60 px-2 text-3xs font-semibold tracking-wide text-muted-foreground uppercase">
                   {getPaletteSupportingTextLabel(entry.match.supportingText.labelKind, t)}
                 </span>
                 <span className="truncate">
@@ -161,7 +161,7 @@ export function WorktreeJumpPaletteWorktreeRow({
           <div className="flex shrink-0 items-center gap-1.5">
             <PaletteHostBadgeChip badge={hostBadge} />
             {repoName && (
-              <span className="inline-flex max-w-[180px] items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-1 text-[11px] font-semibold leading-none text-foreground">
+              <span className="inline-flex max-w-[180px] items-center gap-1.5 rounded-full border border-border/70 bg-secondary/70 px-2.5 py-1 text-2xs font-semibold leading-none text-foreground">
                 {repo ? <RepoMark repo={repo} /> : <RepoBadgeMark color={undefined} />}
                 <span className="truncate">
                   <HighlightedText text={repoName} matchRanges={entry.match.repoRanges} />

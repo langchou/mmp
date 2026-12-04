@@ -19,13 +19,13 @@ export function PaginationBar({
   const t = useTranslate()
   const pageNumbers = getPageNumbers(currentPage, totalPages)
   const btnClass =
-    'inline-flex w-24 items-center justify-center gap-0.5 rounded-md px-2 py-1 text-sm text-muted-foreground transition hover:bg-muted/60 hover:text-foreground disabled:pointer-events-none disabled:opacity-40'
+    'inline-flex h-8 w-24 cursor-pointer items-center justify-center gap-1 rounded-full border border-border bg-secondary/60 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-40'
   const numClass = (page: number): string =>
     cn(
-      'inline-flex size-8 items-center justify-center rounded-md text-sm transition',
+      'inline-flex size-8 cursor-pointer items-center justify-center rounded-full border text-xs font-medium tabular-nums transition-colors',
       page === currentPage
-        ? 'bg-primary text-primary-foreground font-medium'
-        : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+        ? 'border-border bg-accent text-foreground shadow-xs'
+        : 'border-transparent bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground'
     )
   return (
     <nav

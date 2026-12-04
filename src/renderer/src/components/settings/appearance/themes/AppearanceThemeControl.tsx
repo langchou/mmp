@@ -127,10 +127,14 @@ export function AppearanceThemeControl({
     <div className="flex items-center gap-2">
       {/* Why desktop only: the web client has no plugin catalog to open. */}
       {isWebClientLocation() ? null : (
-        <Button variant="outline" size="sm" onClick={() => requestPluginBrowse('themes')}>
-          <Store />
-          {browseThemesLabel(t)}
-        </Button>
+        <button
+          type="button"
+          onClick={() => requestPluginBrowse('themes')}
+          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/80 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Store className="size-3.5 text-muted-foreground" />
+          <span>{browseThemesLabel(t)}</span>
+        </button>
       )}
       <SettingsSegmentedControl
         ariaLabel={label}

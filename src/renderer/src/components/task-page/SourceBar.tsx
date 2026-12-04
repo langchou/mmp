@@ -1,6 +1,5 @@
 import type { TaskPageComposerActionsModel } from './use-task-page-composer-actions'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
-import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { ExternalLink } from 'lucide-react'
 import { toast } from 'sonner'
@@ -52,7 +51,7 @@ export function TaskPageSourceBar({
   return (
     <>
       <div
-        className="flex shrink-0 items-center rounded-md border border-border p-0.5"
+        className="flex shrink-0 items-center gap-1 rounded-full border border-border bg-secondary/50 p-0.5"
         data-contextual-tour-target="tasks-source-filters"
       >
         {visibleSourceOptions.map((source) => {
@@ -93,14 +92,15 @@ export function TaskPageSourceBar({
                   aria-label={sourceAvailabilityNotice?.label ?? source.label}
                   aria-pressed={active}
                   className={cn(
-                    'flex size-6 items-center justify-center rounded-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
                     active
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                      ? 'border-border bg-accent text-foreground shadow-xs'
+                      : 'border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground',
                     sourceDisabled && 'cursor-not-allowed opacity-55'
                   )}
                 >
-                  <source.Icon className="size-3.5" />
+                  <source.Icon className="size-3.5 shrink-0" />
+                  <span className="@max-[52rem]/rail-page:hidden">{source.label}</span>
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
@@ -126,10 +126,8 @@ export function TaskPageSourceBar({
           />
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button
+              <button
                 type="button"
-                variant="ghost"
-                size="icon-toolbar"
                 onClick={(event) => {
                   if (!selectedLinearTeamForExternalLink?.url) {
                     return
@@ -147,9 +145,10 @@ export function TaskPageSourceBar({
                         'Select one Linear team to open in Linear'
                       )
                 }
+                className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
               >
                 <ExternalLink className="size-3.5" />
-              </Button>
+              </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
               {selectedLinearTeamForExternalLink

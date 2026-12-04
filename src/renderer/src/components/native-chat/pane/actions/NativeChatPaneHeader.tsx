@@ -80,14 +80,14 @@ export function NativeChatPaneHeader({
       style={HEADER_STYLE}
     >
       {homeBot ? <BotHomeBanner bot={homeBot} /> : null}
-      <div className="pane-title-actions ml-auto flex shrink-0 items-center gap-0">
+      <div className="pane-title-actions ml-auto flex shrink-0 items-center gap-0.5">
         {handOff && focused ? (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 type="button"
                 variant="pane-title"
-                size="icon-xs"
+                size="icon-xs-round"
                 aria-label={handOffLabel}
                 disabled={handOff.disabled}
                 onClick={(event) => {
@@ -115,7 +115,7 @@ export function NativeChatPaneHeader({
             <Button
               type="button"
               variant="pane-title"
-              size="icon-xs"
+              size="icon-xs-round"
               aria-label={split}
               data-contextual-tour-target={focused ? 'chat-pane-split-target' : undefined}
               onClick={(event) => {
@@ -138,9 +138,7 @@ export function NativeChatPaneHeader({
                   <ShortcutKeyCombo
                     keys={shortcut.keys}
                     doubleTap={shortcut.doubleTap}
-                    className="gap-0.5"
-                    keyCapClassName="min-w-0 border-background/30 bg-background/10 px-1 py-0 text-3xs text-background shadow-none"
-                    separatorClassName="mx-0 text-3xs text-background/70"
+                    size="compact"
                   />
                 </Fragment>
               ))}

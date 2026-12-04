@@ -17,6 +17,7 @@ import { useLandingPreflightRuntime } from './landing-preflight-runtime'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import {
   LANDING_ACTION_BUTTON_CLASS,
+  LANDING_PRIMARY_ACTION_BUTTON_CLASS,
   LandingBrand,
   LandingShortcutList,
   type LandingShortcutItem
@@ -38,13 +39,11 @@ function PreflightBanner({
   repos: readonly Repo[]
 }): React.JSX.Element | null {
   const t = useTranslate()
-  // Recheck dismissals when the GitHub project set changes so expired nudges can reappear.
   const githubKey = githubProjectKeys(repos).join('|')
   const [dismissed, setDismissed] = useState<Set<string>>(() =>
     dismissedPreflightIssueIds(issues, repos)
   )
 
-  // Reseed only when GitHub projects change; issues identity is stable and would reset transient dismissals each render.
   const reseedDismissed = useEffectEvent(() =>
     setDismissed(dismissedPreflightIssueIds(issues, repos))
   )
@@ -63,34 +62,35 @@ function PreflightBanner({
   }
 
   return (
-    // Keep setup nudges narrow and muted; the styleguide reserves warning/error framing for actual problems.
-    <div className="w-full max-w-sm space-y-1.5 rounded-lg border border-border bg-muted/40 p-3">
+    <div className="w-full max-w-sm space-y-1.5 rounded-xl border border-border bg-secondary/40 p-3">
       {visibleIssues.map((issue) => (
         <div
           key={issue.id}
-          className="flex items-start gap-3 rounded-md px-1 py-1.5 first:pt-0 last:pb-0"
+          className="flex items-start gap-3 rounded-lg px-1 py-1.5 first:pt-0 last:pb-0"
         >
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-500/70" />
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-status-warning" />
           <div className="min-w-0 flex-1 space-y-0.5">
-            <p className="text-[13px] font-medium leading-snug text-foreground">{issue.title}</p>
+            <p className="text-[13px] leading-snug font-medium text-foreground">{issue.title}</p>
             <p className="text-xs leading-snug text-muted-foreground">{issue.description}</p>
             <button
-              className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline cursor-pointer"
+              type="button"
+              className="mt-1 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
               onClick={(event) => openAppHttpLink(issue.fixUrl, { event })}
             >
-              {issue.fixLabel}
+              <span>{issue.fixLabel}</span>
               <ExternalLink className="size-3" />
             </button>
           </div>
-          {issue.dismissible && (
+          {issue.dismissible ? (
             <button
-              className="-mr-1 -mt-0.5 shrink-0 rounded p-1 text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
+              type="button"
+              className="-mt-0.5 -mr-1 shrink-0 cursor-pointer rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               onClick={() => dismiss(issue)}
               aria-label={t('auto.components.Landing.preflightDismiss', 'Dismiss')}
             >
               <X className="size-3.5" />
             </button>
-          )}
+          ) : null}
         </div>
       ))}
     </div>
@@ -113,7 +113,6 @@ export default function Landing(): React.JSX.Element {
   const moveDownLabel = t('auto.components.Landing.moveDownWorkspace', 'Move down workspace')
   const hasProjects = repos.length > 0
 
-  // Probe the active execution host, including remote runtimes.
   const { preflightIssues } = useLandingPreflightRuntime()
 
   const createWorktreeShortcut = useShortcutKeyDetails('workspace.create')
@@ -135,79 +134,77 @@ export default function Landing(): React.JSX.Element {
   ])
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-background">
-      <div className="w-full max-w-lg px-6">
-        <div className="flex flex-col items-center gap-4 py-8">
-          <LandingBrand />
+    <div className="mmp-glass-shell scrollbar-sleek absolute inset-0 flex items-center justify-center overflow-y-auto bg-background px-6 py-8">
+      <div className="mmp-bento-card flex w-full max-w-lg flex-col items-center gap-5 rounded-2xl border border-border bg-card px-8 py-9">
+        <LandingBrand />
 
-          {preflightIssues.length > 0 && <PreflightBanner issues={preflightIssues} repos={repos} />}
+        {preflightIssues.length > 0 ? (
+          <PreflightBanner issues={preflightIssues} repos={repos} />
+        ) : null}
 
-          <p className="text-sm text-muted-foreground text-center">
-            {isClusterWebMode && !hasProjects
-              ? '第一步：通过一行命令或 Docker 接入远程主机，或直接创建集群自动调度工作区。'
-              : hasProjects
-                ? t(
-                    'auto.components.Landing.9c00bd4adf',
-                    'Select a workspace from the sidebar to begin.'
-                  )
-                : t('auto.components.Landing.cd21242762', 'Add a project to get started.')}
-          </p>
+        <p className="max-w-md text-center text-xs leading-relaxed text-muted-foreground">
+          {isClusterWebMode && !hasProjects
+            ? '第一步：通过一行命令或 Docker 接入远程主机，或直接创建集群自动调度工作区。'
+            : hasProjects
+              ? t(
+                  'auto.components.Landing.9c00bd4adf',
+                  'Select a workspace from the sidebar to begin.'
+                )
+              : t('auto.components.Landing.cd21242762', 'Add a project to get started.')}
+        </p>
 
-          <div className="flex items-center justify-center gap-2.5 flex-wrap">
-            {isClusterWebMode ? (
-              <>
-                <button
-                  type="button"
-                  className={LANDING_ACTION_BUTTON_CLASS}
-                  onClick={() => setJoinNodeOpen(true)}
-                >
-                  <Server className="size-3.5" />
-                  接入远程主机
-                </button>
-                <button
-                  type="button"
-                  className={LANDING_ACTION_BUTTON_CLASS}
-                  onClick={() =>
-                    openModal('new-workspace-composer', { telemetrySource: 'unknown' })
-                  }
-                >
-                  <GitBranchPlus className="size-3.5" />
-                  {createActionLabel}
-                </button>
-                <button
-                  type="button"
-                  className={LANDING_ACTION_BUTTON_CLASS}
-                  onClick={openClusterPage}
-                >
-                  <FolderPlus className="size-3.5" />
-                  管理集群节点
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  className={LANDING_ACTION_BUTTON_CLASS}
-                  onClick={() => openModal('add-repo')}
-                >
-                  <FolderPlus className="size-3.5" />
-                  {t('auto.components.Landing.f9eaa9e12d', 'Add project')}
-                </button>
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {isClusterWebMode ? (
+            <>
+              <button
+                type="button"
+                className={LANDING_PRIMARY_ACTION_BUTTON_CLASS}
+                onClick={() => setJoinNodeOpen(true)}
+              >
+                <Server className="size-3.5" />
+                <span>接入远程主机</span>
+              </button>
+              <button
+                type="button"
+                className={LANDING_ACTION_BUTTON_CLASS}
+                onClick={() => openModal('new-workspace-composer', { telemetrySource: 'unknown' })}
+              >
+                <GitBranchPlus className="size-3.5" />
+                <span>{createActionLabel}</span>
+              </button>
+              <button
+                type="button"
+                className={LANDING_ACTION_BUTTON_CLASS}
+                onClick={openClusterPage}
+              >
+                <FolderPlus className="size-3.5" />
+                <span>管理集群节点</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className={LANDING_PRIMARY_ACTION_BUTTON_CLASS}
+                onClick={() => openModal('add-repo')}
+              >
+                <FolderPlus className="size-3.5" />
+                <span>{t('auto.components.Landing.f9eaa9e12d', 'Add project')}</span>
+              </button>
 
-                <button
-                  className={LANDING_ACTION_BUTTON_CLASS}
-                  onClick={() =>
-                    openModal('new-workspace-composer', { telemetrySource: 'unknown' })
-                  }
-                >
-                  <GitBranchPlus className="size-3.5" />
-                  {createActionLabel}
-                </button>
-              </>
-            )}
-          </div>
-
-          <LandingShortcutList shortcuts={shortcuts} />
+              <button
+                type="button"
+                className={LANDING_ACTION_BUTTON_CLASS}
+                onClick={() => openModal('new-workspace-composer', { telemetrySource: 'unknown' })}
+              >
+                <GitBranchPlus className="size-3.5" />
+                <span>{createActionLabel}</span>
+              </button>
+            </>
+          )}
         </div>
+
+        <LandingShortcutList shortcuts={shortcuts} />
       </div>
 
       {isClusterWebMode ? (

@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from 'react'
 import { Check, LoaderCircle, RotateCcw, X } from 'lucide-react'
 import { botTarget } from '@/lib/bot-hosts'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
@@ -35,7 +34,7 @@ import { useBotSetupInstall } from './BotSetupInstall'
 function RowMark({ state }: { state: FirstLookRow['state'] }): React.JSX.Element {
   switch (state) {
     case 'done':
-      return <Check className="size-3.5 text-chat-foreground-faint" />
+      return <Check className="size-3.5 text-status-success" />
     case 'running':
       return <LoaderCircle className="size-3.5 animate-spin text-chat-foreground-faint" />
     case 'stopped':
@@ -67,40 +66,46 @@ function TryAgain({
   const settingsAction = openAgentSettingsAction(botTarget(bot), t)
   const button = signIn?.button ?? null
   return (
-    <div className="mt-1 flex items-center gap-2 border-t border-border pt-2">
-      {/* An agent whose Sign in opens its CLI says the step to take there. */}
+    <div className="mt-2 flex items-center gap-2 border-t border-border/60 pt-2.5">
       <span className="min-w-0 flex-1 text-xs text-muted-foreground">
         {signIn?.steps ?? t('bots.firstScreen.failed', 'Couldn’t finish setting up')}
       </span>
       {commandSetting ? (
-        <Button variant="outline" size="xs" onClick={settingsAction.onClick}>
+        <button
+          type="button"
+          onClick={settingsAction.onClick}
+          className="inline-flex h-7 cursor-pointer items-center rounded-full border border-border bg-secondary/60 px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+        >
           {settingsAction.label}
-        </Button>
+        </button>
       ) : null}
-      {/* The chat's own Sign in; once it's done, Try again sends the setup again. */}
       {button ? (
-        <Button
-          size="xs"
+        <button
+          type="button"
           disabled={button.busy}
           title={button.description}
           aria-description={button.description}
           onClick={button.onClick}
+          className="inline-flex h-7 cursor-pointer items-center rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
         >
           {button.label}
-        </Button>
+        </button>
       ) : null}
-      <Button
-        variant="outline"
-        size="xs"
+      <button
+        type="button"
         disabled={asked}
         onClick={() => {
           setAsked(true)
-          void tryAgain(bot).finally(() => setAsked(false))
+          void tryAgain(bot).then(
+            () => setAsked(false),
+            () => setAsked(false)
+          )
         }}
+        className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
       >
-        <RotateCcw />
+        <RotateCcw className="size-3" />
         {t('bots.firstScreen.tryAgain', 'Try again')}
-      </Button>
+      </button>
     </div>
   )
 }
@@ -158,7 +163,7 @@ function BotSetupSteps({
         )
       : null
   return (
-    <div className="mt-6 w-96 max-w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground">
+    <div className="mmp-bento-card mt-6 w-96 max-w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-foreground">
       <ol className="flex flex-col">
         {steps.map(({ id, step, label }) => (
           <li key={id} className="flex flex-col gap-0.5 py-1">

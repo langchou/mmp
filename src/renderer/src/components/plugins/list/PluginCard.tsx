@@ -55,11 +55,11 @@ export function PluginCard({
   return (
     <li
       data-plugin-key={entry.pluginKey}
-      className="group/plugin-card relative flex flex-col overflow-hidden rounded-xl border border-border/70 bg-card shadow-xs transition-colors hover:border-foreground/20 has-[[data-plugin-row-name]:focus-visible]:ring-2 has-[[data-plugin-row-name]:focus-visible]:ring-ring"
+      className="mmp-bento-card group/plugin-card relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-foreground/20 has-[[data-plugin-row-name]:focus-visible]:ring-2 has-[[data-plugin-row-name]:focus-visible]:ring-ring"
       onPointerEnter={onIntent}
       onPointerLeave={onIntentEnd}
     >
-      <div className="relative border-b border-border/70">
+      <div className="relative border-b border-border/60">
         {cover ? (
           // Why alt="": the name link says what this is; the cover is decoration here.
           <img

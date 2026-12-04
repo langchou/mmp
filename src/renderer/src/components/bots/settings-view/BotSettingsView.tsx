@@ -4,7 +4,6 @@ import { useResetOtherBotConnectorPage } from '../bot-connector-page'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { ChevronLeft, CloudOff } from 'lucide-react'
 import { BreadcrumbButton } from '@/components/ui/breadcrumb-button'
-import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostOffline } from '@/lib/bot-host-views'
 import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
@@ -60,19 +59,19 @@ function Crumb({
     <nav
       aria-label={t('bots.settingsView.crumb', 'Bot settings')}
       className={cn(
-        'flex h-11 min-w-0 shrink-0 items-center gap-1 text-[13px]',
-        host === 'panel' ? 'border-b border-border pr-2.5 pl-1.5' : null
+        'flex h-11 min-w-0 shrink-0 items-center gap-1.5 text-[13px]',
+        host === 'panel' ? 'border-b border-border/70 pr-2.5 pl-2.5' : null
       )}
     >
-      <Button
-        variant="ghost"
-        size="icon-sm"
+      <button
+        type="button"
         aria-label={back}
         title={back}
         onClick={() => go(page ? 'root' : 'exit')}
+        className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/70 text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
-        <ChevronLeft />
-      </Button>
+        <ChevronLeft className="size-3.5" />
+      </button>
       <BreadcrumbButton onClick={() => go('exit')}>{bot.name}</BreadcrumbButton>
       {sep}
       {page ? (

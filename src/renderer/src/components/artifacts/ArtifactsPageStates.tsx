@@ -1,5 +1,4 @@
 import { ArrowRight, Files, Loader2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { OrcaSignInButton, OrcaSignInWaitNotice } from '../orca-profiles/OrcaSignInProgress'
 
@@ -19,9 +18,14 @@ export function ArtifactsPageErrorBanner({
       className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-destructive/30 bg-destructive/10 px-(--rail-page-gutter) py-2"
     >
       <p className="min-w-0 flex-1 text-xs text-destructive">{error}</p>
-      <Button type="button" variant="outline" size="xs" disabled={loading} onClick={onRetry}>
+      <button
+        type="button"
+        disabled={loading}
+        onClick={onRetry}
+        className="inline-flex h-7 cursor-pointer items-center rounded-full border border-border bg-secondary/70 px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
+      >
         {t('auto.components.artifacts.ArtifactsPage.retry', 'Retry')}
-      </Button>
+      </button>
     </div>
   )
 }
@@ -37,10 +41,12 @@ export function ArtifactsPageAuthState({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex min-h-72 flex-1 flex-col items-center justify-center gap-3 px-5 py-5 text-center md:px-8">
-      <Files className="size-8 text-muted-foreground" />
+    <div className="mmp-bento-card mx-(--rail-page-gutter) my-6 flex min-h-72 flex-col items-center justify-center gap-3.5 rounded-2xl border border-border bg-card px-6 py-12 text-center">
+      <div className="mmp-silver-emblem flex size-12 items-center justify-center rounded-xl">
+        <Files className="size-5" />
+      </div>
       <div className="space-y-1">
-        <h2 className="text-sm font-semibold">
+        <h2 className="text-sm font-semibold text-foreground">
           {needsReconnect
             ? t('auto.components.artifacts.ArtifactsPage.reconnectHeading', 'Sign in to Orca again')
             : t(
@@ -77,13 +83,17 @@ export function ArtifactsPageAuthState({
               'Orca account sign-in is not configured on this machine yet.'
             )}
           </p>
-          <Button variant="outline" size="sm" onClick={onOpenAccountSettings}>
+          <button
+            type="button"
+            onClick={onOpenAccountSettings}
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+          >
             {t(
               'auto.components.artifacts.ArtifactsPage.openAccountSettings',
               'Open account settings'
             )}
-            <ArrowRight />
-          </Button>
+            <ArrowRight className="size-3.5" />
+          </button>
         </div>
       )}
     </div>
@@ -107,9 +117,11 @@ export function ArtifactsPageEmptyState({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 px-5 py-5 text-center md:px-8">
-      <Files className="size-8 text-muted-foreground" />
-      <h2 className="text-sm font-semibold">
+    <div className="mmp-bento-card mx-(--rail-page-gutter) my-6 flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card px-6 py-14 text-center">
+      <div className="mmp-silver-emblem flex size-12 items-center justify-center rounded-xl">
+        <Files className="size-5" />
+      </div>
+      <h2 className="text-sm font-semibold text-foreground">
         {hasMore
           ? t(
               'auto.components.artifacts.ArtifactsPage.moreAvailable',
@@ -138,28 +150,24 @@ export function ArtifactsPageEmptyState({
                 )}
       </p>
       {!hasMore && publishingBlocked && !publishingBlockedByTeam ? (
-        <Button
+        <button
           type="button"
-          variant="outline"
-          size="sm"
-          className="mt-1"
           onClick={onOpenArtifactsSettings}
+          className="mt-1 inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-secondary/70 px-4 text-xs font-medium text-foreground transition-colors hover:bg-accent"
         >
           {t('auto.components.artifacts.ArtifactsPage.openArtifactsSettings', 'Artifact settings')}
-        </Button>
+        </button>
       ) : null}
       {hasMore ? (
-        <Button
+        <button
           type="button"
-          variant="outline"
-          size="sm"
-          className="mt-1"
           disabled={loadingMore}
           onClick={onLoadMore}
+          className="mt-1 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-4 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
         >
-          {loadingMore ? <Loader2 className="animate-spin" /> : null}
+          {loadingMore ? <Loader2 className="size-3.5 animate-spin" /> : null}
           {t('auto.components.artifacts.ArtifactCollection.loadMore', 'Load more')}
-        </Button>
+        </button>
       ) : null}
     </div>
   )

@@ -115,7 +115,7 @@ export function renderSmartWorkspaceNameInput(
           event.preventDefault()
           onPlainEnter?.()
         }}
-        className="flex h-9 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-background px-2.5 text-sm shadow-xs outline-none focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 dark:bg-input/30"
+        className="flex h-9 w-full min-w-0 items-center gap-2 rounded-full border border-border bg-secondary/70 px-3 text-sm shadow-xs outline-none focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40"
       >
         <SelectionIcon kind={selectedSource.kind} />
         <span className="min-w-0 flex-1 truncate font-medium leading-none text-foreground">
@@ -126,11 +126,11 @@ export function renderSmartWorkspaceNameInput(
             <TooltipTrigger asChild>
               <Button
                 type="button"
-                variant="ghost"
-                size="icon-xs"
+                variant="ghost-muted"
+                size="icon-xs-round"
                 tabIndex={-1}
                 onClick={openSelectedSource}
-                className="size-6 shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
+                className="size-6 shrink-0"
                 aria-label={t(
                   'auto.components.new.workspace.SmartWorkspaceNameField.2c69728c2a',
                   'Open link in browser'
@@ -151,11 +151,11 @@ export function renderSmartWorkspaceNameInput(
           <TooltipTrigger asChild>
             <Button
               type="button"
-              variant="ghost"
-              size="icon-xs"
+              variant="ghost-muted"
+              size="icon-xs-round"
               tabIndex={-1}
               onClick={onClearSelectedSource}
-              className="size-6 shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
+              className="size-6 shrink-0"
               aria-label={t(
                 'auto.components.new.workspace.SmartWorkspaceNameField.7199ff19c7',
                 'Clear selected source'
@@ -312,8 +312,8 @@ export function renderSmartWorkspaceNameInput(
         aria-describedby={
           jiraSource.intent ? jiraStatusId : unresolvedLinearUrlIntent ? linearStatusId : undefined
         }
+        inset="leadingIcon"
         adornment={showEmojiPickerButton ? 'trailing' : 'none'}
-        className="h-9 bg-background pl-8 text-sm"
       />
       {showEmojiPickerButton ? (
         <WorkspaceEmojiPickerButton

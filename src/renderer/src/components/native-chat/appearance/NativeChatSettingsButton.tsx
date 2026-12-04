@@ -27,7 +27,7 @@ export function NativeChatSettingsButton(): React.JSX.Element {
             <Button
               type="button"
               variant="pane-title"
-              size="icon-xs"
+              size="icon-xs-round"
               aria-label={label}
               onClick={(event) => event.stopPropagation()}
             >

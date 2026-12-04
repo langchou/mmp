@@ -28,8 +28,7 @@ type SettingsSectionProps = {
   fullWidthDescriptionOnNarrow?: boolean
   /** Drops the title block while the body shows its own page header (a plugin's page). */
   hideHeader?: boolean
-  /** Click handler on the section title — the hook for hidden staff
-   *  affordances (Option-click reveals), mirroring the Updates header. */
+  /** Click handler on the section title — the hook for hidden staff affordances. */
   onTitleClick?: (event: React.MouseEvent<HTMLHeadingElement>) => void
 }
 
@@ -78,7 +77,7 @@ export function SettingsSection({
       <div
         hidden={hideHeader}
         className={cn(
-          'flex items-start justify-between gap-4 border-b border-border/60 pb-5',
+          'flex items-start justify-between gap-4 px-1 pb-2',
           fullWidthDescriptionOnNarrow &&
             '@max-lg/settings-section:grid @max-lg/settings-section:grid-cols-[minmax(0,1fr)_auto] @max-lg/settings-section:gap-2 @max-xs/settings-section:gap-x-1'
         )}
@@ -87,13 +86,13 @@ export function SettingsSection({
           className={cn(
             'min-w-0 flex-1',
             fullWidthDescriptionOnNarrow
-              ? '@max-lg/settings-section:contents @lg/settings-section:space-y-2'
-              : 'space-y-2'
+              ? '@max-lg/settings-section:contents @lg/settings-section:space-y-1.5'
+              : 'space-y-1.5'
           )}
         >
           <h2
             className={cn(
-              'flex flex-wrap items-center gap-2 text-2xl font-semibold leading-tight text-foreground',
+              'flex flex-wrap items-center gap-2.5 text-2xl font-semibold tracking-tight leading-tight text-foreground',
               fullWidthDescriptionOnNarrow &&
                 '@max-lg/settings-section:text-xl @max-xs/settings-section:text-settings-heading @max-[14rem]/settings-section:text-sm wrap-anywhere'
             )}
@@ -101,7 +100,9 @@ export function SettingsSection({
           >
             {title}
             {badge ? (
-              <span className="text-2xs font-normal text-muted-foreground">{badge}</span>
+              <span className="rounded-full border border-border/80 bg-secondary/75 px-2.5 py-0.5 text-2xs font-medium tracking-normal text-muted-foreground">
+                {badge}
+              </span>
             ) : null}
             {badgeAccessory}
           </h2>
@@ -128,7 +129,7 @@ export function SettingsSection({
         ) : null}
       </div>
       {/* Panes are built from SettingsGroup cards; the body draws no card of its own. */}
-      <div className={cn('flex flex-col gap-8', bodyClassName)}>{children}</div>
+      <div className={cn('flex flex-col gap-7', bodyClassName)}>{children}</div>
     </section>
   )
 }

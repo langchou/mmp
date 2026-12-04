@@ -50,7 +50,7 @@ export function WorkspaceSetupSection({
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-xs font-medium text-muted-foreground">{copy.configLabel}</label>
-            <span className="rounded border border-border/50 bg-muted/30 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            <span className="rounded-full border border-border/70 bg-secondary/65 px-2.5 py-0.5 font-mono text-3xs text-muted-foreground">
               {copy.sourceLabel}
             </span>
           </div>
@@ -66,7 +66,7 @@ export function WorkspaceSetupSection({
         </div>
       ) : null}
       {!requiresExplicitSetupChoice || startupPolicy ? (
-        <div className="rounded-md border border-border/60 bg-muted/25">
+        <div className="mmp-bento-card rounded-2xl border border-border bg-card">
           {requiresExplicitSetupChoice ? null : (
             <div className="flex items-center justify-between gap-3 p-3">
               <span className="text-xs font-medium text-foreground">{copy.runLabel}</span>
@@ -105,7 +105,7 @@ export function WorkspaceSetupSection({
       {requiresExplicitSetupChoice ? (
         <div className="space-y-2">
           {setupConfig ? (
-            <div className="text-[11px] font-medium text-muted-foreground">{copy.askLabel}</div>
+            <div className="text-2xs font-medium text-muted-foreground">{copy.askLabel}</div>
           ) : null}
           <WorkspaceSetupChoice
             decision={setupDecision}

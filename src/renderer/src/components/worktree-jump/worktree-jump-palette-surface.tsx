@@ -103,6 +103,7 @@ export function WorktreeJumpPaletteSurface({
     >
       <CommandInput
         ref={controller.inputRef}
+        variant="framed"
         placeholder={placeholder}
         truncatePlaceholder
         aria-label={scoped ? t('bots.palette.scopedLabel', 'Search bots') : placeholder}
@@ -112,9 +113,9 @@ export function WorktreeJumpPaletteSurface({
         onClick={(event) => controller.emojiInput.syncCursor(event.currentTarget)}
         onSelect={(event) => controller.emojiInput.syncCursor(event.currentTarget)}
         onKeyDown={(event) => controller.emojiInput.handleKeyDown(event)}
-        wrapperClassName="mx-3 mt-3 rounded-lg border border-border/55 bg-muted/28 px-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
-        iconClassName="mr-2.5 h-4 w-4 text-muted-foreground/60"
-        className="h-12 min-w-0 flex-1"
+        wrapperClassName="mx-3.5 mt-3.5"
+        iconClassName="mr-2.5 h-4 w-4"
+        className="h-11 min-w-0 flex-1"
         leading={
           scoped ? (
             <button
@@ -122,7 +123,7 @@ export function WorktreeJumpPaletteSurface({
               // Backspace is the keyboard path; Tab doesn't stop here.
               tabIndex={-1}
               aria-label={t('bots.palette.chipLabel', 'Bots, show everything')}
-              className="mr-2 inline-flex shrink-0 items-center gap-1 rounded-md bg-accent px-1.5 py-0.5 text-[12px] font-medium text-foreground hover:bg-accent/80"
+              className="mr-2 inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/80"
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => controller.botScope.leaveBotScope('')}
             >
@@ -179,47 +180,49 @@ export function WorktreeJumpPaletteSurface({
         onPointerDownCapture={() => {
           controller.selectionMovedByUserRef.current = true
         }}
-        className="max-h-[min(600px,calc(100vh-14rem))] px-2.5 pb-2.5 pt-2"
+        className="max-h-[min(600px,calc(100vh-14rem))]"
       >
-        {/* The opening frame paints only the input; results fill in on the next frame. */}
-        {!resultsReady ? null : controller.isLoading &&
-          controller.selectableItems.length === 0 &&
-          !controller.showCreateAction ? (
-          <PaletteState
-            title={t('auto.components.WorktreeJumpPalette.ff908adfe9', 'Loading jump targets')}
-            subtitle={t(
-              'auto.components.WorktreeJumpPalette.684e8d7bc2',
-              'Gathering your recent worktrees and open tabs.'
-            )}
+        <div className="px-2.5 pt-2 pb-2.5">
+          {/* The opening frame paints only the input; results fill in on the next frame. */}
+          {!resultsReady ? null : controller.isLoading &&
+            controller.selectableItems.length === 0 &&
+            !controller.showCreateAction ? (
+            <PaletteState
+              title={t('auto.components.WorktreeJumpPalette.ff908adfe9', 'Loading jump targets')}
+              subtitle={t(
+                'auto.components.WorktreeJumpPalette.684e8d7bc2',
+                'Gathering your recent worktrees and open tabs.'
+              )}
+            />
+          ) : controller.selectableItems.length === 0 && !controller.showCreateAction ? (
+            <CommandEmpty>
+              <PaletteState title={emptyState.title} subtitle={emptyState.subtitle} />
+            </CommandEmpty>
+          ) : (
+            <>
+              {controller.botScopeNote ? (
+                <div className="mx-0.5 mt-2 px-3 py-1.5 text-xs text-muted-foreground">
+                  {controller.botScopeNote}
+                </div>
+              ) : null}
+              {controller.listEntries.map((entry, index) => (
+                <WorktreeJumpPaletteEntry
+                  key={controller.listEntryRenderKeys[index] ?? entry.id}
+                  entry={entry}
+                  renderKey={controller.listEntryRenderKeys[index] ?? entry.id}
+                  controller={controller}
+                />
+              ))}
+            </>
+          )}
+          <WorktreeJumpPaletteTaskSearchStatus
+            loading={controller.taskSearchLoading}
+            failures={controller.taskSearchFailures}
+            onRetry={controller.retryTaskSearch}
           />
-        ) : controller.selectableItems.length === 0 && !controller.showCreateAction ? (
-          <CommandEmpty className="py-0">
-            <PaletteState title={emptyState.title} subtitle={emptyState.subtitle} />
-          </CommandEmpty>
-        ) : (
-          <>
-            {controller.botScopeNote ? (
-              <div className="mx-0.5 mt-2 px-3 py-1.5 text-[12px] text-muted-foreground">
-                {controller.botScopeNote}
-              </div>
-            ) : null}
-            {controller.listEntries.map((entry, index) => (
-              <WorktreeJumpPaletteEntry
-                key={controller.listEntryRenderKeys[index] ?? entry.id}
-                entry={entry}
-                renderKey={controller.listEntryRenderKeys[index] ?? entry.id}
-                controller={controller}
-              />
-            ))}
-          </>
-        )}
-        <WorktreeJumpPaletteTaskSearchStatus
-          loading={controller.taskSearchLoading}
-          failures={controller.taskSearchFailures}
-          onRetry={controller.retryTaskSearch}
-        />
+        </div>
       </CommandList>
-      <div className="flex items-center justify-end border-t border-border/60 px-3.5 py-2.5 text-[11px] text-muted-foreground/82">
+      <div className="flex items-center justify-end border-t border-border/60 px-4 py-2.5 text-2xs text-muted-foreground">
         {/* Wraps on narrow windows and long translations instead of clipping its first keys. */}
         <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
           {selectedTask ? (

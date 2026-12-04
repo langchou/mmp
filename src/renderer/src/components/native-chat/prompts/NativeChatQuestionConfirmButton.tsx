@@ -29,10 +29,10 @@ export function NativeChatQuestionConfirmButton({
       onClick={onConfirm}
       className={cn(
         // min-w fits 'Submit ↵', so the answer field keeps its width when Skip turns into Submit.
-        'inline-flex h-8 min-w-23 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-3.5 text-[length:calc(var(--chat-ui-size,var(--text-sm))*13/14)] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground/45 disabled:cursor-default disabled:opacity-50',
+        'inline-flex h-8 min-w-23 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50',
         answered
           ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
-          : 'border-question-option-border text-foreground hover:bg-foreground/5'
+          : 'border-border bg-secondary/70 text-foreground hover:bg-accent'
       )}
     >
       {label}

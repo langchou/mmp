@@ -31,8 +31,8 @@ export function NativeChatSessionOptionPickerTrigger({
           <Button
             ref={triggerRef}
             type="button"
-            variant="ghost"
-            size="xs"
+            variant="secondary-pill"
+            size="pill"
             aria-label={props.accessibleName}
             aria-disabled={props.disabled || undefined}
             className={props.agentIcon ? 'max-w-72' : 'max-w-64'}
@@ -51,15 +51,17 @@ export function NativeChatSessionOptionPickerTrigger({
               props.onKeyDown(event)
             }}
           >
-            <span data-composer-label className="flex min-w-0 items-center gap-1">
+            <span data-composer-label className="flex min-w-0 items-center gap-1.5">
               {props.agentIcon && isTuiAgent(props.agentIcon) ? (
                 <span className="inline-flex shrink-0">
                   <AgentVariantIcon agent={props.agentIcon} size={14} />
                 </span>
               ) : null}
-              <span className="truncate text-chat-foreground">{props.modelLabel}</span>
-              {props.optionsLabel ? <span className="shrink-0">{props.optionsLabel}</span> : null}
-              <ChevronDown className="size-3 shrink-0" />
+              <span className="truncate text-foreground">{props.modelLabel}</span>
+              {props.optionsLabel ? (
+                <span className="shrink-0 text-muted-foreground">{props.optionsLabel}</span>
+              ) : null}
+              <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
             </span>
             <SlidersHorizontal data-composer-compact-icon className="hidden size-3.5" />
           </Button>

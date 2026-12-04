@@ -95,35 +95,45 @@ export function RuntimeShareComputerSection(): React.JSX.Element {
         <h3 className="border-x border-transparent px-4 text-xs font-medium text-muted-foreground">
           {t('auto.components.settings.serverList.thisComputer', 'This computer')}
         </h3>
-        <div className="flex min-h-12 items-center gap-2 rounded-lg border border-border bg-card px-4 py-2">
-          <Laptop aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <div className="mmp-bento-card flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-card px-5 py-3">
+          <span className="mmp-silver-emblem flex size-8 shrink-0 items-center justify-center rounded-xl">
+            <Laptop aria-hidden className="size-4" />
+          </span>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-medium">
+            <div className="truncate text-sm font-medium text-foreground">
               {publishedMachineName ??
                 t('auto.components.settings.serverList.thisComputer', 'This computer')}
             </div>
             {/* Loading and a failed grant list show no state; the dialog offers Retry. */}
             {activeLinkCount === null ? null : (
-              <div className="truncate text-xs text-muted-foreground">
-                {activeLinkCount === 0
-                  ? t('auto.components.settings.serverList.notShared', 'Not shared')
-                  : t(
-                      'auto.components.settings.serverList.sharedLinks',
-                      'Shared · {{count}} links',
-                      {
-                        count: activeLinkCount,
-                        defaultValue_one: 'Shared · {{count}} link'
-                      }
-                    )}
+              <div className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                {activeLinkCount > 0 ? (
+                  <span aria-hidden className="mmp-vitality-bar size-1.5 shrink-0 rounded-full" />
+                ) : null}
+                <span>
+                  {activeLinkCount === 0
+                    ? t('auto.components.settings.serverList.notShared', 'Not shared')
+                    : t(
+                        'auto.components.settings.serverList.sharedLinks',
+                        'Shared · {{count}} links',
+                        {
+                          count: activeLinkCount,
+                          defaultValue_one: 'Shared · {{count}} link'
+                        }
+                      )}
+                </span>
               </div>
             )}
           </div>
           <DialogTrigger asChild>
-            <Button type="button" variant="outline" size="xs" className="shrink-0">
+            <button
+              type="button"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/80 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               {activeLinkCount
                 ? t('auto.components.settings.serverList.manageShare', 'Manage')
                 : t('auto.components.settings.serverList.share', 'Share')}
-            </Button>
+            </button>
           </DialogTrigger>
         </div>
       </div>

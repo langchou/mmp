@@ -1,71 +1,66 @@
-import { usageFailureMessage } from './usage-failure-message'
-import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
 import { Activity, Brain, Coins, DatabaseZap, FolderKanban, Sparkles } from 'lucide-react'
 import type {
   OpenCodeUsageRange,
   OpenCodeUsageScope
 } from '../../../../shared/agent-usage/analytics/opencode-usage-types'
 import { useAppStore } from '../../store'
+import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
 import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
 import { OpenCodeUsageDetails } from './OpenCodeUsageDetails'
 import { StatCard } from './StatCard'
 import { UsageFilterRadioGroup, UsageTrackingPaneShell } from './UsageTrackingPaneShell'
+import { UsageDashboardFooter } from './UsageTokenActivityMatrix'
+import { usageFailureMessage } from './usage-failure-message'
 import { formatCost, formatTokens, formatUpdatedAt } from './usage-formatters'
-import { translate } from '@/i18n/i18n'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 
-const RANGE_OPTIONS: OpenCodeUsageRange[] = ['7d', '30d', '90d', 'all']
-const SCOPE_OPTIONS: { value: OpenCodeUsageScope; label: string }[] = [
-  {
-    value: 'orca',
-    get label() {
-      return translate('auto.components.stats.OpenCodeUsagePane.e04c58327c', 'Orca worktrees only')
+const RANGE_OPTIONS: readonly OpenCodeUsageRange[] = ['7d', '30d', '90d', 'all']
+
+function resolveScopeOptions(t: Translate): { value: OpenCodeUsageScope; label: string }[] {
+  return [
+    {
+      value: 'orca',
+      label: t('auto.components.stats.OpenCodeUsagePane.e04c58327c', 'Orca worktrees only')
+    },
+    {
+      value: 'all',
+      label: t('auto.components.stats.OpenCodeUsagePane.144a6050e9', 'All local OpenCode usage')
     }
-  },
-  {
-    value: 'all',
-    get label() {
-      return translate(
-        'auto.components.stats.OpenCodeUsagePane.144a6050e9',
-        'All local OpenCode usage'
-      )
-    }
-  }
-]
-const RANGE_LABELS: Record<OpenCodeUsageRange, string> = {
-  get '7d'() {
-    return translate('auto.components.stats.OpenCodeUsagePane.rangeLast7Days', 'Last 7 days')
-  },
-  get '30d'() {
-    return translate('auto.components.stats.OpenCodeUsagePane.rangeLast30Days', 'Last 30 days')
-  },
-  get '90d'() {
-    return translate('auto.components.stats.OpenCodeUsagePane.rangeLast90Days', 'Last 90 days')
-  },
-  get all() {
-    return translate('auto.components.stats.OpenCodeUsagePane.rangeAllTime', 'All time')
+  ]
+}
+
+function resolveRangeLabel(range: OpenCodeUsageRange, t: Translate): string {
+  switch (range) {
+    case '7d':
+      return t('auto.components.stats.OpenCodeUsagePane.rangeLast7Days', 'Last 7 days')
+    case '30d':
+      return t('auto.components.stats.OpenCodeUsagePane.rangeLast30Days', 'Last 30 days')
+    case '90d':
+      return t('auto.components.stats.OpenCodeUsagePane.rangeLast90Days', 'Last 90 days')
+    case 'all':
+      return t('auto.components.stats.OpenCodeUsagePane.rangeAllTime', 'All time')
   }
 }
 
 export function OpenCodeUsagePane(): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const scanState = useAppStore((state) => state.openCodeUsageScanState)
-  const failure = useAppStore((state) => state.openCodeUsageFailure)
+  const scanState = useAppStore((s) => s.openCodeUsageScanState)
+  const failure = useAppStore((s) => s.openCodeUsageFailure)
   const failureMessage = usageFailureMessage(failure, t)
-  const summary = useAppStore((state) => state.openCodeUsageSummary)
-  const daily = useAppStore((state) => state.openCodeUsageDaily)
-  const modelBreakdown = useAppStore((state) => state.openCodeUsageModelBreakdown)
-  const projectBreakdown = useAppStore((state) => state.openCodeUsageProjectBreakdown)
-  const recentSessions = useAppStore((state) => state.openCodeUsageRecentSessions)
-  const scope = useAppStore((state) => state.openCodeUsageScope)
-  const range = useAppStore((state) => state.openCodeUsageRange)
-  const observeOpenCodeUsage = useAppStore((state) => state.observeOpenCodeUsage)
-  const setOpenCodeUsageEnabled = useAppStore((state) => state.setOpenCodeUsageEnabled)
-  const refreshOpenCodeUsage = useAppStore((state) => state.refreshOpenCodeUsage)
-  const setOpenCodeUsageScope = useAppStore((state) => state.setOpenCodeUsageScope)
-  const setOpenCodeUsageRange = useAppStore((state) => state.setOpenCodeUsageRange)
-  const recordFeatureInteraction = useAppStore((state) => state.recordFeatureInteraction)
+  const summary = useAppStore((s) => s.openCodeUsageSummary)
+  const daily = useAppStore((s) => s.openCodeUsageDaily)
+  const modelBreakdown = useAppStore((s) => s.openCodeUsageModelBreakdown)
+  const projectBreakdown = useAppStore((s) => s.openCodeUsageProjectBreakdown)
+  const recentSessions = useAppStore((s) => s.openCodeUsageRecentSessions)
+  const scope = useAppStore((s) => s.openCodeUsageScope)
+  const range = useAppStore((s) => s.openCodeUsageRange)
+  const observeOpenCodeUsage = useAppStore((s) => s.observeOpenCodeUsage)
+  const setOpenCodeUsageEnabled = useAppStore((s) => s.setOpenCodeUsageEnabled)
+  const refreshOpenCodeUsage = useAppStore((s) => s.refreshOpenCodeUsage)
+  const setOpenCodeUsageScope = useAppStore((s) => s.setOpenCodeUsageScope)
+  const setOpenCodeUsageRange = useAppStore((s) => s.setOpenCodeUsageRange)
+  const recordFeatureInteraction = useAppStore((s) => s.recordFeatureInteraction)
 
   useUsageObservation(observeOpenCodeUsage)
 
@@ -112,6 +107,7 @@ export function OpenCodeUsagePane(): React.JSX.Element {
     )
   }
 
+  const scopeOptions = resolveScopeOptions(t)
   const hasAnyData = summary?.hasAnyOpenCodeData ?? scanState.hasAnyOpenCodeData
 
   return (
@@ -149,20 +145,21 @@ export function OpenCodeUsagePane(): React.JSX.Element {
           key="scope"
           label={t('auto.components.stats.OpenCodeUsagePane.40d283c837', 'Scope')}
           value={scope}
-          options={SCOPE_OPTIONS}
+          options={scopeOptions}
           onValueChange={(value) => void setOpenCodeUsageScope(value)}
         />,
         <UsageFilterRadioGroup
           key="range"
           label={t('auto.components.stats.OpenCodeUsagePane.b5ed5c9fd0', 'Range')}
           value={range}
-          options={RANGE_OPTIONS.map((value) => ({ value, label: RANGE_LABELS[value] }))}
+          options={RANGE_OPTIONS.map((value) => ({ value, label: resolveRangeLabel(value, t) }))}
           onValueChange={(value) => void setOpenCodeUsageRange(value)}
         />
       ]}
       selectionSummary={
         <>
-          {SCOPE_OPTIONS.find((option) => option.value === scope)?.label} • {RANGE_LABELS[range]}
+          {scopeOptions.find((option) => option.value === scope)?.label} •{' '}
+          {resolveRangeLabel(range, t)}
         </>
       }
       emptyMessage={t(
@@ -173,7 +170,15 @@ export function OpenCodeUsagePane(): React.JSX.Element {
       onRefresh={() => void refreshOpenCodeUsage()}
     >
       <>
-        <div className="grid gap-3 md:grid-cols-3">
+        <OpenCodeUsageDetails
+          daily={daily}
+          modelBreakdown={modelBreakdown}
+          projectBreakdown={projectBreakdown}
+          recentSessions={recentSessions}
+          summary={summary}
+        />
+
+        <div className="grid gap-3 border-t border-border/60 pt-5 md:grid-cols-3">
           <StatCard
             label={t('auto.components.stats.OpenCodeUsagePane.d637a892ed', 'Input tokens')}
             value={formatTokens(summary?.inputTokens ?? 0, intlLocale)}
@@ -205,6 +210,7 @@ export function OpenCodeUsagePane(): React.JSX.Element {
             icon={<Coins className="size-4" />}
           />
         </div>
+
         <p className="px-1 text-xs text-muted-foreground">
           {t(
             'auto.components.stats.OpenCodeUsagePane.e5bb23d85e',
@@ -212,12 +218,15 @@ export function OpenCodeUsagePane(): React.JSX.Element {
           )}
         </p>
 
-        <OpenCodeUsageDetails
-          daily={daily}
-          modelBreakdown={modelBreakdown}
-          projectBreakdown={projectBreakdown}
-          recentSessions={recentSessions}
-          summary={summary}
+        <UsageDashboardFooter
+          updatedAt={scanState.lastScanCompletedAt}
+          intlLocale={intlLocale}
+          isRefreshing={scanState.isScanning}
+          refreshAriaLabel={t(
+            'auto.components.stats.OpenCodeUsagePane.bed558df0b',
+            'Refresh OpenCode usage'
+          )}
+          onRefresh={() => void refreshOpenCodeUsage()}
         />
       </>
     </UsageTrackingPaneShell>

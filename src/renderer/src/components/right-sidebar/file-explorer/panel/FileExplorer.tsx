@@ -233,13 +233,15 @@ function FileExplorerFiles(): React.JSX.Element {
 
   if (!worktreePath) {
     return (
-      <div className="flex h-full items-center justify-center text-[11px] text-muted-foreground px-4 text-center">
-        {explorerView === 'search'
-          ? t('auto.components.right.sidebar.Search.98c8435e36', 'Select a workspace to search')
-          : t(
-              'auto.components.right.sidebar.FileExplorer.79b1537dd3',
-              'Select a workspace to browse files'
-            )}
+      <div className="flex h-full items-center justify-center p-4">
+        <div className="mmp-bento-card w-full max-w-68 px-5 py-7 text-center text-xs text-muted-foreground">
+          {explorerView === 'search'
+            ? t('auto.components.right.sidebar.Search.98c8435e36', 'Select a workspace to search')
+            : t(
+                'auto.components.right.sidebar.FileExplorer.79b1537dd3',
+                'Select a workspace to browse files'
+              )}
+        </div>
       </div>
     )
   }

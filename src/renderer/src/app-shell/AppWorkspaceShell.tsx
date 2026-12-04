@@ -206,14 +206,14 @@ export function AppWorkspaceShell(props: {
       )}
     >
       <div
-        className="flex flex-row flex-1 min-h-0 overflow-hidden"
+        className="flex flex-1 min-h-0 flex-row overflow-hidden bg-background"
         data-rail-page-active={layout.listHiddenByRailPage ? '' : undefined}
       >
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           {/* Workspace tab groups reach the top; other pages retain the titlebar. */}
           {!layout.leftTitlebarChromeLayout.shouldMount ? (
-            <div className="titlebar">
+            <div className="titlebar !border-b-0 !bg-background px-1">
               <div
                 className="flex items-center shrink-0 mr-2"
                 // Why: a rail page lays the left segment out as Workspaces does for the saved state, so Back/Forward
@@ -246,12 +246,12 @@ export function AppWorkspaceShell(props: {
               list={<WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />}
             />
             <div
-              className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
+              className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden bg-background"
               data-workspace-shell-content=""
             >
               {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
               {layout.stackedSidebarOpen ? (
-                <div className="titlebar">{titlebarMainStrip}</div>
+                <div className="titlebar !border-b-0 !bg-background px-2">{titlebarMainStrip}</div>
               ) : null}
               <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
                 {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}

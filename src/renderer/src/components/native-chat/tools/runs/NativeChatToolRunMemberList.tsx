@@ -6,7 +6,6 @@ import type {
 import { NativeChatDiffCard } from '../diffs/NativeChatDiffCard'
 import { NativeChatTaskList } from '../tasks/NativeChatTaskList'
 import { NativeChatToolLine } from '../lines/NativeChatToolLine'
-import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { NativeChatToolRunAsides } from './NativeChatToolRun'
 import { buildNativeChatToolRunRows, type NativeChatToolRunRow } from './native-chat-tool-run-rows'
 import { NativeChatToolRunMembers } from './NativeChatToolRunMembers'
@@ -17,8 +16,6 @@ export function NativeChatToolRunMemberList({
   headerBlocks,
   previousTodoWrite,
   previousUpdatePlan,
-  revealedDiff,
-  onRevealDiff,
   disclosureId,
   asides
 }: {
@@ -29,8 +26,6 @@ export function NativeChatToolRunMemberList({
   asides?: NativeChatToolRunAsides
   previousTodoWrite?: NativeChatToolCallBlock
   previousUpdatePlan?: NativeChatToolCallBlock
-  revealedDiff?: NativeChatDiffReveal
-  onRevealDiff?: (element: HTMLElement) => void
   disclosureId?: string
 }): React.JSX.Element {
   // One flat keyed row list with or without asides, so a row gaining its first never remounts a line.
@@ -65,12 +60,6 @@ export function NativeChatToolRunMemberList({
             <NativeChatDiffCard
               key={`${row.editKey}:${fileIndex}`}
               file={file}
-              revealSignal={
-                revealedDiff?.editKey === row.editKey && revealedDiff.fileIndex === fileIndex
-                  ? revealedDiff.requestId
-                  : undefined
-              }
-              onReveal={onRevealDiff}
               disclosureKey={
                 disclosureId === undefined
                   ? undefined
@@ -90,15 +79,10 @@ export function NativeChatToolRunMemberList({
           )
       }
     },
-    [disclosureId, onRevealDiff, revealedDiff]
+    [disclosureId]
   )
 
   return (
-    <NativeChatToolRunMembers
-      rows={rows}
-      renderRow={renderRow}
-      measurementKey={disclosureId}
-      revealRowKey={revealedDiff ? `edit:${revealedDiff.editKey}` : undefined}
-    />
+    <NativeChatToolRunMembers rows={rows} renderRow={renderRow} measurementKey={disclosureId} />
   )
 }

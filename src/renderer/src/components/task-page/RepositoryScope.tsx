@@ -4,7 +4,6 @@ import { normalizeTaskRepoSelection } from '../../../../shared/work-items/task-r
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
-import { Button } from '@/components/ui/button'
 import { ExternalLink } from 'lucide-react'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 type Props = { model: TaskPageComposerActionsModel }
@@ -59,10 +58,8 @@ export function TaskPageRepositoryScope({ model }: Props): React.JSX.Element {
       {taskSource === 'github' ? (
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon-toolbar"
               onClick={(event) => {
                 if (!selectedGitHubRepoExternalLink?.url) {
                   return
@@ -79,9 +76,10 @@ export function TaskPageRepositoryScope({ model }: Props): React.JSX.Element {
                       'Select one GitHub project to open in GitHub'
                     )
               }
+              className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <ExternalLink className="size-3.5" />
-            </Button>
+            </button>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>
             {selectedGitHubRepoExternalLink

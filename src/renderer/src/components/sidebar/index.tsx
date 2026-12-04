@@ -301,7 +301,7 @@ function Sidebar({
           ref={sidebarRef}
           data-sidebar-content-shell=""
           id={WORKSPACE_LIST_REGION_ID}
-          className="relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden"
+          className="relative flex min-h-0 flex-shrink-0 flex-col overflow-hidden border-r border-worktree-sidebar-border/70 bg-worktree-sidebar"
           style={leftSidebarStyle}
           // Hidden rows stay mounted but out of the tab order, pointer and accessibility tree.
           inert={hiddenByRailPage || undefined}
@@ -344,7 +344,7 @@ function Sidebar({
           {sidebarOpen && affordance.visible ? (
             <div
               className={cn(
-                'pointer-events-none absolute inset-2 z-20 flex flex-col items-center justify-center gap-1.5 rounded-md border bg-worktree-sidebar-accent/95 px-4 text-center text-worktree-sidebar-accent-foreground shadow-xs',
+                'mmp-bento-card pointer-events-none absolute inset-2 z-20 flex flex-col items-center justify-center gap-1.5 px-4 text-center text-card-foreground',
                 affordance.tone === 'blocked'
                   ? 'border-destructive/70'
                   : 'border-worktree-sidebar-ring/70'

@@ -13,7 +13,6 @@ export function RightSidebarToggle(): React.JSX.Element {
   const rightSidebarShortcutLabel = useShortcutLabel('sidebar.right.toggle')
   const open = useAppStore((s) => s.rightSidebarOpen)
   const bot = useBotForWorkspace(useAppStore((s) => s.activeWorktreeId))
-  // A bot page's closed panel badges what needs the owner (the open panel's Activity tab counts it); it never opens by itself.
   const shown = open ? null : bot
   const needsYou = useBotNeedsYouCount(shown, useBotNow(shown))
   const needsYouLabel =
@@ -27,16 +26,17 @@ export function RightSidebarToggle(): React.JSX.Element {
     <Tooltip>
       <TooltipTrigger asChild>
         <button
-          className="sidebar-toggle relative mr-2"
+          type="button"
+          className="sidebar-toggle relative mr-2 inline-flex size-6 items-center justify-center rounded-full border border-border/70 bg-secondary/70 !p-0 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           onClick={toggleRightSidebar}
           {...keepPaneFocusPressProps}
           aria-label={needsYouLabel ?? t('auto.App.9e0b441a91', 'Toggle right sidebar')}
         >
-          <SidebarToggleIcon side="right" size={16} />
+          <SidebarToggleIcon side="right" size={14} />
           {needsYouLabel ? (
             <span
               aria-hidden
-              className="absolute -right-0.5 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-agent-question px-1 text-3xs font-semibold leading-none text-white tabular-nums ring-2 ring-background"
+              className="absolute -right-0.5 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-status-success px-1 text-3xs font-semibold leading-none text-background tabular-nums ring-2 ring-background"
             >
               {needsYou}
             </span>

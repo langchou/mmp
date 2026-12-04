@@ -18,7 +18,6 @@ export function StatsHostScope({
   children
 }: {
   host: StatsHost
-  /** `view` changes with every new store view, so panes keyed on it read again. */
   children: (usageSupport: StatsHostUsageSupport, view: number) => React.ReactNode
 }): React.JSX.Element | null {
   const key = usageHostKey(host.target)
@@ -28,9 +27,8 @@ export function StatsHostScope({
   const setStatsHost = useAppStore((state) => state.setStatsHost)
   const renewStatsHostView = useAppStore((state) => state.renewStatsHostView)
   const environmentId = host.target.kind === 'environment' ? host.target.environmentId : null
-  // Why: until this mount's view starts, panes would mount under the previous one and read early.
   const [started, setStarted] = useState(false)
-  // A remote host has no usage connection events; a new view reads it again when contact returns.
+
   useEffect(
     () =>
       environmentId
@@ -38,8 +36,7 @@ export function StatsHostScope({
         : undefined,
     [environmentId, renewStatsHostView]
   )
-  // Layout effect: children's mount effects must already read this host. Showing the same remote
-  // host again starts a new view, since its version or reachability may have changed meanwhile.
+
   useLayoutEffect(() => {
     if (environmentId === null) {
       setStatsHost({ kind: 'local' })
@@ -69,8 +66,8 @@ export function StatsHostCaption({ name }: { name: string }): React.JSX.Element 
 export function StatsHostTooOldNotice({ name }: { name: string }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <div className="rounded-lg border border-border bg-card px-4 py-3">
-      <p className="text-sm font-medium text-foreground">
+    <div className="mmp-bento-card rounded-2xl border border-border bg-card px-5 py-4">
+      <p className="text-sm font-semibold text-foreground">
         {t(
           'auto.components.stats.StatsHostScope.tooOldTitle',
           "{{value0}} can't report usage yet",

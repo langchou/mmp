@@ -184,7 +184,7 @@ export function NativeChatComposerToolbar({
       data-terminal={layout.terminal}
       className="group/toolbar flex w-full items-center justify-between gap-2 text-chat-foreground-faint data-[terminal=true]:flex-wrap data-[terminal=true]:justify-end data-[terminal=true]:[&_[data-composer-primary-label]]:hidden data-[terminal=true]:[&_[data-composer-primary-icon]]:block data-[terminal=false]:[&_[data-composer-primary-icon]]:hidden data-[compact=true]:[&_[data-composer-label]]:invisible data-[compact=true]:[&_[data-composer-label]]:absolute data-[compact=true]:[&_[data-composer-label]]:w-max data-[compact=true]:[&_[data-composer-compact-icon]]:block data-[compact=false]:[&_[data-composer-compact-icon]]:hidden"
     >
-      <div className="flex shrink-0 items-center gap-0.5 group-data-[terminal=true]/toolbar:contents">
+      <div className="flex shrink-0 items-center gap-1.5 group-data-[terminal=true]/toolbar:contents">
         {left.map(renderControl)}
         <Popover
           open={open}
@@ -203,8 +203,8 @@ export function NativeChatComposerToolbar({
               <Button
                 ref={focusReturn.triggerRef}
                 type="button"
-                variant="ghost"
-                size="icon-xs"
+                variant="secondary"
+                size="icon-xs-round"
                 aria-label={t('components.native-chat.composer.moreControls', 'More chat controls')}
               >
                 <Ellipsis className="size-4" />

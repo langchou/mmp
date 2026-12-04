@@ -14,7 +14,7 @@ import { WORKTREE_CARD_SURFACE_LEFT_INSET } from '../../worktree-list/rows/inden
 /** Shape, inset and transitions every sidebar card row shares; inactive rows add `worktree-sidebar-card-hover`.
  *  Only opacity fades: hover and active paint snap with the agent row and host pill, so two cards never look selected (#49241). */
 export const WORKTREE_CARD_SURFACE_CLASS_NAME =
-  'relative ml-1 cursor-pointer overflow-hidden rounded-lg border border-transparent pr-1.5 outline-none select-none transition-opacity duration-200'
+  'relative ml-1 cursor-pointer overflow-hidden rounded-xl border border-transparent pr-2 outline-none select-none transition-opacity duration-200'
 
 export function WorktreeCardSurface({ card }: { card: WorktreeCardController }): React.JSX.Element {
   const {

@@ -81,23 +81,23 @@ export function DiffSectionHeader({
           <span className="path-display-file">{displayPath.fileName}</span>
         </span>
         <span className="flex shrink-0 items-center">
-          {dirty && <span className="font-medium ml-1">M</span>}
+          {dirty && <span className="ml-1 font-medium">M</span>}
           {(added > 0 || removed > 0) && (
-            <span className="diff-section-header-counts tabular-nums ml-2">
-              {added > 0 && <span className="text-green-600 dark:text-green-500">+{added}</span>}
+            <span className="diff-section-header-counts ml-2 tabular-nums">
+              {added > 0 && <span className="text-(--git-decoration-added)">+{added}</span>}
               {added > 0 && removed > 0 && <span> </span>}
-              {removed > 0 && <span className="text-red-500">-{removed}</span>}
+              {removed > 0 && <span className="text-(--git-decoration-deleted)">-{removed}</span>}
             </span>
           )}
         </span>
       </span>
-      <div className="diff-section-header-actions flex items-center gap-1 shrink-0 ml-2">
+      <div className="diff-section-header-actions ml-2 flex shrink-0 items-center gap-1">
         {trailingContent}
         {preview != null && (
           <button
             type="button"
             // Keep preview visible for touch and consistent with the single-file header.
-            className="p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             onClick={(event) => {
               event.stopPropagation()
               preview.onOpen(event)
@@ -111,7 +111,7 @@ export function DiffSectionHeader({
         <button
           // Keep open-file visible for touch, matching preview.
           type="button"
-          className="p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           onClick={(event) => {
             event.stopPropagation()
             onOpenSection(event)
@@ -124,7 +124,7 @@ export function DiffSectionHeader({
         <button
           // The header row toggles on click too; this is the control keyboard and screen-reader users reach.
           type="button"
-          className="p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-expanded={!collapsed}
           aria-label={sectionToggleLabel}
           title={sectionToggleLabel}

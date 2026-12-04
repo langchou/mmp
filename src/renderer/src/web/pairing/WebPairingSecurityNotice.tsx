@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { ShieldAlert, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { readWebDeviceKeySupport } from '../runtime/security/web-device-key-support'
 import { webPairingSecurityGuidance } from './web-pairing-security-guidance'
@@ -21,19 +20,18 @@ export function WebPairingSecurityNotice(): React.JSX.Element | null {
   return (
     <div
       role="status"
-      className="fixed right-3 bottom-3 z-50 flex max-w-sm items-start gap-2 rounded-lg border border-border bg-card p-3 text-xs leading-5 text-muted-foreground shadow-sm"
+      className="mmp-bento-card fixed right-4 bottom-4 z-50 flex max-w-sm items-start gap-2.5 rounded-2xl border border-border bg-card/95 p-3.5 text-xs leading-5 text-muted-foreground shadow-floating"
     >
       <ShieldAlert size={15} className="mt-0.5 shrink-0 text-foreground" aria-hidden />
-      <p className="min-w-0">{guidance}</p>
-      <Button
+      <p className="min-w-0 flex-1">{guidance}</p>
+      <button
         type="button"
-        variant="ghost"
-        size="icon-xs"
         onClick={() => setHidden(true)}
         aria-label={t('auto.web.pairingSecurity.hide', 'Hide')}
+        className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/80 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <X aria-hidden />
-      </Button>
+        <X className="size-3.5" aria-hidden />
+      </button>
     </div>
   )
 }

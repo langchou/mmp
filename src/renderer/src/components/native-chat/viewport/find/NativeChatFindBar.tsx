@@ -59,7 +59,7 @@ export function NativeChatFindBar({
       // The chat sends clicks on its plain surface to the composer; the bar's are its own.
       data-native-chat-typing-redirect-ignore="true"
       data-native-chat-find-bar="true"
-      className="absolute top-[calc(var(--native-chat-find-top-inset,0px)+var(--spacing)*2)] right-4 z-20 flex w-85 max-w-[calc(100%-2rem)] items-center gap-1 rounded-lg border border-border bg-popover/95 px-2 py-1 text-popover-foreground shadow-floating backdrop-blur-sm"
+      className="mmp-status-capsule absolute top-[calc(var(--native-chat-find-top-inset,0px)+var(--spacing)*2)] right-4 z-20 flex w-85 max-w-[calc(100%-2rem)] items-center gap-1 rounded-full border border-border bg-popover/95 px-3.5 py-1 text-popover-foreground shadow-floating"
       onMouseDown={(event) => {
         // A press on the count or padding keeps typing in the find input.
         if (!(event.target instanceof Element) || !event.target.closest('button, input')) {
@@ -94,7 +94,7 @@ export function NativeChatFindBar({
       <Button
         type="button"
         variant="ghost"
-        size="icon-xs"
+        size="icon-xs-round"
         onClick={() => step(-1)}
         disabled={matchCount === 0}
         className="shrink-0"
@@ -106,7 +106,7 @@ export function NativeChatFindBar({
       <Button
         type="button"
         variant="ghost"
-        size="icon-xs"
+        size="icon-xs-round"
         onClick={() => step(1)}
         disabled={matchCount === 0}
         className="shrink-0"
@@ -119,7 +119,7 @@ export function NativeChatFindBar({
       <Button
         type="button"
         variant="ghost"
-        size="icon-xs"
+        size="icon-xs-round"
         onClick={close}
         className="shrink-0"
         title={closeLabel}

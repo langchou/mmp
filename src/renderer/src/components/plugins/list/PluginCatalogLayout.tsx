@@ -1,8 +1,14 @@
+import * as TabsPrimitive from 'radix-ui/tabs'
 import { Search, X } from 'lucide-react'
+import {
+  RAIL_CAPSULE_PILL_ACTIVE_CLASS,
+  RAIL_CAPSULE_PILL_BASE_CLASS,
+  RAIL_CAPSULE_PILL_IDLE_CLASS
+} from '@/components/rail-page/RailPageFilterPill'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '../../ui/button'
+import { cn } from '@/lib/class-names'
 import { Input } from '../../ui/input'
-import { Tabs, TabsList, TabsTrigger } from '../../ui/tabs'
+import { PluginsHeroSummary } from './PluginsHeroSummary'
 
 export type PluginCatalogFilter = 'all' | 'installed' | 'available' | 'updates'
 
@@ -39,10 +45,11 @@ export function PluginCatalogLayout({
   return (
     <section
       aria-label={t('auto.components.pluginCatalog.PluginCatalogLayout.title', 'Plugins')}
-      className="@container/plugin-list space-y-4"
+      className="@container/plugin-list space-y-5"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Tabs
+      <PluginsHeroSummary installedCount={installedCount} updateCount={updateCount} />
+      <div className="flex flex-wrap items-center gap-2.5">
+        <TabsPrimitive.Root
           value={filter}
           onValueChange={(value) => {
             if (isPluginCatalogFilter(value)) {
@@ -50,39 +57,67 @@ export function PluginCatalogLayout({
             }
           }}
         >
-          <TabsList
+          <TabsPrimitive.List
             aria-label={t(
               'auto.components.pluginCatalog.PluginCatalogLayout.filter',
               'Plugin filter'
             )}
+            className="flex flex-wrap items-center gap-1.5"
           >
-            <TabsTrigger value="all">
+            <TabsPrimitive.Trigger
+              value="all"
+              className={cn(
+                RAIL_CAPSULE_PILL_BASE_CLASS,
+                filter === 'all' ? RAIL_CAPSULE_PILL_ACTIVE_CLASS : RAIL_CAPSULE_PILL_IDLE_CLASS
+              )}
+            >
               {t('auto.components.pluginCatalog.PluginCatalogLayout.all', 'All')}
-            </TabsTrigger>
-            <TabsTrigger value="installed">
+            </TabsPrimitive.Trigger>
+            <TabsPrimitive.Trigger
+              value="installed"
+              className={cn(
+                RAIL_CAPSULE_PILL_BASE_CLASS,
+                filter === 'installed'
+                  ? RAIL_CAPSULE_PILL_ACTIVE_CLASS
+                  : RAIL_CAPSULE_PILL_IDLE_CLASS
+              )}
+            >
               {t('auto.components.pluginCatalog.PluginCatalogLayout.installed', 'Installed')}
-              <span className="text-xs font-normal tabular-nums text-muted-foreground">
-                {installedCount}
-              </span>
-            </TabsTrigger>
-            <TabsTrigger value="available">
+              <span className="font-mono text-3xs opacity-75 tabular-nums">{installedCount}</span>
+            </TabsPrimitive.Trigger>
+            <TabsPrimitive.Trigger
+              value="available"
+              className={cn(
+                RAIL_CAPSULE_PILL_BASE_CLASS,
+                filter === 'available'
+                  ? RAIL_CAPSULE_PILL_ACTIVE_CLASS
+                  : RAIL_CAPSULE_PILL_IDLE_CLASS
+              )}
+            >
               {t('auto.components.pluginCatalog.PluginCatalogLayout.notInstalled', 'Not installed')}
-            </TabsTrigger>
+            </TabsPrimitive.Trigger>
             {updateCount > 0 ? (
-              <TabsTrigger value="updates">
+              <TabsPrimitive.Trigger
+                value="updates"
+                className={cn(
+                  RAIL_CAPSULE_PILL_BASE_CLASS,
+                  filter === 'updates'
+                    ? RAIL_CAPSULE_PILL_ACTIVE_CLASS
+                    : RAIL_CAPSULE_PILL_IDLE_CLASS
+                )}
+              >
                 {t('auto.components.pluginCatalog.PluginCatalogLayout.updates', 'Updates')}
-                <span className="text-xs font-normal tabular-nums text-muted-foreground">
-                  {updateCount}
-                </span>
-              </TabsTrigger>
+                <span className="font-mono text-3xs opacity-75 tabular-nums">{updateCount}</span>
+              </TabsPrimitive.Trigger>
             ) : null}
-          </TabsList>
-        </Tabs>
-        <div className="relative min-w-56 grow @max-xl/plugin-list:order-last @max-xl/plugin-list:basis-full">
+          </TabsPrimitive.List>
+        </TabsPrimitive.Root>
+        <div className="relative min-w-56 grow [&_input]:h-9 [&_input]:rounded-full [&_input]:border-border [&_input]:bg-secondary/60 [&_input]:shadow-none [&_input:focus-visible]:bg-secondary @max-xl/plugin-list:order-last @max-xl/plugin-list:basis-full">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
-            className="pl-9"
+            inset="leadingIcon"
+            adornment={search ? 'trailing' : 'none'}
             aria-label={t(
               'auto.components.pluginCatalog.PluginCatalogLayout.searchLabel',
               'Search plugins'
@@ -94,21 +129,20 @@ export function PluginCatalogLayout({
             onChange={(event) => onSearchChange(event.target.value)}
           />
           {search ? (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="absolute top-1/2 right-1.5 -translate-y-1/2"
+            <button
+              type="button"
+              className="absolute top-1/2 right-2 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               aria-label={t(
                 'auto.components.pluginCatalog.PluginCatalogLayout.clearSearch',
                 'Clear search'
               )}
               onClick={() => onSearchChange('')}
             >
-              <X />
-            </Button>
+              <X className="size-3.5" />
+            </button>
           ) : null}
         </div>
-        {toolbar ? <div className="ml-auto flex items-center gap-1">{toolbar}</div> : null}
+        {toolbar ? <div className="ml-auto flex items-center gap-1.5">{toolbar}</div> : null}
       </div>
       {filters}
 

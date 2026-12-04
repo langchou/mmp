@@ -16,7 +16,7 @@ export function SmartWorkspaceSourceTabs({
 }): React.JSX.Element {
   // Why: the wrapper scrolls; TabsList and TabsTrigger own their own spacing and type.
   return (
-    <div className="flex min-w-0 items-center gap-2 overflow-x-auto overflow-y-hidden border-b border-border/40 scrollbar-sleek">
+    <div className="scrollbar-sleek flex min-w-0 items-center gap-2 overflow-x-auto overflow-y-hidden border-b border-border/50 px-2 py-1.5">
       <Tabs
         value={model.mode}
         onValueChange={(value) => {
@@ -25,12 +25,12 @@ export function SmartWorkspaceSourceTabs({
             onModeChange(mode)
           }
         }}
-        className="min-w-0 flex-1 gap-0"
+        className="min-w-0 flex-1"
       >
         <TabsList
           ref={tabsListRef}
-          variant="line"
-          size="sm"
+          variant="default"
+          size="segmented"
           className="justify-start"
           onFocusCapture={(event) => {
             const previous = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null

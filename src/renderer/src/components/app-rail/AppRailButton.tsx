@@ -55,15 +55,14 @@ export function AppRailButton({
       aria-label={label}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex size-7 shrink-0 items-center justify-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-muted-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-worktree-sidebar [&>svg]:transition-opacity',
-        // Why svg opacity, not an alpha color: per-stroke alpha brightens where strokes overlap.
+        'flex size-7 shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-worktree-sidebar [&>svg]:transition-opacity',
         active
           ? 'text-foreground'
-          : 'text-muted-foreground data-[state=open]:text-foreground [&>svg]:opacity-70 hover:[&>svg]:opacity-100 data-[state=open]:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100',
+          : 'text-muted-foreground hover:text-foreground data-[state=open]:text-foreground [&>svg]:opacity-75 hover:[&>svg]:opacity-100 data-[state=open]:[&>svg]:opacity-100 forced-colors:[&>svg]:opacity-100',
         tile &&
           (active
-            ? 'bg-worktree-sidebar-foreground/10'
-            : 'hover:bg-worktree-sidebar-foreground/6 data-[state=open]:bg-worktree-sidebar-foreground/10'),
+            ? 'bg-accent shadow-xs ring-1 ring-border'
+            : 'hover:bg-secondary/80 data-[state=open]:bg-accent data-[state=open]:ring-1 data-[state=open]:ring-border'),
         className
       )}
     >

@@ -24,7 +24,6 @@ export function ShareUsageButton(props: ShareUsageButtonProps): React.JSX.Elemen
   const [copied, setCopied] = useState(false)
   const [capturing, setCapturing] = useState(false)
   const copiedResetTimerRef = useRef<number | null>(null)
-  // Capture/clipboard IPC may finish after unmount; guard later state writes and reset timers.
   const isMountedRef = useRef(false)
 
   const clearCopiedResetTimer = useCallback((): void => {
@@ -76,27 +75,29 @@ export function ShareUsageButton(props: ShareUsageButtonProps): React.JSX.Elemen
   }, [captureToClipboard, clearCopiedResetTimer])
 
   const handleShareToX = useCallback(async () => {
-    const { provider, summary, range } = props
-    const providerName = provider === 'claude' ? 'Claude' : 'Codex'
+    const providerName = props.provider === 'claude' ? 'Claude' : 'Codex'
     const rangeLabel =
-      range === '7d'
+      props.range === '7d'
         ? 'last 7 days'
-        : range === '30d'
+        : props.range === '30d'
           ? 'last 30 days'
-          : range === '90d'
+          : props.range === '90d'
             ? 'last 90 days'
             : 'all-time'
 
     const totalTokens =
-      provider === 'claude'
-        ? summary.inputTokens + summary.outputTokens
-        : (summary as unknown as { totalTokens: number }).totalTokens
+      props.provider === 'claude'
+        ? props.summary.inputTokens + props.summary.outputTokens
+        : props.summary.totalTokens
 
-    const cost = summary.estimatedCostUsd
+    const cost = props.summary.estimatedCostUsd
     const costStr =
       cost === null ? 'n/a' : cost < 0.01 ? `$${cost.toFixed(4)}` : `$${cost.toFixed(2)}`
 
     const fmtTokens = (v: number): string => {
+      if (v >= 1_000_000_000) {
+        return `${(v / 1_000_000_000).toFixed(1)}B`
+      }
       if (v >= 1_000_000) {
         return `${(v / 1_000_000).toFixed(1)}M`
       }
@@ -121,14 +122,14 @@ export function ShareUsageButton(props: ShareUsageButtonProps): React.JSX.Elemen
         <Tooltip>
           <TooltipTrigger asChild>
             <DialogTrigger asChild>
-              <Button
+              <button
                 ref={setShareButtonRef}
-                variant="ghost"
-                size="icon-xs"
+                type="button"
                 aria-label={t('auto.components.stats.ShareUsageButton.bce08eccb9', 'Share usage')}
+                className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-secondary/70 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Share2 className="size-3.5" />
-              </Button>
+              </button>
             </DialogTrigger>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>

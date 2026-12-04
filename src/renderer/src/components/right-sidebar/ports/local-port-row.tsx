@@ -15,12 +15,6 @@ import {
 import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
 import { useTranslate } from '@/i18n/use-translate'
 
-const LOCAL_PORT_MENU_CONTENT_CLASS =
-  '!rounded-md !border-border/60 !bg-popover !text-popover-foreground !shadow-[0_10px_24px_rgba(0,0,0,0.18)] !backdrop-blur-none'
-const LOCAL_PORT_MENU_ITEM_CLASS =
-  'rounded-md focus:bg-accent focus:text-accent-foreground dark:focus:bg-accent'
-const LOCAL_PORT_MENU_LABEL_CLASS = 'px-2 py-1 text-[11px] font-semibold text-muted-foreground'
-
 export function LocalPortRow({
   port,
   onStop,
@@ -116,10 +110,10 @@ export function LocalPortRow({
 
   return (
     <ContextMenu>
-      <div className="group flex items-center gap-2 py-1 px-1 -mx-1 rounded hover:bg-accent/50 transition-colors">
+      <div className="group mb-1.5 flex items-center gap-2 rounded-xl border border-border/70 bg-card/75 px-2.5 py-2 transition-colors hover:border-border hover:bg-card">
         <ContextMenuTrigger asChild>
           <div
-            className="flex min-w-0 flex-1 items-center gap-2 rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             tabIndex={0}
             aria-label={t(
               'auto.components.right.sidebar.PortsPanel.5be4f7f727',
@@ -127,18 +121,20 @@ export function LocalPortRow({
               { value0: port.port }
             )}
           >
-            <div className="flex size-5 shrink-0 items-center justify-center text-muted-foreground">
-              {port.kind === 'container' ? <Box size={13} /> : <Server size={13} />}
+            <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-secondary/70 text-muted-foreground">
+              {port.kind === 'container' ? <Box size={12} /> : <Server size={12} />}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1.5">
-                <span className="text-xs font-medium text-foreground">:{port.port}</span>
+                <span className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                  :{port.port}
+                </span>
                 <span className="truncate text-xs text-muted-foreground">{processLabel}</span>
               </div>
-              <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
-                <span className="truncate">{address}</span>
+              <div className="flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
+                <span className="truncate font-mono">{address}</span>
               </div>
-              <div className="flex min-w-0 items-center gap-1.5 text-[10px] text-muted-foreground/70">
+              <div className="flex min-w-0 items-center gap-1.5 text-3xs text-muted-foreground/70">
                 <span className="truncate">{ownerLabel}</span>
                 {confidenceLabel && (
                   <span className="shrink-0 text-muted-foreground/70">{confidenceLabel}</span>
@@ -148,15 +144,14 @@ export function LocalPortRow({
           </div>
         </ContextMenuTrigger>
         <TooltipProvider>
-          <div className="flex items-center gap-0.5 can-hover:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+          <div className="flex items-center gap-0.5 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 can-hover:opacity-0">
             {onOpenInBrowser && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    className="text-muted-foreground hover:text-foreground"
+                    variant="ghost-muted"
+                    size="icon-xs-round"
                     onClick={handleOpenBrowserButtonClick}
                     aria-label={openBrowserLabel}
                   >
@@ -173,9 +168,8 @@ export function LocalPortRow({
                 <TooltipTrigger asChild>
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    className="text-muted-foreground hover:text-foreground"
+                    variant="ghost-muted"
+                    size="icon-xs-round"
                     onClick={handleForwardButtonClick}
                     aria-label={forwardLabel}
                   >
@@ -191,9 +185,8 @@ export function LocalPortRow({
               <TooltipTrigger asChild>
                 <Button
                   type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  className="text-muted-foreground hover:text-foreground"
+                  variant="ghost-muted"
+                  size="icon-xs-round"
                   onClick={handleCopyButtonClick}
                   aria-label={t(
                     'auto.components.right.sidebar.PortsPanel.fe2730d050',
@@ -215,9 +208,8 @@ export function LocalPortRow({
                 <TooltipTrigger asChild>
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    className="text-muted-foreground hover:text-destructive"
+                    variant="ghost-muted-destructive"
+                    size="icon-xs-round"
                     onClick={handleStopButtonClick}
                     aria-label={t(
                       'auto.components.right.sidebar.PortsPanel.f9528da632',
@@ -235,31 +227,25 @@ export function LocalPortRow({
           </div>
         </TooltipProvider>
       </div>
-      <ContextMenuContent className={LOCAL_PORT_MENU_CONTENT_CLASS}>
-        <ContextMenuLabel
-          className={LOCAL_PORT_MENU_LABEL_CLASS}
-        >{`:${port.port}`}</ContextMenuLabel>
+      <ContextMenuContent>
+        <ContextMenuLabel>{`:${port.port}`}</ContextMenuLabel>
         {onOpenInBrowser && (
-          <ContextMenuItem
-            className={LOCAL_PORT_MENU_ITEM_CLASS}
-            onSelect={() => handleOpenBrowser()}
-          >
+          <ContextMenuItem onSelect={() => handleOpenBrowser()}>
             <ExternalLink size={13} />
             {openBrowserLabel}
           </ContextMenuItem>
         )}
         {onForward && (
-          <ContextMenuItem className={LOCAL_PORT_MENU_ITEM_CLASS} onSelect={() => onForward(port)}>
+          <ContextMenuItem onSelect={() => onForward(port)}>
             <Plug size={13} />
             {forwardLabel}
           </ContextMenuItem>
         )}
-        <ContextMenuItem className={LOCAL_PORT_MENU_ITEM_CLASS} onSelect={handleCopy}>
+        <ContextMenuItem onSelect={handleCopy}>
           <Copy size={13} />
           {t('auto.components.right.sidebar.PortsPanel.792baeb7ed', 'Copy Address')}
         </ContextMenuItem>
         <ContextMenuItem
-          className={LOCAL_PORT_MENU_ITEM_CLASS}
           onSelect={() => {
             void window.api.ui.writeClipboardText(JSON.stringify(port, null, 2))
           }}
@@ -267,16 +253,12 @@ export function LocalPortRow({
           <Copy size={13} />
           {t('auto.components.right.sidebar.PortsPanel.bdac206faf', 'Copy Details')}
         </ContextMenuItem>
-        <ContextMenuItem
-          className={LOCAL_PORT_MENU_ITEM_CLASS}
-          onSelect={() => onShowDetails(port)}
-        >
+        <ContextMenuItem onSelect={() => onShowDetails(port)}>
           <Info size={13} />
           {t('auto.components.right.sidebar.PortsPanel.a223459512', 'Show Details')}
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem
-          className={LOCAL_PORT_MENU_ITEM_CLASS}
           variant="destructive"
           disabled={!canStopProcess}
           onSelect={() => onStop(port)}

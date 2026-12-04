@@ -9,9 +9,8 @@ import {
   XCircle
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/class-names'
 import {
   deleteClusterProject,
   refreshSharedClusterOverview,
@@ -25,6 +24,18 @@ type ClusterProjectsAndJobsSectionProps = {
   jobs: ClusterJobRecord[]
   selectedJobId: string | null
   onSelectJobId: (jobId: string) => void
+}
+
+async function runSavingProjectTask(
+  setSavingProject: (saving: boolean) => void,
+  task: () => Promise<void>
+): Promise<void> {
+  setSavingProject(true)
+  try {
+    await task()
+  } finally {
+    setSavingProject(false)
+  }
 }
 
 function formatJobTitle(job: ClusterJobRecord): string {
@@ -66,26 +77,25 @@ export function ClusterProjectsAndJobsSection({
     if (!gitUrl.trim()) {
       return
     }
-    setSavingProject(true)
-    try {
-      const labels = requiredLabels
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean)
-      const res = await upsertClusterProject({
-        gitUrl: gitUrl.trim(),
-        defaultBranch: defaultBranch.trim() || 'main',
-        requiredLabels: labels
-      })
-      toast.success(`集群项目 ${res.project.name} 已注册，全集群节点均可自动调度`)
-      setGitUrl('')
-      setRequiredLabels('')
-      void refreshSharedClusterOverview()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : '添加集群项目失败')
-    } finally {
-      setSavingProject(false)
-    }
+    await runSavingProjectTask(setSavingProject, async () => {
+      try {
+        const labels = requiredLabels
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean)
+        const res = await upsertClusterProject({
+          gitUrl: gitUrl.trim(),
+          defaultBranch: defaultBranch.trim() || 'main',
+          requiredLabels: labels
+        })
+        toast.success(`集群项目 ${res.project.name} 已注册，全集群节点均可自动调度`)
+        setGitUrl('')
+        setRequiredLabels('')
+        void refreshSharedClusterOverview()
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : '添加集群项目失败')
+      }
+    })
   }
 
   const handleDeleteProject = async (projectId: string, name: string) => {
@@ -100,17 +110,24 @@ export function ClusterProjectsAndJobsSection({
 
   return (
     <>
-      <section className="space-y-3 rounded-lg border border-border bg-card p-4">
-        <div>
-          <h2 className="text-xs font-semibold text-foreground">集群项目池 ({projects.length})</h2>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
-            注册一次 Git 仓库，创建工作区时由 Master 自动挑选最空闲或已缓存节点拉取独立 Worktree。
-          </p>
+      <section className="mmp-bento-card space-y-4 rounded-2xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold tracking-tight text-foreground">集群项目池</h2>
+              <span className="inline-flex items-center rounded-full border border-border bg-secondary/70 px-2 py-0.5 font-mono text-2xs text-muted-foreground tabular-nums">
+                {projects.length}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              注册一次 Git 仓库，创建工作区时由 Master 自动挑选最空闲或已缓存节点拉取独立 Worktree。
+            </p>
+          </div>
         </div>
 
         <form
           onSubmit={(e) => void handleAddProject(e)}
-          className="grid gap-2 sm:grid-cols-[1fr_110px_140px_auto]"
+          className="grid gap-2.5 sm:grid-cols-[1fr_110px_140px_auto]"
         >
           <Input
             density="compact"
@@ -130,46 +147,57 @@ export function ClusterProjectsAndJobsSection({
             onChange={(e) => setRequiredLabels(e.target.value)}
             placeholder="标签约束 (如 gpu)"
           />
-          <Button type="submit" size="xs" disabled={savingProject || !gitUrl.trim()}>
+          <button
+            type="submit"
+            disabled={savingProject || !gitUrl.trim()}
+            className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+          >
             {savingProject ? (
               <Loader2 className="size-3.5 animate-spin" />
             ) : (
               <Plus className="size-3.5" />
             )}
-            添加到集群
-          </Button>
+            <span>添加到集群</span>
+          </button>
         </form>
 
         {projects.length > 0 ? (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             {projects.map((project) => (
               <div
                 key={project.id}
-                className="flex items-center justify-between gap-3 rounded-md border border-border/80 bg-muted/20 px-3 py-2"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <FolderGit2 className="size-3.5 shrink-0 text-muted-foreground" />
                     <span className="truncate text-xs font-medium text-foreground">
                       {project.name}
                     </span>
-                    <Badge variant="outline">
-                      <span className="font-mono">{project.defaultBranch}</span>
-                    </Badge>
+                    <span className="inline-flex items-center rounded-full border border-border bg-secondary px-2 py-0.5 font-mono text-3xs text-muted-foreground">
+                      {project.defaultBranch}
+                    </span>
+                    {project.requiredLabels.map((label) => (
+                      <span
+                        key={label}
+                        className="inline-flex items-center rounded-full border border-border bg-accent px-2 py-0.5 text-3xs text-foreground"
+                      >
+                        {label}
+                      </span>
+                    ))}
                   </div>
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                  <p className="mt-1 truncate font-mono text-2xs text-muted-foreground">
                     {project.gitUrl}
                   </p>
                 </div>
-                <Button
+                <button
                   type="button"
-                  size="icon-xs"
-                  variant="ghost-muted-destructive"
                   aria-label={`移除项目 ${project.name}`}
                   onClick={() => void handleDeleteProject(project.id, project.name)}
+                  className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive"
                 >
                   <Trash2 className="size-3.5" />
-                </Button>
+                </button>
               </div>
             ))}
           </div>
@@ -177,11 +205,16 @@ export function ClusterProjectsAndJobsSection({
       </section>
 
       {jobs.length > 0 ? (
-        <section className="space-y-3 rounded-lg border border-border bg-card p-4">
-          <h2 className="text-xs font-semibold text-foreground">
-            远程下发与更新任务 ({jobs.length})
-          </h2>
-          <div className="grid gap-3 lg:grid-cols-[300px_1fr]">
+        <section className="mmp-bento-card space-y-4 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-semibold tracking-tight text-foreground">
+              远程下发与更新任务
+            </h2>
+            <span className="inline-flex items-center rounded-full border border-border bg-secondary/70 px-2 py-0.5 font-mono text-2xs text-muted-foreground tabular-nums">
+              {jobs.length}
+            </span>
+          </div>
+          <div className="grid gap-3.5 lg:grid-cols-[280px_1fr]">
             <div className="scrollbar-sleek max-h-60 space-y-1.5 overflow-y-auto pr-1">
               {jobs.slice(0, 15).map((job) => {
                 const selected = activeJob?.id === job.id
@@ -190,22 +223,21 @@ export function ClusterProjectsAndJobsSection({
                     key={job.id}
                     type="button"
                     onClick={() => onSelectJobId(job.id)}
-                    className={
+                    className={cn(
+                      'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs transition-colors',
                       selected
-                        ? 'flex w-full items-center justify-between gap-2 rounded-md border border-ring/50 bg-accent px-3 py-2 text-left text-xs'
-                        : 'flex w-full items-center justify-between gap-2 rounded-md border border-border/80 bg-muted/20 px-3 py-2 text-left text-xs hover:bg-muted/40'
-                    }
+                        ? 'border-border bg-accent text-foreground'
+                        : 'border-transparent bg-secondary/40 text-muted-foreground hover:bg-secondary/80 hover:text-foreground'
+                    )}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-medium text-foreground">
                         {formatJobTitle(job)}
                       </div>
-                      <div className="truncate text-[11px] text-muted-foreground">
-                        {job.nodeName}
-                      </div>
+                      <div className="truncate text-2xs text-muted-foreground">{job.nodeName}</div>
                     </div>
                     {job.status === 'running' || job.status === 'queued' ? (
-                      <Loader2 className="size-3.5 shrink-0 animate-spin text-primary" />
+                      <Loader2 className="size-3.5 shrink-0 animate-spin text-foreground" />
                     ) : job.status === 'succeeded' ? (
                       <CheckCircle2 className="size-3.5 shrink-0 text-status-success" />
                     ) : (
@@ -217,28 +249,31 @@ export function ClusterProjectsAndJobsSection({
             </div>
 
             {activeJob ? (
-              <div className="flex min-h-44 flex-col rounded-md border border-border/80 bg-muted/30 p-3">
-                <div className="mb-2 flex items-center justify-between gap-2 border-b border-border/60 pb-2 text-xs">
+              <div className="flex min-h-44 flex-col rounded-xl border border-border bg-background/80 p-3.5">
+                <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-border/60 pb-2 text-xs">
                   <div className="flex items-center gap-1.5 font-medium text-foreground">
                     <TerminalSquare className="size-3.5 text-muted-foreground" />
-                    {formatJobTitle(activeJob)} · {activeJob.nodeName}
+                    <span>
+                      {formatJobTitle(activeJob)} · {activeJob.nodeName}
+                    </span>
                   </div>
-                  <Badge
-                    variant={
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-3xs font-medium',
                       activeJob.status === 'failed'
-                        ? 'destructive'
+                        ? 'border-destructive/40 bg-destructive/10 text-destructive'
                         : activeJob.status === 'succeeded'
-                          ? 'default'
-                          : 'secondary'
-                    }
+                          ? 'border-status-success-border bg-status-success-background text-status-success'
+                          : 'border-border bg-secondary text-muted-foreground'
+                    )}
                   >
                     {activeJob.status}
-                  </Badge>
+                  </span>
                 </div>
                 {activeJob.error ? (
                   <p className="mb-2 text-xs text-destructive">{activeJob.error}</p>
                 ) : null}
-                <pre className="scrollbar-sleek max-h-48 flex-1 overflow-auto font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/90">
+                <pre className="scrollbar-sleek max-h-48 flex-1 overflow-auto font-mono text-2xs leading-relaxed whitespace-pre-wrap text-foreground/90">
                   {activeJob.logs.length > 0 ? activeJob.logs.join('\n') : '等待任务输出日志…'}
                 </pre>
               </div>

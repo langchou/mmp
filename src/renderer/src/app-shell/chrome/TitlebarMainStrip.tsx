@@ -1,4 +1,5 @@
 import { Minimize2 } from 'lucide-react'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { TOGGLE_TERMINAL_PANE_EXPAND_EVENT } from '@/constants/terminal'
@@ -30,30 +31,32 @@ export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): Reac
       ) : layout.creationLayoutActive ? null : (
         <div
           id="titlebar-tabs"
-          className={`flex flex-1 min-w-0 self-stretch${!layout.workspaceChromeActive ? ' invisible pointer-events-none' : ''}`}
+          className={cn(
+            'flex min-w-0 flex-1 self-stretch',
+            !layout.workspaceChromeActive && 'pointer-events-none invisible'
+          )}
         />
       )}
-      {layout.showTitlebarExpandButton && (
+      {layout.showTitlebarExpandButton ? (
         <Tooltip>
           <TooltipTrigger asChild>
             <button
-              className="titlebar-icon-button"
+              type="button"
+              className="titlebar-icon-button inline-flex size-6 items-center justify-center rounded-full border border-border/70 bg-secondary/70 !p-0 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               onClick={handleToggleExpand}
               aria-label={t('auto.App.c1cf0b0e4a', 'Collapse pane')}
               disabled={!layout.activeTabCanExpand}
             >
-              <Minimize2 size={14} />
+              <Minimize2 size={13} />
             </button>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>
             {t('auto.App.c1cf0b0e4a', 'Collapse pane')}
           </TooltipContent>
         </Tooltip>
-      )}
-      {/* The open sidebar already renders its close button. */}
+      ) : null}
       {layout.showRightSidebarControls && !layout.rightSidebarOpen ? <RightSidebarToggle /> : null}
-      {/* Reserve the custom window-controls overlay’s width. */}
-      {hasCustomTitleBar && <div className="window-controls-titlebar-spacer" />}
+      {hasCustomTitleBar ? <div className="window-controls-titlebar-spacer" /> : null}
     </>
   )
 }

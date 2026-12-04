@@ -5,7 +5,6 @@ import type { TaskPageComposerActionsModel } from '../use-task-page-composer-act
 import { LoaderCircle } from 'lucide-react'
 import { JiraIcon } from '@/components/icons/JiraIcon'
 import { useTranslate } from '@/i18n/use-translate'
-import { Button } from '@/components/ui/button'
 import { jiraListGridStyle } from './listing/jira-list-columns'
 import { JiraListColumnsMenu } from './listing/jira-list-columns-menu'
 import { TaskPageJiraSortControls } from './listing/task-page-jira-sort-controls'
@@ -87,24 +86,34 @@ export function TaskPageJiraContent({
         <LoaderCircle className="size-5 animate-spin text-muted-foreground" />
       </div>
     ) : !jiraConnected ? (
-      <div className="mt-4 flex flex-col items-center justify-center rounded-md border border-border/50 bg-muted/50 px-6 py-14 text-center shadow-sm">
-        <JiraIcon className="mb-4 size-8 text-muted-foreground/60" />
-        <p className="text-base font-medium text-foreground">
+      <div className="mmp-bento-card mx-(--rail-page-gutter) mt-6 flex flex-col items-center justify-center rounded-2xl border border-border bg-card px-6 py-14 text-center">
+        <div className="mmp-silver-emblem mb-4 flex size-12 items-center justify-center rounded-xl">
+          <JiraIcon className="size-5" />
+        </div>
+        <p className="text-base font-semibold tracking-tight text-foreground">
           {t('auto.components.TaskPage.a150c59da7', 'Connect your Jira site')}
         </p>
-        <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+        <p className="mt-2 max-w-sm text-xs leading-5 text-muted-foreground">
           {t(
             'auto.components.TaskPage.b518ae6307',
             'Browse, edit, create, and start work from Jira issues directly from here.'
           )}
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-          <Button onClick={() => setJiraConnectOpen(true)}>
+          <button
+            type="button"
+            onClick={() => setJiraConnectOpen(true)}
+            className="inline-flex h-8 cursor-pointer items-center justify-center rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+          >
             {t('auto.components.TaskPage.83bce6be5c', 'Connect Jira')}
-          </Button>
-          <Button variant="outline" onClick={() => hideTaskSource('jira', 'Jira')}>
+          </button>
+          <button
+            type="button"
+            onClick={() => hideTaskSource('jira', 'Jira')}
+            className="inline-flex h-8 cursor-pointer items-center justify-center rounded-full border border-border bg-secondary/60 px-4 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+          >
             {t('auto.components.TaskPage.e7115334aa', 'Hide Jira')}
-          </Button>
+          </button>
         </div>
       </div>
     ) : (

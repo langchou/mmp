@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
@@ -122,11 +123,11 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
             <button
               type="button"
               {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
-              className="inline-flex cursor-pointer items-center rounded px-1 py-0.5 text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
+              className="inline-flex size-6.5 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-card/90 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               aria-label={ariaLabel}
             >
               {/* Icon only: the mode and whether it is keeping awake are in the tooltip and menu. */}
-              <Coffee className={`size-3 ${active ? 'text-foreground' : ''}`} />
+              <Coffee className={cn('size-3', active && 'text-status-success')} />
             </button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
@@ -141,14 +142,16 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
         sideOffset={8}
         className="w-64"
       >
-        <DropdownMenuLabel className="flex items-center justify-between gap-3">
-          <span>{title}</span>
-          <span className="font-normal text-muted-foreground">{statusText}</span>
+        <DropdownMenuLabel>
+          <span className="flex w-full items-center justify-between gap-3">
+            <span>{title}</span>
+            <span className="font-normal text-muted-foreground">{statusText}</span>
+          </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup value={mode} onValueChange={setMode}>
-          <DropdownMenuRadioItem value="on" className="py-1.5">
-            <span className="flex flex-col">
+          <DropdownMenuRadioItem value="on">
+            <span className="flex flex-col py-0.5">
               <span>{getAgentAwakeModeLabel('on', t)}</span>
               <span className="text-[11px] font-normal text-muted-foreground">
                 {t(
@@ -158,8 +161,8 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
               </span>
             </span>
           </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="auto" className="py-1.5">
-            <span className="flex flex-col">
+          <DropdownMenuRadioItem value="auto">
+            <span className="flex flex-col py-0.5">
               <span>{getAgentAwakeModeLabel('auto', t)}</span>
               <span className="text-[11px] font-normal text-muted-foreground">
                 {t(
@@ -169,8 +172,8 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
               </span>
             </span>
           </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="off" className="py-1.5">
-            <span className="flex flex-col">
+          <DropdownMenuRadioItem value="off">
+            <span className="flex flex-col py-0.5">
               <span>{getAgentAwakeModeLabel('off', t)}</span>
               <span className="text-[11px] font-normal text-muted-foreground">
                 {t(
